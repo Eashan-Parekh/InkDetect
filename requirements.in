@@ -1,0 +1,30 @@
+# runtime
+fastapi
+uvicorn
+python-multipart
+numpy
+scipy
+opencv-python-headless
+pillow
+pillow-heif
+pypdfium2
+pyobjc-framework-Vision
+pyobjc-framework-Quartz
+torch
+transformers
+safetensors
+sentencepiece
+tiktoken
+mlx
+mlx-vlm
+mlx-lm
+huggingface_hub
+spacy
+datasketch
+rapidfuzz
+reportlab
+scikit-learn
+# development
+pytest
+httpx
+pypdf
