@@ -9,11 +9,11 @@ os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
 from huggingface_hub import HfApi, snapshot_download
 
 MODELS = {  # name: (repo, revision, file patterns, needed at runtime)
-    "desklib": ("desklib/ai-text-detector-v1.01", None, ["*.json", "*.safetensors", "*.model", "README.md"], True),
+    "desklib": ("desklib/ai-text-detector-v1.01", "5fdea974cd4287c61674951ec78803aa274e2fb7", ["*.json", "*.safetensors", "*.model", "README.md"], True),
     "paddleocr-vl": ("mlx-community/PaddleOCR-VL-1.8-6bit", "1dd76e1d0dcf768898c3b7fc362ffe949bd7c8d2", ["*.json", "*.safetensors", "*.jinja", "LICENSE", "README.md"], True),
-    "qwen3-vl": ("mlx-community/Qwen3-VL-4B-Instruct-4bit", None, ["*.json", "*.safetensors", "*.jinja", "*.txt", "README.md"], False),
-    "bge-small": ("BAAI/bge-small-en-v1.5", None, ["config.json", "tokenizer*", "vocab.txt", "special_tokens_map.json", "model.safetensors", "README.md"], True),
-    "phi4-mini": ("mlx-community/Phi-4-mini-instruct-4bit", None, ["*.json", "*.safetensors", "*.jinja", "*.txt", "README.md"], False),
+    "qwen3-vl": ("mlx-community/Qwen3-VL-4B-Instruct-4bit", "2fd8dacbdb8f1e54b8c005f081ec5bf79c56376b", ["*.json", "*.safetensors", "*.jinja", "*.txt", "README.md"], False),
+    "bge-small": ("BAAI/bge-small-en-v1.5", "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a", ["config.json", "tokenizer*", "vocab.txt", "special_tokens_map.json", "model.safetensors", "README.md"], True),
+    "phi4-mini": ("mlx-community/Phi-4-mini-instruct-4bit", "ac1c269cb4222a4e136a3d09edad301056c1f36a", ["*.json", "*.safetensors", "*.jinja", "*.txt", "README.md"], False),
 }
 MIN_FREE = 20e9
 MAX_SIZE = 5e9

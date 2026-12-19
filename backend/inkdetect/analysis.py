@@ -1,0 +1,108 @@
+"""Builds a complete report from a transcript."""
+
+from __future__ import annotations
+
+import json
+import logging
+
+from . import db as store
+from .config import APP_VERSION, PIPELINE_VERSION
+from .detection import assess as detection
+from .similarity import embed as embedding
+from .similarity import engine as similarity
+from .writing import stats as writing
+
+log = logging.getLogger("inkdetect.analysis")
+
+
+def transcript(pages) -> str:
+    return "\n\n".join(p["text"].strip() for p in pages if p["text"].strip())
+
+
+def transcription_summary(assignment, pages) -> dict:
+    readings = [(p, json.loads(p["reading"])) for p in pages if p["reading"]]
+    total = sum(len(r["words"]) for _, r in readings)
+    uncertain = sum(r["quality"]["uncertain"] for _, r in readings)
+    second = sum(r["quality"]["from_second"] for _, r in readings)
+    scanned = any(p["method"] == "ocr" for p in pages)
+    per_page = []
+    for p in pages:
+        q = json.loads(p["reading"])["quality"] if p["reading"] else None
+        per_page.append({"position": p["position"], "method": p["method"], "error": p["error"], "quality": q, "edited": p["text"] != p["read_text"]})
+    return {
+        "method": "ocr" if scanned else "embedded",
+        "confirmed": assignment["confirmed_version"] == assignment["transcript_version"],
+        "words_read": total, "uncertain": uncertain, "uncertain_share": round(uncertain / total, 4) if total else 0.0,
+        "from_second": second, "failed_pages": sum(p["method"] == "failed" for p in pages), "pages": per_page,
+        "edited": any(x["edited"] for x in per_page),
+    }
+
+
+def sources_for(db, assignment_id: str) -> list[similarity.Source]:
+    found = [similarity.Source(r["id"], r["title"], "reference", r["text"]) for r in db.execute("SELECT * FROM sources")]
+    for a in db.execute("SELECT id, title, student FROM assignments WHERE id != ? AND status IN ('review','ready','analysing')", (assignment_id,)).fetchall():
+        text = transcript(db.execute("SELECT text FROM pages WHERE assignment_id = ? ORDER BY position", (a["id"],)).fetchall())
+        if text:
+            found.append(similarity.Source(a["id"], f"{a['title']} ({a['student']})" if a["student"] else a["title"], "assignment", text))
+    return found
+
+
+def build_report(db, assignment_id: str, progress=lambda value, stage: None) -> str:
+    assignment = db.execute("SELECT * FROM assignments WHERE id = ?", (assignment_id,)).fetchone()
+    pages = db.execute("SELECT * FROM pages WHERE assignment_id = ? ORDER BY position", (assignment_id,)).fetchall()
+    text = transcript(pages)
+    summary = transcription_summary(assignment, pages)
+    version = assignment["transcript_version"]
+
+    progress(0.05, "Measuring sentences and vocabulary")
+    try:
+        described = writing.analyse(text)
+    except Exception as error:
+        log.warning("writing analysis failed: %s", type(error).__name__)
+        described = {"error": "Writing analysis could not run on this text.", "items": [], "hidden": []}
+
+    progress(0.25, "Comparing with documents on this Mac")
+    sources = sources_for(db, assignment_id)
+    note = None
+    try:
+        embed = embedding.embed if embedding.available() else None
+        try:
+            compared = similarity.compare(text, sources, assignment["prompt"], embed)
+        except Exception:
+            if embed is None:
+                raise
+            # Keep the stronger methods if only the meaning search breaks.
+            compared = similarity.compare(text, sources, assignment["prompt"], None)
+            note = "The search for similar meaning could not run."
+        if embed is None:
+            note = "The model for similar meaning is not installed, so only wording was compared."
+        matched = compared.as_dict()
+    except Exception as error:
+        log.warning("similarity failed: %s", type(error).__name__)
+        matched = {"error": "The similarity comparison could not run on this text.", "matches": [], "searched": {"reference": 0, "assignment": 0, "internet": False}, "matched_words": 0, "total_words": 0}
+    if note:
+        matched["note"] = note
+    embedding.unload()
+
+    progress(0.6, "Checking for AI-writing indicators")
+    result = detection.assess(text, detection.Transcription(summary["method"], summary["confirmed"], summary["uncertain_share"], summary["failed_pages"]))
+    ai = result.as_dict()
+
+    versions = {
+        "app": APP_VERSION, "pipeline": PIPELINE_VERSION, "similarity": similarity.VERSION, "writing": writing.VERSION,
+        "detector": detection.calibration().get("detector"), "calibration": detection.calibration().get("version"),
+    }
+    progress(0.95, "Saving the report")
+    report_id = store.new_id()
+    with store.transaction(db):
+        if not db.execute("SELECT 1 FROM assignments WHERE id = ?", (assignment_id,)).fetchone():
+            raise LookupError("assignment deleted")
+        # A source may have been deleted while this ran; do not bring its text back.
+        live = {r[0] for r in db.execute("SELECT id FROM sources UNION SELECT id FROM assignments")}
+        matched["matches"] = [m for m in matched["matches"] if m["source_id"] in live]
+        db.execute("DELETE FROM reports WHERE assignment_id = ?", (assignment_id,))
+        db.execute(
+            "INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (report_id, assignment_id, version, store.now(), json.dumps(versions), json.dumps(summary), str(result.state), json.dumps(ai), json.dumps(matched), json.dumps(described), text),
+        )
+    return report_id

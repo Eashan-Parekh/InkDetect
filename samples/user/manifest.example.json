@@ -1,0 +1,4 @@
+[
+  {"image": "page1.jpg", "text": "page1.txt", "kind": "handwritten", "note": "pencil, phone photo, kitchen light"},
+  {"image": "page2.png", "text": "page2.txt", "kind": "printed"}
+]
