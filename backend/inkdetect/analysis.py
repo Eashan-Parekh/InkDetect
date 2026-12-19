@@ -49,7 +49,7 @@ def transcription_summary(assignment, pages) -> dict:
         q = json.loads(p["reading"])["quality"] if p["reading"] else None
         per_page.append({"position": p["position"], "method": p["method"], "error": p["error"], "quality": q, "edited": p["text"] != p["read_text"]})
     return {
-        "method": "ocr" if scanned else "embedded",
+        "method": "ocr" if scanned else "typed" if any(p["method"] == "typed" for p in pages) else "embedded",
         "confirmed": assignment["confirmed_version"] == assignment["transcript_version"],
         "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _ in open_items),
         "expected_wrong_share": round(sum(risk for _, risk in open_items) / total, 4) if total else 0.0,

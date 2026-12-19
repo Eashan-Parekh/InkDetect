@@ -1,5 +1,511 @@
 {
  "lengths": {
+  "100": [
+   {
+    "max_wrong": 0.05,
+    "high": 6.651,
+    "low": 3.675,
+    "set_by": [
+     "clean",
+     "Other"
+    ],
+    "conditions": [
+     "clean"
+    ],
+    "passed": true,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": true
+    },
+    "fpr": {
+     "clean": {
+      "n": 4197,
+      "k": 16,
+      "rate": 0.0038,
+      "ci": [
+       0.0023,
+       0.0062
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 4197,
+      "k": 233,
+      "rate": 0.0555,
+      "ci": [
+       0.049,
+       0.0629
+      ]
+     }
+    },
+    "caught": {
+     "all models / plain": {
+      "n": 221,
+      "k": 217,
+      "rate": 0.9819,
+      "ci": [
+       0.9544,
+       0.9929
+      ]
+     },
+     "all models / student": {
+      "n": 104,
+      "k": 86,
+      "rate": 0.8269,
+      "ci": [
+       0.7429,
+       0.8876
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 65,
+      "rate": 0.8125,
+      "ci": [
+       0.7134,
+       0.8829
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 41,
+      "k": 37,
+      "rate": 0.9024,
+      "ci": [
+       0.7745,
+       0.9614
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 24,
+      "k": 21,
+      "rate": 0.875,
+      "ci": [
+       0.69,
+       0.9566
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / plain": {
+      "n": 221,
+      "k": 220,
+      "rate": 0.9955,
+      "ci": [
+       0.9748,
+       0.9992
+      ]
+     },
+     "all models / student": {
+      "n": 104,
+      "k": 104,
+      "rate": 1.0,
+      "ci": [
+       0.9644,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 80,
+      "rate": 1.0,
+      "ci": [
+       0.9542,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 41,
+      "k": 40,
+      "rate": 0.9756,
+      "ci": [
+       0.874,
+       0.9957
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 24,
+      "k": 24,
+      "rate": 1.0,
+      "ci": [
+       0.862,
+       1.0
+      ]
+     }
+    },
+    "held_out": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 1197,
+      "k": 2,
+      "rate": 0.0017,
+      "ci": [
+       0.0005,
+       0.0061
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 900,
+      "k": 4,
+      "rate": 0.0044,
+      "ci": [
+       0.0017,
+       0.0114
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 2100,
+      "k": 10,
+      "rate": 0.0048,
+      "ci": [
+       0.0026,
+       0.0087
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 2237,
+      "k": 6,
+      "rate": 0.0027,
+      "ci": [
+       0.0012,
+       0.0058
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 1543,
+      "k": 7,
+      "rate": 0.0045,
+      "ci": [
+       0.0022,
+       0.0093
+      ]
+     },
+     "gender: F": {
+      "n": 2030,
+      "k": 6,
+      "rate": 0.003,
+      "ci": [
+       0.0014,
+       0.0064
+      ]
+     },
+     "gender: M": {
+      "n": 2167,
+      "k": 10,
+      "rate": 0.0046,
+      "ci": [
+       0.0025,
+       0.0085
+      ]
+     },
+     "grade: 10": {
+      "n": 1152,
+      "k": 8,
+      "rate": 0.0069,
+      "ci": [
+       0.0035,
+       0.0136
+      ]
+     },
+     "grade: 11": {
+      "n": 826,
+      "k": 3,
+      "rate": 0.0036,
+      "ci": [
+       0.0012,
+       0.0106
+      ]
+     },
+     "grade: 12": {
+      "n": 562,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0068
+      ]
+     },
+     "grade: 8": {
+      "n": 1239,
+      "k": 2,
+      "rate": 0.0016,
+      "ci": [
+       0.0004,
+       0.0059
+      ]
+     },
+     "grade: 9": {
+      "n": 418,
+      "k": 3,
+      "rate": 0.0072,
+      "ci": [
+       0.0024,
+       0.0209
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 389,
+      "k": 2,
+      "rate": 0.0051,
+      "ci": [
+       0.0014,
+       0.0186
+      ]
+     },
+     "race: Black/African American": {
+      "n": 588,
+      "k": 1,
+      "rate": 0.0017,
+      "ci": [
+       0.0003,
+       0.0096
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 1906,
+      "k": 5,
+      "rate": 0.0026,
+      "ci": [
+       0.0011,
+       0.0061
+      ]
+     },
+     "race: Two or more races/Other": {
+      "n": 108,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0343
+      ]
+     },
+     "race: White": {
+      "n": 1174,
+      "k": 7,
+      "rate": 0.006,
+      "ci": [
+       0.0029,
+       0.0123
+      ]
+     },
+     "topic: Career commitment": {
+      "n": 152,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0247
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 628,
+      "k": 2,
+      "rate": 0.0032,
+      "ci": [
+       0.0009,
+       0.0115
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 414,
+      "k": 3,
+      "rate": 0.0072,
+      "ci": [
+       0.0025,
+       0.0211
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 472,
+      "k": 7,
+      "rate": 0.0148,
+      "ci": [
+       0.0072,
+       0.0303
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 556,
+      "k": 1,
+      "rate": 0.0018,
+      "ci": [
+       0.0003,
+       0.0101
+      ]
+     },
+     "topic: Grades for extracurricular activities": {
+      "n": 304,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0125
+      ]
+     },
+     "topic: Individuality": {
+      "n": 110,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0337
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 334,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0168
+      ]
+     },
+     "topic: Self-reliance": {
+      "n": 105,
+      "k": 1,
+      "rate": 0.0095,
+      "ci": [
+       0.0017,
+       0.052
+      ]
+     },
+     "topic: Success and failure": {
+      "n": 145,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0258
+      ]
+     },
+     "topic: The Face on Mars": {
+      "n": 324,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0117
+      ]
+     },
+     "topic: Trying something beyond what you have mastered": {
+      "n": 108,
+      "k": 1,
+      "rate": 0.0093,
+      "ci": [
+       0.0016,
+       0.0506
+      ]
+     }
+    },
+    "worst_group": [
+     "clean",
+     "grade: 10",
+     {
+      "n": 1152,
+      "k": 8,
+      "rate": 0.0069,
+      "ci": [
+       0.0035,
+       0.0136
+      ]
+     }
+    ],
+    "published_threshold": {
+     "fpr": {
+      "n": 4197,
+      "k": 1733,
+      "rate": 0.4129,
+      "ci": [
+       0.3981,
+       0.4279
+      ]
+     },
+     "caught": {
+      "all models / plain": {
+       "n": 221,
+       "k": 220,
+       "rate": 0.9955,
+       "ci": [
+        0.9748,
+        0.9992
+       ]
+      },
+      "all models / student": {
+       "n": 104,
+       "k": 104,
+       "rate": 1.0,
+       "ci": [
+        0.9644,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student": {
+       "n": 80,
+       "k": 80,
+       "rate": 1.0,
+       "ci": [
+        0.9542,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 41,
+       "k": 40,
+       "rate": 0.9756,
+       "ci": [
+        0.874,
+        0.9957
+       ]
+      },
+      "phi4-mini / student": {
+       "n": 24,
+       "k": 24,
+       "rate": 1.0,
+       "ci": [
+        0.862,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  ],
   "250": [
    {
     "max_wrong": 0.05,

@@ -47,7 +47,7 @@ test("choosing a word shows its place on the page", async ({ page }) => {
 });
 
 test("a whole page can be edited as plain text", async ({ page }) => {
-  await page.getByRole("button", { name: "Edit page 2 as plain text" }).click();
+  await page.getByRole("button", { name: "Edit text of page 2" }).click();
   const area = page.getByRole("textbox", { name: "Text of page 2" });
   await area.fill((await area.inputValue()) + "\n\nOne more line.");
   await page.getByRole("button", { name: "Save text" }).click();
@@ -56,7 +56,7 @@ test("a whole page can be edited as plain text", async ({ page }) => {
 
 test("a failed save is reported and nothing is lost", async ({ page }) => {
   await page.route("**/text", (r) => (r.request().method() === "PUT" ? r.abort() : r.continue()));
-  await page.getByRole("region", { name: "Text" }).getByRole("button").first().click();
+  await page.locator("button[data-word]").first().click();
   const box = page.getByRole("textbox", { name: "Text of this word" });
   await box.fill("unsaved");
   await page.keyboard.press("Enter");

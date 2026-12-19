@@ -119,3 +119,14 @@ def test_meaning_matches_need_several_sentences_in_order():
     assert meaning_chains(backwards) == []
     pair = base.copy(); pair[[1, 2], [1, 2]] = 0.9
     assert meaning_chains(pair)[0][0] == [(1, 1), (2, 2)]
+
+
+def test_a_paragraph_mark_moves_to_the_word_that_starts_the_line():
+    from inkdetect.ocr.merge import PrimaryWord, combine, to_text
+    from inkdetect.ocr.vlm import VlmWord
+
+    box = lambda x: [x, 0.1, x + 0.1, 0.12]
+    first = [PrimaryWord(text="Ourtown", raw=None, box=box(0.1), row=0, para=True, line=True, conf=1.0), PrimaryWord(text="should", raw=None, box=box(0.3), row=0, para=False, line=False, conf=1.0)]
+    second = [VlmWord("Our", 0.9, True, False), VlmWord("town", 0.9, False, False), VlmWord("should", 0.9, False, False)]
+    words, _ = combine(first, second, 1.0)
+    assert to_text(words) == "Our town should"

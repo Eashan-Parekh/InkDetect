@@ -131,7 +131,7 @@ export interface Report {
   };
   writing: { error?: string; words?: number; sentences?: number; paragraphs?: number; items: WritingItem[]; hidden: { name: string; reason: string }[] };
   transcription: {
-    method: "ocr" | "embedded";
+    method: "ocr" | "typed" | "embedded";
     confirmed: boolean;
     words_read: number;
     uncertain: number;
@@ -144,7 +144,7 @@ export interface Report {
   };
   accuracy: Accuracy;
   /** Sentences shared with the PDF. */
-  said: { transcription: string; similarity: string; searched: string; writing: string; limitations: string[]; next_steps: string[] };
+  said: { overall: string; review: string; transcription: string; similarity: string; searched: string; writing: string; limitations: string[]; next_steps: string[] };
 }
 
 export interface Accuracy {
@@ -245,7 +245,7 @@ function send<T>(path: string, form: FormData, onProgress: (share: number) => vo
 const one = (id: string) => `/assignments/${encodeURIComponent(id)}`;
 
 export const api = {
-  health: () => call<{ ok: boolean; worker: boolean; detector_enabled: boolean }>("GET", "/health"),
+  health: () => call<{ ok: boolean; worker: boolean; working: number; detector_enabled: boolean }>("GET", "/health"),
   assignments: () => call<{ assignments: Assignment[] }>("GET", "/assignments").then((r) => r.assignments),
   assignment: (id: string) => call<AssignmentDetail>("GET", one(id)),
   create: (files: File[], details: { title: string; student: string; prompt: string }, onProgress: (share: number) => void, signal?: AbortSignal) => {

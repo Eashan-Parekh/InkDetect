@@ -56,7 +56,7 @@ def test_failed_parts_are_explained():
 
 def test_transcription_comes_first_and_limits_and_next_steps_are_printed():
     out = words(pdf.render(report(AIState.INDICATORS_PRESENT)))
-    order = [out.index(x) for x in ("words were read from images", "Some patterns resemble", "Limitations", "Fair next steps", "Text that was analyzed")]
+    order = [out.index(x) for x in ("words were read from images", "Some patterns resemble AI-generated text. This is not proof.", "Limitations", "Fair next steps", "Text that was analyzed")]
     assert order == sorted(order)
     assert "Talk with the student" in out and "In testing, some characters were read wrongly." in out and "about 6 in 1,000" in out
 
@@ -68,6 +68,9 @@ def test_wording_for_each_situation():
     quiet = {"matches": [], "searched": {"reference": 1, "assignment": 1, "internet": False}}
     typed = {"method": "embedded", "confirmed": False, "words_read": 0, "uncertain": 0, "failed_pages": 0}
     said = wording.summary(r["ai"], quiet, r["writing"], typed, {})
+    assert wording.transcription_line({**typed, "method": "typed"}).startswith("This text was typed in by hand")
+    assert said["overall"] == "Some patterns resemble AI-generated text, which is not proof, and no similar passages were found on this Mac."
+    assert "treat this as a first look" in wording.overall_line(r["ai"], quiet, {"method": "ocr", "confirmed": False, "failed_pages": 0})
     assert said["searched"] == "Compared with 1 reference and 1 other assignment on this Mac. The internet was not searched."
     assert len(said["next_steps"]) == 1 and said["next_steps"][0].startswith("Nothing in this report")
     open_words = {**r["transcription"], "unchecked": 1}

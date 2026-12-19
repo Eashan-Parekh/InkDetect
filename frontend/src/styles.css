@@ -88,6 +88,10 @@
     outline-offset: 2px;
     border-radius: var(--radius-control);
   }
+  .shell :focus-visible {
+    outline-color: var(--color-highlighter);
+    outline-offset: -2px;
+  }
   [tabindex="-1"]:focus {
     outline: none;
   }
@@ -125,10 +129,15 @@
     border-radius: 2px;
     box-shadow: 0 0 0 2px var(--color-highlighter);
   }
-  .mark-check-light {
-    background: var(--color-highlighter-soft);
+  /* The two readers differed, but one of them is very likely right. */
+  .mark-differs {
+    text-decoration: underline dotted var(--color-edge) 2px;
+    text-underline-offset: 5px;
+  }
+  .mark-selected {
+    outline: 2px solid var(--color-pen);
+    outline-offset: 2px;
     border-radius: 2px;
-    box-shadow: 0 0 0 2px var(--color-highlighter-soft);
   }
   .mark-exact,
   .mark-near,

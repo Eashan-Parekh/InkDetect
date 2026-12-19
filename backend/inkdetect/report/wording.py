@@ -11,6 +11,34 @@ def per_thousand(rate: float) -> str:
     return f"about {round(rate * 1000)} in 1,000"
 
 
+OVERALL = {
+    "INSUFFICIENT_EVIDENCE": "AI-writing indicators could not be assessed",
+    "NO_STRONG_INDICATORS": "No strong AI-writing indicators were found",
+    "INCONCLUSIVE": "The AI-writing signals are mixed",
+    "INDICATORS_PRESENT": "Some patterns resemble AI-generated text, which is not proof",
+}
+
+
+REVIEW = "Everything here is an indicator for a person to review. Nothing in this report shows that a student did anything wrong."
+
+
+def overall_line(ai: dict, s: dict, t: dict) -> str:
+    """The report in a sentence or two. Words only: the findings are never combined into a score."""
+    n = sum(not m["discounted"] for m in s["matches"])
+    if s.get("error"):
+        similar = "similarity could not be checked"
+    else:
+        similar = f"{count(n, 'passage')} {'resembles' if n == 1 else 'resemble'} other documents on this Mac" if n else "no similar passages were found on this Mac"
+    line = f"{OVERALL[ai['state']]}, and {similar}."
+    if t["failed_pages"]:
+        line += " Part of the work could not be read."
+    elif t["method"] == "ocr" and not t["confirmed"]:
+        line += " The text has not been confirmed yet, so treat this as a first look."
+    elif t.get("unchecked"):
+        line += f" {count(t['unchecked'], 'doubtful word')} {'was' if t['unchecked'] == 1 else 'were'} never checked."
+    return line
+
+
 def similarity_line(s: dict) -> str:
     if s.get("error"):
         return s["error"]
@@ -31,6 +59,8 @@ def searched_line(s: dict) -> str:
 def transcription_line(t: dict) -> str:
     if t["method"] == "embedded":
         return "The text came directly from the file, so nothing had to be read from an image."
+    if t["method"] == "typed":
+        return "This text was typed in by hand, because its page could not be read."
     line = f"{count(t['words_read'], 'word')} {'was' if t['words_read'] == 1 else 'were'} read from images, and {t['uncertain']} {'was' if t['uncertain'] == 1 else 'were'} marked for checking."
     line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
     if t.get("unchecked"):
@@ -82,6 +112,6 @@ def next_steps(ai: dict, s: dict, t: dict) -> list[str]:
 
 def summary(ai: dict, s: dict, w: dict, t: dict, accuracy: dict) -> dict:
     return {
-        "transcription": transcription_line(t), "similarity": similarity_line(s), "searched": searched_line(s), "writing": writing_line(w),
+        "overall": overall_line(ai, s, t), "review": REVIEW, "transcription": transcription_line(t), "similarity": similarity_line(s), "searched": searched_line(s), "writing": writing_line(w),
         "limitations": limitations(ai, s, t, accuracy), "next_steps": next_steps(ai, s, t),
     }

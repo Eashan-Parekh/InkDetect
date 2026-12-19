@@ -1,5 +1,5 @@
 import { TriangleAlert, X } from "lucide-react";
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
+import { type ButtonHTMLAttributes, type ReactNode, type Ref, useEffect, useId, useRef } from "react";
 import { Link } from "wouter";
 import type { AIState } from "../lib/api";
 
@@ -22,7 +22,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /** `busy` replaces the label while work is in progress and blocks a second press. */
-export function Button({ look = "plain", small, busy, children, className = "", disabled, onClick, ...rest }: ButtonProps) {
+export function Button({ look = "plain", small, busy, children, className = "", disabled, onClick, ...rest }: ButtonProps & { ref?: Ref<HTMLButtonElement> }) {
   return (
     <button type="button" {...rest} disabled={disabled} aria-disabled={busy ? true : undefined} onClick={busy ? (e) => e.preventDefault() : onClick} className={`${buttonClass(look, small)} ${busy ? "cursor-progress opacity-80" : ""} ${className}`}>
       {busy || children}

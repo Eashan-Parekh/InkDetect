@@ -165,8 +165,22 @@ def combine(primary: list[PrimaryWord], second: list[VlmWord] | None, sharpness:
         other = p.text if source == "second" else s.text
         words.append(_word(chosen, p.box, row, s.gap_before or p.para, s.line_start, "both" if loose(p.text) == loose(s.text) else source, other if normalise(other) != normalise(chosen) else None, f))
     page["first_only"] = dropped
+    _settle_paragraphs(words)
     judge(words, weights, threshold)
     return words, page
+
+
+def _settle_paragraphs(words: list[ReadWord]) -> None:
+    """Vision can join the first two words of a paragraph. Its paragraph mark then sits on
+    the second one, so move it back to the word that starts the line."""
+    for i, w in enumerate(words):
+        if not w.para or w.line:
+            continue
+        k = i
+        while k > 0 and not words[k].line and words[k - 1].b is None:
+            k -= 1
+        if k < i and (words[k].line or k == 0):
+            w.para, words[k].para = False, True
 
 
 def choose(p: PrimaryWord, s: VlmWord) -> tuple[str, str]:

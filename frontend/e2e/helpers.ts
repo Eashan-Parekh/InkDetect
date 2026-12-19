@@ -46,7 +46,7 @@ export async function ready(page: Page) {
 
 export async function accessible(page: Page, where: string) {
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
-  expect(violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target} ${v.nodes[0]?.failureSummary?.split("\n")[1] ?? ""}`)).toEqual([]);
+  expect.soft(violations.map((v) => `${where}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target} ${v.nodes[0]?.failureSummary?.split("\n")[1] ?? ""}`)).toEqual([]);
 }
 
 /** Nothing may be wider than the window, and no control may be too small to hit. */
@@ -65,5 +65,5 @@ export async function fits(page: Page, where: string) {
     }
     return out;
   });
-  expect(problems.map((p) => `${where}: ${p}`)).toEqual([]);
+  expect.soft(problems.map((p) => `${where}: ${p}`)).toEqual([]);
 }

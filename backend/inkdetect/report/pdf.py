@@ -18,7 +18,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, HRFlowable, KeepTogether, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
-from .wording import searched_line, similarity_line, summary, transcription_line, writing_line
+from .wording import REVIEW, overall_line, searched_line, similarity_line, summary, transcription_line, writing_line
 
 INK, GRAPHITE, LINE, PEN = colors.HexColor("#16233B"), colors.HexColor("#566070"), colors.HexColor("#CBD2DA"), colors.HexColor("#2346A0")
 TEAL, PLUM, AMBER, WASH = colors.HexColor("#0B6460"), colors.HexColor("#8A2C5C"), colors.HexColor("#80540A"), colors.HexColor("#F1F4F2")
@@ -78,7 +78,7 @@ def P(value: str, style=BODY, bullet: str | None = None) -> Paragraph:
 
 
 def day(stamp: float) -> str:
-    return time.strftime("%-d %B %Y, %H:%M", time.localtime(stamp))
+    return time.strftime("%B %-d, %Y at %-I:%M %p", time.localtime(stamp))
 
 
 class Mark(Flowable):
@@ -124,8 +124,8 @@ def render(report: dict) -> bytes:
     story.append(P(text(", ".join(x for x in (a["student"], f"{a['pages']} {'page' if a['pages'] == 1 else 'pages'}", f"report made {day(report['created_at'])}") if x)), NOTE))
     if report["stale"]:
         story += [Spacer(1, 8), _box(P("<b>The text has changed since this report was made.</b> Run the analysis again before relying on it."))]
-    story += [Spacer(1, 12), _findings(ai, s, w, t), Spacer(1, 8)]
-    story.append(P("Everything here is an indicator for a person to review. Nothing in this report shows that a student did anything wrong.", NOTE))
+    story += [Spacer(1, 10), P(escape(overall_line(ai, s, t))), Spacer(1, 10), _findings(ai, s, w, t), Spacer(1, 8)]
+    story.append(P(REVIEW, NOTE))
 
     story += [P("Transcription", HEAD), P(escape(transcription_line(t)))]
     for page in t.get("pages", []):

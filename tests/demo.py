@@ -1,6 +1,6 @@
 """Demo data and a server for browser tests and design review. No student work is used.
 
-  python tests/demo.py fixtures         # read the demo pages with the real models (slow, run rarely)
+  python tests/demo.py fixtures [page]  # read the demo pages with the real models (slow, run rarely)
   python tests/demo.py serve [port]     # start InkDetect on a throwaway folder filled with demo data
   python tests/demo.py live [port]      # the same with an empty folder and the real worker
 """
@@ -22,6 +22,11 @@ LIBRARY_1 = """Our town should keep the library open on Sundays. Many familys wo
 
 Some people say that it costs too much money to pay the staff for another day. That is a fair worry, but the council could open for four hours insted of eight, and volunteers could help to put the books back on the shelves."""
 LIBRARY_2 = """A library is more than a room full of books. It is where my grandfather learned to use a computer, and where I joined a chess club. If it stays closed on Sundays, the people who need it most will miss it. Public libraries give everyone free access to information, whatever their age or income. I beleive that is worth paying for."""
+LETTER = """I think the library should open on Sundays, and I would give up a morning a month to help. My mum works six days a week. Sunday is the only day we could go together, and right now the doors are locked when we walk past.
+
+Public libraries give everyone free access to information, whatever their age or income. Last winter my cousin needed a quiet place to finish his history project, and the library was the only warm building near our street.
+
+The council says it cannot afford it. Maybe it could try four Sundays and count who comes. If nobody turns up, then I was wrong and you can stop. If it is full, you will know what to do. Please come and see the bus shelter by the library on a wet Sunday. It has more readers in it than you would think."""
 REFERENCE = """Why libraries matter. Public libraries give everyone free access to information, whatever their age or income. They lend books, run classes and offer a safe place to study. In many towns they are the last public building that asks nothing of its visitors. Councils that cut opening hours often find that the people who need it most will miss it, because they have no other place to go."""
 PHONES = """Phones should stay in lockers during lessons. When my class tried this for a month, we finished more work and argued less. The first week was hard because everyone kept reaching for a pocket that was empty.
 
@@ -65,15 +70,48 @@ def draw(text: str, font: str, size: int, seed: int, ruled: bool = True):
 PAGES = {
     "library-1": (LIBRARY_1, F + "Supplemental/Bradley Hand Bold.ttf", 44, 1),
     "library-2": (LIBRARY_2, F + "Supplemental/Bradley Hand Bold.ttf", 44, 2),
+    "letter-1": (LETTER, F + "Supplemental/Bradley Hand Bold.ttf", 40, 4),
     "phones-1": (PHONES, F + "Noteworthy.ttc", 36, 3),
 }
 
 
-def fixtures(second: bool = True) -> None:
+def doubt(data: dict) -> dict:
+    """Handwriting fonts are read almost without mistakes. Real handwriting is not, so this
+    makes the demo reading as doubtful as real pages: wrong words, other readings, a word
+    with no known place, and a stretch only one reader saw."""
+    words = data["reading"]["words"]
+    swaps = {"familys": "families", "insted": "instead", "quiet": "quite", "window": "widow", "worry,": "wary,", "shelves.": "shelters.", "grandfather": "grandfathers", "chess": "chest", "beleive": "believe"}
+    n = 0
+    for w in words:
+        if w["t"] in swaps or w["alt"] in swaps:
+            w["alt"] = w["t"] if w["t"] in swaps else w["alt"]
+            w["t"] = swaps[w["alt"]]
+            w.update(u=True, risk=0.45, src="second")
+        elif len(w["t"]) > 5 and (n := n + 1) % 3 == 0:
+            w.update(u=True, risk=0.2)
+    words[-3]["b"] = None
+    words[-3].update(u=True, risk=0.3)
+    after = len(words) // 2
+    b = next(w["b"] for w in words[after:] if w["b"])
+    data["reading"]["missing"] = [{"t": "every week", "after": after, "b": [b[0], b[1], min(1, b[2] + 0.1), b[3]]}]
+    q = data["reading"]["quality"]
+    q["uncertain"] = sum(w["u"] for w in words)
+    q["uncertain_share"] = round(q["uncertain"] / len(words), 4)
+    q["expected_wrong_share"] = round(sum(w["risk"] for w in words) / len(words), 4)
+    text = ""
+    for w in words:
+        text += ("" if not text else "\n\n" if w["para"] else "\n" if w["line"] else " ") + w["t"]
+    data["text"] = text
+    return data
+
+
+def fixtures(second: bool = True, only: str | None = None) -> None:
     from inkdetect.ocr import pipeline
 
     FIXTURES.mkdir(exist_ok=True)
     for name, spec in PAGES.items():
+        if only and name != only:
+            continue
         reading, upright = pipeline.read_page(draw(*spec), use_second=second)
         view = upright.convert("RGB")
         view.thumbnail((1500, 1500))
@@ -109,6 +147,8 @@ def seed() -> dict:
                 db.execute("INSERT INTO pages (id, assignment_id, position, file_id, method, text, read_text) VALUES (?,?,?,?,'typed',?,?)", (p, a, n, f, page[5:], page[5:]))
             else:
                 data = json.loads((FIXTURES / f"{page}.json").read_text())
+                if status == "review":
+                    data = doubt(data)
                 shutil.copy(FIXTURES / f"{page}.jpg", folder / f"{p}.jpg")
                 db.execute("INSERT INTO pages (id, assignment_id, position, file_id, method, image_name, width, height, text, read_text, reading) VALUES (?,?,?,?,'ocr',?,1125,1500,?,?,?)", (p, a, n, f, f"{p}.jpg", data["text"], data["text"], json.dumps(data["reading"])))
         return a
@@ -132,7 +172,7 @@ def seed() -> dict:
         db.execute("INSERT INTO jobs (id, assignment_id, kind, status, created_at, updated_at) VALUES (?,?,'read','queued',?,?)", (store.new_id(), ids["queued"], at + 1, at + 1))
         add(db, "failed", "Photo from the bus", "", ["failed"], "failed", 5)
         db.execute("INSERT INTO jobs (id, assignment_id, kind, status, error, created_at, updated_at) VALUES (?,?,'read','failed','None of the pages could be read. Check that the photos are clear and the right way up.',?,?)", (store.new_id(), ids["failed"], at - 18000, at - 18000))
-        add(db, "present", "Library letter", "Student 9", ["library-1", "library-2"], "ready", 26, question, True)
+        add(db, "present", "Library letter", "Student 9", ["letter-1"], "ready", 26, question, True)
         add(db, "mixed", "Phones in class", "Student 21", ["phones-1"], "ready", 30, "", True)
         add(db, "none", "Phones in class, second draft", "Student 5 with a much longer name than usual", ["phones-1", "failed"], "ready", 52, "", True)
         add(db, "short", "Exit ticket", "Student 17", ["text:Today I learned that volcanoes form where plates meet. I still want to know why some of them stay quiet for so long."], "ready", 200, "", True)
@@ -156,6 +196,9 @@ def serve(port: int, live: bool = False) -> None:
     if not live:
         (pathlib.Path(folder) / "ids.json").write_text(json.dumps(seed()))
     app = create_app(run_worker=live)
+    if not live:
+        # The demo shows work in progress without doing any.
+        app.state.supervisor.alive, app.state.supervisor.stop = lambda: True, lambda: None
     try:
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
     finally:
@@ -164,6 +207,7 @@ def serve(port: int, live: bool = False) -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "fixtures":
-        fixtures(second="--first-only" not in sys.argv)
+        names = [a for a in sys.argv[2:] if not a.startswith("--")]
+        fixtures(second="--first-only" not in sys.argv, only=names[0] if names else None)
     else:
         serve(int(sys.argv[2]) if len(sys.argv) > 2 else 8799, live=sys.argv[1] == "live")
