@@ -18,6 +18,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, HRFlowable, KeepTogether, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
+from .wording import searched_line, similarity_line, summary, transcription_line, writing_line
+
 INK, GRAPHITE, LINE, PEN = colors.HexColor("#16233B"), colors.HexColor("#566070"), colors.HexColor("#CBD2DA"), colors.HexColor("#2346A0")
 TEAL, PLUM, AMBER, WASH = colors.HexColor("#0B6460"), colors.HexColor("#8A2C5C"), colors.HexColor("#80540A"), colors.HexColor("#F1F4F2")
 FONTS = Path(__file__).with_name("fonts")
@@ -49,6 +51,7 @@ LEAD = _style("lead", fontSize=11, leading=15.5)
 QUOTE = _style("quote", leftIndent=9, fontSize=9.6, leading=14)
 
 
+LIST = _style("list", leftIndent=12, bulletIndent=1, spaceAfter=3)
 SOURCE = _style("source", leftIndent=9, fontSize=8.8, leading=12.5, textColor=GRAPHITE)
 
 
@@ -70,8 +73,8 @@ def text(value: str) -> str:
     return "".join(out) + ("</font>" if missing else "")
 
 
-def P(value: str, style=BODY) -> Paragraph:
-    return Paragraph(value, style)
+def P(value: str, style=BODY, bullet: str | None = None) -> Paragraph:
+    return Paragraph(value, style, bulletText=bullet)
 
 
 def day(stamp: float) -> str:
@@ -114,42 +117,6 @@ def percent(value: float | None) -> str:
     return "not measured" if value is None else f"{100 * value:.1f}%"
 
 
-def similarity_line(s: dict) -> str:
-    if s.get("error"):
-        return s["error"]
-    live = [m for m in s["matches"] if not m["discounted"]]
-    if not live:
-        return "No similar passages found in the documents on this Mac."
-    strong = [m for m in live if m["type"] != "meaning"]
-    if not strong:
-        return f"{len(live)} {'passage has' if len(live) == 1 else 'passages have'} a similar meaning to another document. This is weaker evidence than shared wording."
-    sources = len({m["source_id"] for m in strong})
-    return f"{len(strong)} similar {'passage' if len(strong) == 1 else 'passages'} from {sources} {'document' if sources == 1 else 'documents'}. Similarity, not confirmed plagiarism."
-
-
-def searched_line(s: dict) -> str:
-    n, m = s["searched"]["reference"], s["searched"]["assignment"]
-    return f"Compared with {n} {'reference' if n == 1 else 'references'} and {m} other {'assignment' if m == 1 else 'assignments'} on this Mac. The internet was not searched."
-
-
-def transcription_line(t: dict) -> str:
-    if t["method"] == "embedded":
-        return "The text came directly from the file, so nothing had to be read from an image."
-    confirmed = "A person checked and confirmed this text." if t["confirmed"] else "Nobody has confirmed this text yet."
-    line = f"{t['words_read']} words were read from images, and {t['uncertain']} were marked for checking. {confirmed}"
-    if t.get("unchecked"):
-        line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} neither changed nor ticked off."
-    if t["failed_pages"]:
-        line += f" {t['failed_pages']} {'page' if t['failed_pages'] == 1 else 'pages'} could not be read."
-    return line
-
-
-def writing_line(w: dict) -> str:
-    if w.get("error"):
-        return w["error"]
-    return f"{w['words']} words in {w['sentences']} {'sentence' if w['sentences'] == 1 else 'sentences'}. These figures describe the writing. They are not evidence about who wrote it."
-
-
 def render(report: dict) -> bytes:
     _fonts()
     a, ai, s, w, t = report["assignment"], report["ai"], report["similarity"], report["writing"], report["transcription"]
@@ -159,6 +126,11 @@ def render(report: dict) -> bytes:
         story += [Spacer(1, 8), _box(P("<b>The text has changed since this report was made.</b> Run the analysis again before relying on it."))]
     story += [Spacer(1, 12), _findings(ai, s, w, t), Spacer(1, 8)]
     story.append(P("Everything here is an indicator for a person to review. Nothing in this report shows that a student did anything wrong.", NOTE))
+
+    story += [P("Transcription", HEAD), P(escape(transcription_line(t)))]
+    for page in t.get("pages", []):
+        if page["error"]:
+            story.append(P(escape(f"Page {page['position'] + 1}: {page['error']}"), NOTE))
 
     story.append(P("AI-writing indicators", HEAD))
     story.append(P(f"<b>{escape(ai['headline'])}</b>", LEAD))
@@ -197,10 +169,10 @@ def render(report: dict) -> bytes:
         table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 8), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("TOPPADDING", (0, 0), (-1, -1), 5), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
         story += [Spacer(1, 5), table]
 
-    story += [P("Transcription", HEAD), P(escape(transcription_line(t)))]
-    cer = report.get("accuracy", {}).get("handwriting_cer")
-    if t["method"] == "ocr" and cer:
-        story.append(P(f"In testing on real handwriting the reader got {cer:g} in 100 characters wrong before correction.", NOTE))
+    said = summary(ai, s, w, t, report.get("accuracy", {}))
+    for title, lines in (("Limitations", said["limitations"]), ("Fair next steps", said["next_steps"])):
+        story.append(P(title, HEAD))
+        story += [P(escape(line), LIST, "\u2022") for line in lines]
 
     story += [CondPageBreak(60 * mm), P("Text that was analyzed", HEAD)]
     for paragraph in re.split(r"\n\s*\n", report["text"]):
@@ -238,10 +210,10 @@ def _box(content) -> Table:
 
 def _findings(ai, s, w, t) -> Table:
     rows = [
+        [P("<b>Transcription</b>"), "", P(escape(transcription_line(t)))],
         [P("<b>AI-writing indicators</b>"), Mark(ai["state"]), [P(f"<b>{escape(ai['label'])}.</b> {escape(ai['headline'])}")]],
         [P("<b>Similarity</b>"), "", P(escape(similarity_line(s)))],
         [P("<b>Writing</b>"), "", P(escape(writing_line(w)))],
-        [P("<b>Transcription</b>"), "", P(escape(transcription_line(t)))],
     ]
     table = Table(rows, colWidths=[44 * mm, 9 * mm, WIDTH - 53 * mm])
     table.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEABOVE", (0, 0), (-1, 0), 1, INK), ("LINEBELOW", (0, 0), (-1, -1), 0.5, LINE), ("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 6), ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 9)]))

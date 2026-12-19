@@ -1,0 +1,87 @@
+"""Every sentence the report uses, shared by the screen and the PDF so they cannot differ."""
+
+from __future__ import annotations
+
+
+def count(n: int, one: str, many: str | None = None) -> str:
+    return f"{n:,} {one if n == 1 else many or one + 's'}"
+
+
+def per_thousand(rate: float) -> str:
+    return f"about {round(rate * 1000)} in 1,000"
+
+
+def similarity_line(s: dict) -> str:
+    if s.get("error"):
+        return s["error"]
+    live = [m for m in s["matches"] if not m["discounted"]]
+    if not live:
+        return "No similar passages found in the documents on this Mac."
+    strong = [m for m in live if m["type"] != "meaning"]
+    if not strong:
+        return f"{len(live)} {'passage has' if len(live) == 1 else 'passages have'} a similar meaning to another document. This is weaker evidence than shared wording."
+    sources = len({m["source_id"] for m in strong})
+    return f"{count(len(strong), 'similar passage')} from {count(sources, 'document')}. Similarity, not confirmed plagiarism."
+
+
+def searched_line(s: dict) -> str:
+    return f"Compared with {count(s['searched']['reference'], 'reference')} and {count(s['searched']['assignment'], 'other assignment')} on this Mac. The internet was not searched."
+
+
+def transcription_line(t: dict) -> str:
+    if t["method"] == "embedded":
+        return "The text came directly from the file, so nothing had to be read from an image."
+    line = f"{count(t['words_read'], 'word')} {'was' if t['words_read'] == 1 else 'were'} read from images, and {t['uncertain']} {'was' if t['uncertain'] == 1 else 'were'} marked for checking."
+    line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
+    if t.get("unchecked"):
+        line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} neither changed nor ticked off."
+    if t["failed_pages"]:
+        line += f" {count(t['failed_pages'], 'page')} could not be read."
+    return line
+
+
+def writing_line(w: dict) -> str:
+    if w.get("error"):
+        return w["error"]
+    return f"{count(w['words'], 'word')} in {count(w['sentences'], 'sentence')}. These figures describe the writing. They are not evidence about who wrote it."
+
+
+def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
+    out = []
+    if t["method"] == "ocr" and accuracy.get("handwriting_note"):
+        out.append(accuracy["handwriting_note"])
+    if ai["technical"]:
+        x = ai["technical"]
+        line = f"In testing, {per_thousand(x['false_positive_rate'])} student essays of this length were wrongly marked as having indicators."
+        if x["catch_rate"] is not None:
+            line += f" About {round(100 * x['catch_rate'])} in 100 unedited AI essays were found. AI text that was edited or reworded is found less often."
+        out.append(line)
+        out.append("AI text copied out by hand has not been tested on real examples.")
+        if t["method"] == "ocr":
+            out.append("Reading mistakes that were not corrected can change the AI-writing result.")
+    out.append("Only documents stored on this Mac were compared. The internet was not searched, so similar text may exist elsewhere.")
+    return out
+
+
+def next_steps(ai: dict, s: dict, t: dict) -> list[str]:
+    out = []
+    if t["method"] == "ocr" and (t.get("unchecked") or not t["confirmed"]):
+        out.append("Check the highlighted words against the page, then run the analysis again.")
+    if t["failed_pages"]:
+        out.append("Photograph the unreadable page again in even light, or type its text in.")
+    if ai["state"] in ("INDICATORS_PRESENT", "INCONCLUSIVE"):
+        out.append("Talk with the student about how they wrote this, and ask open questions first.")
+        out.append("Look at notes, drafts or version history, if there are any.")
+        out.append("Compare it with writing the student has done in class.")
+    if any(not m["discounted"] for m in s["matches"]):
+        out.append("Read the matching passages side by side. Shared wording can come from the question, a quotation or a common source.")
+    if not out:
+        out.append("Nothing in this report calls for follow-up. Your own reading of the work matters more than these checks.")
+    return out
+
+
+def summary(ai: dict, s: dict, w: dict, t: dict, accuracy: dict) -> dict:
+    return {
+        "transcription": transcription_line(t), "similarity": similarity_line(s), "searched": searched_line(s), "writing": writing_line(w),
+        "limitations": limitations(ai, s, t, accuracy), "next_steps": next_steps(ai, s, t),
+    }

@@ -143,6 +143,8 @@ export interface Report {
     pages: { position: number; method: Page["method"]; error: string | null; edited: boolean; quality: Quality | null }[];
   };
   accuracy: Accuracy;
+  /** Sentences shared with the PDF. */
+  said: { transcription: string; similarity: string; searched: string; writing: string; limitations: string[]; next_steps: string[] };
 }
 
 export interface Accuracy {

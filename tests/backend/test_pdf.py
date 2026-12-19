@@ -18,7 +18,7 @@ def report(state=AIState.INSUFFICIENT_EVIDENCE, text=ESSAY, title="Libraries", *
         "versions": {"app": "1.0.0", "pipeline": "p", "similarity": "s", "writing": "w", "detector": "d", "calibration": "c"},
         "ai": {"state": str(state), "label": LABEL[state], "headline": HEADLINE[state], "reasons": [] if scored else [{"code": "too_short", "text": REASON_TEXT[Reason.TOO_SHORT]}], "limited": False, "technical": technical if scored else None},
         "similarity": {"matches": [match], "searched": {"reference": 1, "assignment": 0, "internet": False}, "matched_words": 14, "total_words": 130},
-        "writing": analyse(text), "transcription": {"method": "ocr", "confirmed": True, "words_read": 133, "uncertain": 6, "failed_pages": 0}, "accuracy": {"handwriting_cer": 9.7},
+        "writing": analyse(text), "transcription": {"method": "ocr", "confirmed": True, "words_read": 133, "uncertain": 6, "failed_pages": 0}, "accuracy": {"handwriting_note": "In testing, some characters were read wrongly."},
     }
     return {**base, **changes}
 
@@ -52,3 +52,24 @@ def test_out_of_date_report_says_so():
 def test_failed_parts_are_explained():
     out = words(pdf.render(report(writing={"error": "Writing analysis could not run on this text.", "items": [], "hidden": []})))
     assert "Writing analysis could not run" in out
+
+
+def test_transcription_comes_first_and_limits_and_next_steps_are_printed():
+    out = words(pdf.render(report(AIState.INDICATORS_PRESENT)))
+    order = [out.index(x) for x in ("words were read from images", "Some patterns resemble", "Limitations", "Fair next steps", "Text that was analyzed")]
+    assert order == sorted(order)
+    assert "Talk with the student" in out and "In testing, some characters were read wrongly." in out and "about 6 in 1,000" in out
+
+
+def test_wording_for_each_situation():
+    from inkdetect.report import wording
+
+    r = report()
+    quiet = {"matches": [], "searched": {"reference": 1, "assignment": 1, "internet": False}}
+    typed = {"method": "embedded", "confirmed": False, "words_read": 0, "uncertain": 0, "failed_pages": 0}
+    said = wording.summary(r["ai"], quiet, r["writing"], typed, {})
+    assert said["searched"] == "Compared with 1 reference and 1 other assignment on this Mac. The internet was not searched."
+    assert len(said["next_steps"]) == 1 and said["next_steps"][0].startswith("Nothing in this report")
+    open_words = {**r["transcription"], "unchecked": 1}
+    assert "1 of the marked words was neither changed nor ticked off." in wording.transcription_line(open_words)
+    assert wording.next_steps(r["ai"], quiet, open_words)[0].startswith("Check the highlighted words")

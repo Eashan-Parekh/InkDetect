@@ -22,7 +22,8 @@ from pydantic import BaseModel, Field
 from . import db as store
 from . import ingest, jobs, retention
 from .config import APP_VERSION, LIMITS, MB, ROOT, data_dir
-from .states import HEADLINE, LABEL, AIState, AssignmentStatus
+from .report import wording
+from .states import LABEL, AIState, AssignmentStatus
 from .text import word_count
 
 log = logging.getLogger("inkdetect.server")
@@ -485,11 +486,12 @@ def load_report(db, assignment_id: str) -> dict:
     report = db.execute("SELECT * FROM reports WHERE assignment_id = ?", (assignment_id,)).fetchone()
     if report is None:
         raise HTTPException(404, "This assignment has no report yet.")
+    part = {k: json.loads(report[k]) for k in ("versions", "transcription", "ai", "similarity", "writing")}
+    accuracy = _accuracy()
     return {
-        "assignment": _summary(db, row), "created_at": report["created_at"], "versions": json.loads(report["versions"]),
-        "stale": report["transcript_version"] != row["transcript_version"], "text": report["text"], "headlines": {str(k): v for k, v in HEADLINE.items()},
-        "transcription": json.loads(report["transcription"]), "ai": json.loads(report["ai"]), "similarity": json.loads(report["similarity"]),
-        "writing": json.loads(report["writing"]), "accuracy": _accuracy(),
+        "assignment": _summary(db, row), "created_at": report["created_at"], "text": report["text"], **part, "accuracy": accuracy,
+        "stale": report["transcript_version"] != row["transcript_version"],
+        "said": wording.summary(part["ai"], part["similarity"], part["writing"], part["transcription"], accuracy),
     }
 
 
