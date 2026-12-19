@@ -50,8 +50,8 @@ def ai_notes(ai: dict) -> list[str]:
     out = []
     if ai["limited"]:
         out.append("Limited reliability: at this length the detector misses more AI text than it does in longer work.")
-    if ai["technical"] and ai["state"] in ("NO_STRONG_INDICATORS", "INCONCLUSIVE"):
-        out.append(" ".join(x for x in ("This does not show that a person wrote it.", newer_ai_line(ai["technical"])) if x))
+    if ai["technical"] and ai["state"] != "INDICATORS_PRESENT" and newer_ai_line(ai["technical"]):
+        out.append(newer_ai_line(ai["technical"]))
     return out
 
 

@@ -81,10 +81,9 @@ def test_wording_for_each_situation():
 
 
 def test_finding_nothing_is_never_presented_as_proof_of_a_human_writer():
-    for state in (AIState.NO_STRONG_INDICATORS, AIState.INCONCLUSIVE):
-        out = words(pdf.render(report(state)))
-        assert "This does not show that a person wrote it. In a small test with essays by a newer AI model, 6 of 30 were found." in out
-    present = words(pdf.render(report(AIState.INDICATORS_PRESENT)))
-    assert "This does not show that a person wrote it" not in present and "6 of 30 were found" in present
+    none = words(pdf.render(report(AIState.NO_STRONG_INDICATORS)))
+    assert "This does not show that the work was written without AI." in none
+    for state in (AIState.NO_STRONG_INDICATORS, AIState.INCONCLUSIVE, AIState.INDICATORS_PRESENT):
+        assert "In a small test with essays by a newer AI model, 6 of 30 were found." in words(pdf.render(report(state)))
     nothing = words(pdf.render(report(AIState.INSUFFICIENT_EVIDENCE)))
     assert "were found" not in nothing

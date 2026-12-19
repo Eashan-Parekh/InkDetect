@@ -34,12 +34,23 @@ characters wrong, and 65% of pages are within 10%. Price lists, tables and two-c
 because their reading order is ambiguous. On development pages the same settings scored 9.7%, so the held-out result is
 also a reminder that tuning flatters.
 
+**Where the mistakes come from.** Of the 14.6% of words on legible pages that are wrong or extra, just under half (6.6% of
+all words) were invented or put in the wrong place, and the rest (7.9%) were misread.
+
+**Speed.** Apple Vision takes about 0.5 seconds a page. The second reader takes a median of 5.3 seconds, and 6.7 seconds
+or less on 95% of pages.
+
 What changed because of it: the transcript must be confirmed before AI-writing indicators are assessed, places where
 words may be missing are pointed out, and the app states this number.
 
 **The reader can correct spelling silently.** Of 162 words in held-out pages that are not in the dictionary (real
 misspellings, names and slang), 73 were copied exactly and 69 were changed to a dictionary word. 51 of those 69 were
-highlighted. So on messy handwriting, about one unusual word in ten is changed without a mark.
+highlighted. So on messy handwriting, about one unusual word in ten is changed without a highlight. Where the two readers
+differ but the word is not doubtful enough to highlight, it now gets a dotted line and offers the other reading. On
+development pages 146 of 5,612 words were in that group; 11 of them were wrong, and in 4 of those the other reading was right.
+
+**If the second reader is missing or fails**, the page is read by Apple Vision alone, which is the last row of the table:
+about twice as many mistakes. The text screen, the report and the PDF all say so.
 
 ## 2. Printed pages and misspellings
 

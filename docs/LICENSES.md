@@ -66,7 +66,6 @@ set (16.7 GB). Desklib's developers trained on RAID.
 | PyTorch, Transformers, safetensors, SentencePiece, huggingface_hub | BSD-3-Clause and Apache-2.0 |
 | ReportLab | BSD |
 | pillow-heif | BSD-3-Clause, but its wheel bundles codecs under LGPL and possibly GPL terms. Fine for private use. Check again before giving anyone a packaged copy |
-
 | React, Vite, Tailwind CSS, Vitest, Testing Library | MIT |
 | TypeScript, Playwright | Apache-2.0 |
 | wouter | Unlicense |
