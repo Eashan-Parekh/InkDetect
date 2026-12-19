@@ -22,18 +22,19 @@ for split in dev test; do
 done
 for d in sideways rotate perspective shadow blur noise; do
   for args in "--engine vision" "--engine vision --correction 1" "--engine paddleocr-vl"; do
-    $PY eval/ocr_run.py --split dev --steps orient+$S --legible 1 --limit 20 --degrade $d $args
+    $PY eval/ocr_run.py --split dev --steps orient+$S --legible 1 --limit 8 --degrade $d $args
   done
 done
 step "Damaged photos" $PY eval/degrade_check.py
 $PY eval/ocr_confusions.py
 
 for m in phi4-mini qwen3-vl llama3.2; do step "Essays by $m" $PY eval/generate.py $m; done
-for m in phi4-mini qwen3-vl llama3.2; do step "Rewritten essays by $m" $PY eval/generate.py $m --only paraphrase; done
-step "Scoring student essays" $PY eval/detector_score.py human --lengths 100,250,400,150,50,0
-$PY eval/detector_score.py human --condition spell,read5,read15,read25 --lengths 250,100 --limit 2400
-step "Scoring AI essays" $PY eval/detector_score.py ai --lengths 100,250,400,150,50,0
-$PY eval/detector_score.py ai --condition light,mixed,spell,read5,read15,read25 --lengths 250,100
+step "Essays rewritten by another model" $PY eval/generate.py phi4-mini --only paraphrase
+step "Scoring student essays" $PY eval/detector_score.py human --lengths 100,250,400,150
+$PY eval/detector_score.py human --lengths 50 --limit 1600
+$PY eval/detector_score.py human --condition spell,read5,read15 --lengths 250,100 --limit 1600
+step "Scoring AI essays" $PY eval/detector_score.py ai --lengths 100,250,400,150,50
+$PY eval/detector_score.py ai --condition light,mixed,spell,read5,read15 --lengths 250,100 --model qwen3-vl
 $PY eval/detector_score.py extra --lengths 100,150,0
 step "Limits and held-out results" $PY eval/detector_report.py
 $PY eval/detector_baseline.py

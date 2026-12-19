@@ -1,4 +1,4 @@
-"""How much do poor photos cost? The same 20 development pages, damaged in six ways.
+"""How much do poor photos cost? The same eight development pages, damaged in six ways.
 
   python eval/degrade_check.py
 

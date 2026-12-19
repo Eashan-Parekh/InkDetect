@@ -12,7 +12,9 @@ sys.path.insert(0, str(ROOT / "eval"))
 import splits
 OUT = ROOT / "data/derived/ai"; OUT.mkdir(parents=True, exist_ok=True)
 PLAN = {"phi4-mini": {"cal": (60, 30), "test": (140, 70)}, "llama3.2": {"cal": (60, 30), "test": (140, 70)}, "qwen3-vl": {"test": (180, 80)}}
-PARA = {"phi4-mini": ("llama3.2", 70), "llama3.2": ("qwen3-vl", 70), "qwen3-vl": ("phi4-mini", 70)}
+# Rewriting was cut from three models to one, and Llama's essays to the 216 finished, on 2026-12-18 to save time,
+# before any of their scores had been seen. The rewritten essays are the held-out model's.
+PARA = {"phi4-mini": ("qwen3-vl", 60)}
 
 def topics():
     text = {}

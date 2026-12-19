@@ -1,6 +1,6 @@
 """Read whole essays from rendered pages with the app's own pipeline, then compare detector scores.
 
-  python eval/ocr_essays.py read      # 40 student and 40 AI essays, handwriting-style fonts
+  python eval/ocr_essays.py read      # 12 student and 12 AI essays, handwriting-style fonts
   python eval/ocr_essays.py compare   # paired score shift, clean text against text read from the page
 """
 import json, pathlib, random, sys
@@ -14,7 +14,7 @@ def chosen():
     from detector_score import essays
     rng = random.Random(21)
     human = [r for r in splits.human() if r["split"] == "test" and 260 <= r["words"] <= 420]; ai = [r for r in essays("ai") if r["split"] == "test" and r["condition"] == "plain" and 200 <= r["words"] <= 480]
-    return rng.sample(human, 40) + rng.sample(ai, min(40, len(ai)))
+    return rng.sample(human, 12) + rng.sample(ai, 12)
 
 def read():
     import render

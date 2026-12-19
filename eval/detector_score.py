@@ -41,9 +41,9 @@ def run(kind, condition, length, rows, change=None, splits_wanted=("cal", "test"
     print(kind, condition, length, len(have), f"{time.time()-start:.0f}s", flush=True)
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("kind"); a.add_argument("--lengths", default="100,250,400,50,150,0"); a.add_argument("--condition", default="clean"); a.add_argument("--limit", type=int, default=0); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("kind"); a.add_argument("--lengths", default="100,250,400,50,150,0"); a.add_argument("--condition", default="clean"); a.add_argument("--limit", type=int, default=0); a.add_argument("--model", help="only essays by this AI model"); a = a.parse_args()
     import conditions as C
-    rows = essays(a.kind)
+    rows = [r for r in essays(a.kind) if not a.model or r["model"] == a.model]
     for condition in a.condition.split(","):
         change = {"clean": None, "spell": C.corrected_spelling, "light": C.light_edit}.get(condition) if not condition.startswith("read") else C.reading_errors(int(condition[4:]) / 100)
         use = rows
