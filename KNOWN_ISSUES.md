@@ -1,6 +1,12 @@
 # Known issues
 
 ## Accuracy
+- **Most writing by newer AI models is missed.** Only 10 of 30 essays by a newer model were found, and none of the 10 in a
+  student's style. The app shows this with every AI result.
+- **Reading mistakes hide AI text.** With 5% of words misread, 18% of 100-word AI essays in a student's style were found.
+- **Short and badly read texts are not assessed for AI:** anything under 100 words, 100 to 249 words with more than 5% of words
+  probably still wrong, and any text with more than 15%.
+- Where few students use AI, up to four in ten flagged essays could be a student's own work.
 - **Handwriting misses its target.** 11.5% of characters are wrong on held-out legible pages, against a target of 10%.
   The text has to be confirmed before AI-writing indicators are assessed.
 - **The reader can quietly correct a misspelling.** On held-out handwriting, about one in ten words that are not in the

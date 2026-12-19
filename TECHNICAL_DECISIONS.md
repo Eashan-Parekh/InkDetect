@@ -43,3 +43,6 @@
 21. **Dotted lines for silent differences.** The shown word always comes from the second reader (decision 9). Where the first
     reader disagreed and the word is not doubtful enough to highlight, a dotted line offers the other reading. Changing the
     frozen rules after seeing held-out results was not an option.
+22. **Only lengths tested with reading mistakes set the AI limits** (100 and 250 words). At 150 words only clean text was
+    tested, and at 400 words there were 90 held-out AI essays where 100 were required. Those texts use the limits of the next
+    shorter length, which are stricter. Decided after the results were in, and then measured on its own.

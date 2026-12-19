@@ -102,7 +102,8 @@ def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
         x = ai["technical"]
         line = f"In testing, {per_thousand(x['false_positive_rate'])} student essays of this length were wrongly marked as having indicators."
         if x["catch_rate"] is not None:
-            line += f" About {round(100 * x['catch_rate'])} in 100 unedited essays were found from an AI model kept out of the setup. AI text that was edited or reworded is found less often."
+            found = round(100 * x["catch_rate"])
+            line += f" {'Nearly all' if found >= 98 else f'About {found} in 100'} unedited essays from an AI model kept out of the setup were found. AI text that was edited or reworded is found less often."
         out.append(line)
         if newer_ai_line(x):
             out.append(f"{newer_ai_line(x)} Detectors fall behind as AI models change.")

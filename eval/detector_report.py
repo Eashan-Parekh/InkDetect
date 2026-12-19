@@ -79,6 +79,18 @@ def newer_ai(cal):
         if band and r["id"] in scores: n += 1; found += scores[r["id"]] >= band["high"]
     return dict(n=n, found=int(found), ci=wilson(found, n)) if n else None
 
+def as_used(cal, H, A):
+    """Held-out results at every tested length with the limits the app really applies there."""
+    from inkdetect.detection import assess
+    out = {}
+    for n in LENGTHS:
+        band, why = assess.limits_for(n, 0.0, cal)
+        if not band: out[str(n)] = dict(assessed=False, why=str(why)); continue
+        v = human("clean", n, "test", H); high = band["high"]; groups = {g: r for g, r in by_group(v, H, high).items() if not g.startswith("topic")}
+        out[str(n)] = dict(assessed=True, limits_from=band["words"], high=high, students=rate(list(v.values()), high), students_mixed_or_higher=rate(list(v.values()), band["low"]),
+                           highest_group=max(groups.items(), key=lambda g: g[1]["ci"][0]), found={k: rate(x, high) for k, x in sorted(ai_groups(A, n).items())})
+    return out
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--write", action="store_true"); a.add_argument("--only", choices=["cal", "all"], default="all"); a = a.parse_args()
     H = {r["id"]: r for r in splits.human()}; A = {r["id"]: r for r in essays("ai")}
@@ -105,15 +117,19 @@ def main():
             levels.append(row); show(n, row)
         if levels: out["lengths"][str(n)] = levels
     if a.only == "cal": return
+    # Only lengths that were also tested with reading mistakes set limits in the app. A text in between, or longer than
+    # the longest, is judged with the limits of the next shorter tested length, which are stricter than its own.
+    own = {wrong: o for wrong, _, o in LEVELS}
+    def app(r):
+        f = max(r["fpr"].values(), key=lambda f: f["ci"][1]); h = r["held_out"] or dict(rate=None, ci=None)
+        # "Limited evidence" is shown where fewer than 8 in 10 unedited AI essays were found.
+        return dict(max_wrong=r["max_wrong"], passed=r["passed"], low=r["low"], high=r["high"], limited=not (h["rate"] and h["rate"] >= .8), fpr=f["rate"], fpr_ci=f["ci"], tpr=h["rate"], tpr_ci=h["ci"])
+    bands = [dict(words=int(n), levels=[app(r) for r in rows]) for n, rows in out["lengths"].items() if n != "0" and all(own[r["max_wrong"]] in r["conditions"] for r in rows)]
+    cal = {"enabled": any(v["passed"] for b in bands for v in b["levels"]), "lengths": bands}; newer = newer_ai(cal); out["newer_ai"] = newer; out["as_used"] = as_used(cal, H, A)
     (ROOT / "eval/results").mkdir(exist_ok=True); (ROOT / "eval/results/detection.json").write_text(json.dumps(out, indent=1))
     if a.write:
-        def app(r):
-            f = max(r["fpr"].values(), key=lambda f: f["ci"][1]); h = r["held_out"] or dict(rate=None, ci=None)
-            # "Limited evidence" is shown where fewer than 8 in 10 unedited AI essays were found.
-            return dict(max_wrong=r["max_wrong"], passed=r["passed"], low=r["low"], high=r["high"], limited=not (h["rate"] and h["rate"] >= .8), fpr=f["rate"], fpr_ci=f["ci"], tpr=h["rate"], tpr_ci=h["ci"])
-        bands = [dict(words=int(n), levels=[app(r) for r in rows]) for n, rows in out["lengths"].items() if n != "0"]
         path = ROOT / "backend/inkdetect/detection/calibration.json"; old = json.loads(path.read_text())
-        path.write_text(json.dumps({**old, "newer_ai": newer_ai({**old, "enabled": True, "lengths": bands}), "enabled": any(v["passed"] for b in bands for v in b["levels"]), "version": "calibration-2026-12-18", "lengths": bands}, indent=1)); print("calibration written")
+        path.write_text(json.dumps({**old, "newer_ai": newer, "enabled": cal["enabled"], "version": "calibration-2026-12-18", "lengths": bands}, indent=1)); print("calibration written")
 
 def show(n, r):
     pct = lambda x: f"{x['rate']:.2%} [{x['ci'][0]:.2%}, {x['ci'][1]:.2%}] n={x['n']}"

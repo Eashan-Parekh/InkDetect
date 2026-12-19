@@ -1,7 +1,94 @@
 {
- "enabled": false,
- "version": "none",
+ "enabled": true,
+ "version": "calibration-2026-12-18",
  "detector": "desklib/ai-text-detector-v1.01",
  "window_words": 400,
- "lengths": []
+ "lengths": [
+  {
+   "words": 100,
+   "levels": [
+    {
+     "max_wrong": 0.05,
+     "passed": true,
+     "low": 3.929,
+     "high": 6.932,
+     "limited": true,
+     "fpr": 0.0047,
+     "fpr_ci": [
+      0.0018,
+      0.012
+     ],
+     "tpr": 0.7556,
+     "tpr_ci": [
+      0.6879,
+      0.8126
+     ]
+    },
+    {
+     "max_wrong": 0.15,
+     "passed": false,
+     "low": 3.929,
+     "high": 6.932,
+     "limited": true,
+     "fpr": 0.0047,
+     "fpr_ci": [
+      0.0018,
+      0.012
+     ],
+     "tpr": 0.3556,
+     "tpr_ci": [
+      0.2893,
+      0.4278
+     ]
+    }
+   ]
+  },
+  {
+   "words": 250,
+   "levels": [
+    {
+     "max_wrong": 0.05,
+     "passed": true,
+     "low": 0.847,
+     "high": 3.967,
+     "limited": false,
+     "fpr": 0.0035,
+     "fpr_ci": [
+      0.0012,
+      0.0103
+     ],
+     "tpr": 1.0,
+     "tpr_ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    {
+     "max_wrong": 0.15,
+     "passed": true,
+     "low": 2.135,
+     "high": 4.581,
+     "limited": false,
+     "fpr": 0.0035,
+     "fpr_ci": [
+      0.0012,
+      0.0103
+     ],
+     "tpr": 0.9207,
+     "tpr_ci": [
+      0.8691,
+      0.9531
+     ]
+    }
+   ]
+  }
+ ],
+ "newer_ai": {
+  "n": 30,
+  "found": 10,
+  "ci": [
+   0.1923,
+   0.5122
+  ]
+ }
 }

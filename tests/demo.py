@@ -150,9 +150,10 @@ def seed() -> dict:
     """Fill the current data folder. Returns the ids by name."""
     from inkdetect import analysis, retention
     from inkdetect import db as store
-    from inkdetect.detection import assess
+    from inkdetect.detection import assess, model
     from inkdetect.states import AIState, Reason
 
+    model.logits = lambda texts, **_: [-5.0] * len(texts)  # every result is set below, so no model is needed
     store.init()
     ids, at = {}, store.now()
 

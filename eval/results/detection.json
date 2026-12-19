@@ -1,16 +1,515 @@
 {
  "lengths": {
-  "100": [
+  "50": [
    {
     "max_wrong": 0.05,
-    "high": 6.651,
-    "low": 3.675,
+    "high": 7.166,
+    "low": 4.939,
     "set_by": [
      "clean",
      "Other"
     ],
     "conditions": [
      "clean"
+    ],
+    "passed": false,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": false,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": true
+    },
+    "fpr": {
+     "clean": {
+      "n": 851,
+      "k": 11,
+      "rate": 0.0129,
+      "ci": [
+       0.0072,
+       0.023
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 851,
+      "k": 53,
+      "rate": 0.0623,
+      "ci": [
+       0.0479,
+       0.0806
+      ]
+     }
+    },
+    "caught": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 38,
+      "rate": 0.6333,
+      "ci": [
+       0.5068,
+       0.7438
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 347,
+      "rate": 0.8382,
+      "ci": [
+       0.7996,
+       0.8705
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 128,
+      "rate": 0.6368,
+      "ci": [
+       0.5683,
+       0.7002
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 160,
+      "rate": 0.8889,
+      "ci": [
+       0.8346,
+       0.9269
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 36,
+      "rate": 0.45,
+      "ci": [
+       0.3458,
+       0.5588
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 88,
+      "rate": 0.9362,
+      "ci": [
+       0.8677,
+       0.9704
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 36,
+      "rate": 0.7059,
+      "ci": [
+       0.57,
+       0.8129
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 99,
+      "rate": 0.7071,
+      "ci": [
+       0.627,
+       0.7762
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 56,
+      "rate": 0.8,
+      "ci": [
+       0.6918,
+       0.877
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 38,
+      "rate": 0.6333,
+      "ci": [
+       0.5068,
+       0.7438
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 53,
+      "rate": 0.8833,
+      "ci": [
+       0.7782,
+       0.9423
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 397,
+      "rate": 0.9589,
+      "ci": [
+       0.9352,
+       0.9742
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 178,
+      "rate": 0.8856,
+      "ci": [
+       0.8342,
+       0.9225
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 64,
+      "rate": 0.8,
+      "ci": [
+       0.6995,
+       0.873
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 47,
+      "rate": 0.9216,
+      "ci": [
+       0.815,
+       0.9691
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 126,
+      "rate": 0.9,
+      "ci": [
+       0.8391,
+       0.9395
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 67,
+      "rate": 0.9571,
+      "ci": [
+       0.8814,
+       0.9853
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 53,
+      "rate": 0.8833,
+      "ci": [
+       0.7782,
+       0.9423
+      ]
+     }
+    },
+    "held_out": {
+     "n": 180,
+     "k": 160,
+     "rate": 0.8889,
+     "ci": [
+      0.8346,
+      0.9269
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 157,
+      "k": 1,
+      "rate": 0.0064,
+      "ci": [
+       0.0011,
+       0.0352
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 605,
+      "k": 9,
+      "rate": 0.0149,
+      "ci": [
+       0.0078,
+       0.028
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 376,
+      "k": 1,
+      "rate": 0.0027,
+      "ci": [
+       0.0005,
+       0.0149
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 349,
+      "k": 10,
+      "rate": 0.0287,
+      "ci": [
+       0.0156,
+       0.0519
+      ]
+     },
+     "gender: F": {
+      "n": 411,
+      "k": 4,
+      "rate": 0.0097,
+      "ci": [
+       0.0038,
+       0.0248
+      ]
+     },
+     "gender: M": {
+      "n": 440,
+      "k": 7,
+      "rate": 0.0159,
+      "ci": [
+       0.0077,
+       0.0325
+      ]
+     },
+     "grade: 10": {
+      "n": 231,
+      "k": 3,
+      "rate": 0.013,
+      "ci": [
+       0.0044,
+       0.0375
+      ]
+     },
+     "grade: 11": {
+      "n": 150,
+      "k": 5,
+      "rate": 0.0333,
+      "ci": [
+       0.0143,
+       0.0757
+      ]
+     },
+     "grade: 8": {
+      "n": 274,
+      "k": 3,
+      "rate": 0.0109,
+      "ci": [
+       0.0037,
+       0.0317
+      ]
+     },
+     "grade: 9": {
+      "n": 127,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0294
+      ]
+     },
+     "race: Black/African American": {
+      "n": 133,
+      "k": 1,
+      "rate": 0.0075,
+      "ci": [
+       0.0013,
+       0.0414
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 294,
+      "k": 2,
+      "rate": 0.0068,
+      "ci": [
+       0.0019,
+       0.0245
+      ]
+     },
+     "race: White": {
+      "n": 315,
+      "k": 5,
+      "rate": 0.0159,
+      "ci": [
+       0.0068,
+       0.0366
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 111,
+      "k": 4,
+      "rate": 0.036,
+      "ci": [
+       0.0141,
+       0.089
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 126,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0296
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 120,
+      "k": 1,
+      "rate": 0.0083,
+      "ci": [
+       0.0015,
+       0.0457
+      ]
+     }
+    },
+    "worst_group": [
+     "clean",
+     "disadvantaged: Not economically disadvantaged",
+     {
+      "n": 349,
+      "k": 10,
+      "rate": 0.0287,
+      "ci": [
+       0.0156,
+       0.0519
+      ]
+     }
+    ],
+    "published_threshold": {
+     "fpr": {
+      "n": 851,
+      "k": 639,
+      "rate": 0.7509,
+      "ci": [
+       0.7207,
+       0.7788
+      ]
+     },
+     "caught": {
+      "all models / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
+       "ci": [
+        0.9398,
+        1.0
+       ]
+      },
+      "all models / plain": {
+       "n": 414,
+       "k": 414,
+       "rate": 1.0,
+       "ci": [
+        0.9908,
+        1.0
+       ]
+      },
+      "all models / student": {
+       "n": 201,
+       "k": 201,
+       "rate": 1.0,
+       "ci": [
+        0.9812,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student": {
+       "n": 80,
+       "k": 80,
+       "rate": 1.0,
+       "ci": [
+        0.9542,
+        1.0
+       ]
+      },
+      "llama3.2 / plain": {
+       "n": 94,
+       "k": 94,
+       "rate": 1.0,
+       "ci": [
+        0.9607,
+        1.0
+       ]
+      },
+      "llama3.2 / student": {
+       "n": 51,
+       "k": 51,
+       "rate": 1.0,
+       "ci": [
+        0.93,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 140,
+       "k": 140,
+       "rate": 1.0,
+       "ci": [
+        0.9733,
+        1.0
+       ]
+      },
+      "phi4-mini / student": {
+       "n": 70,
+       "k": 70,
+       "rate": 1.0,
+       "ci": [
+        0.948,
+        1.0
+       ]
+      },
+      "qwen3-vl>phi4-mini / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
+       "ci": [
+        0.9398,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  ],
+  "100": [
+   {
+    "max_wrong": 0.05,
+    "high": 6.932,
+    "low": 3.929,
+    "set_by": [
+     "spell",
+     "Other"
+    ],
+    "conditions": [
+     "clean",
+     "spell",
+     "read5"
     ],
     "passed": true,
     "checks": {
@@ -21,42 +520,168 @@
     "fpr": {
      "clean": {
       "n": 4197,
-      "k": 16,
-      "rate": 0.0038,
+      "k": 10,
+      "rate": 0.0024,
       "ci": [
-       0.0023,
-       0.0062
+       0.0013,
+       0.0044
+      ]
+     },
+     "spell": {
+      "n": 853,
+      "k": 2,
+      "rate": 0.0023,
+      "ci": [
+       0.0006,
+       0.0085
+      ]
+     },
+     "read5": {
+      "n": 853,
+      "k": 4,
+      "rate": 0.0047,
+      "ci": [
+       0.0018,
+       0.012
       ]
      }
     },
     "mixed_or_higher": {
      "clean": {
       "n": 4197,
-      "k": 233,
-      "rate": 0.0555,
+      "k": 186,
+      "rate": 0.0443,
       "ci": [
-       0.049,
-       0.0629
+       0.0385,
+       0.051
+      ]
+     },
+     "spell": {
+      "n": 853,
+      "k": 49,
+      "rate": 0.0574,
+      "ci": [
+       0.0437,
+       0.0751
+      ]
+     },
+     "read5": {
+      "n": 853,
+      "k": 31,
+      "rate": 0.0363,
+      "ci": [
+       0.0257,
+       0.0511
       ]
      }
     },
     "caught": {
-     "all models / plain": {
-      "n": 221,
-      "k": 217,
-      "rate": 0.9819,
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 51,
+      "rate": 0.85,
       "ci": [
-       0.9544,
-       0.9929
+       0.7389,
+       0.919
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 396,
+      "rate": 0.9565,
+      "ci": [
+       0.9323,
+       0.9723
+      ]
+     },
+     "all models / plain + light": {
+      "n": 180,
+      "k": 153,
+      "rate": 0.85,
+      "ci": [
+       0.7906,
+       0.8948
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0209
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 180,
+      "k": 64,
+      "rate": 0.3556,
+      "ci": [
+       0.2893,
+       0.4278
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 180,
+      "k": 136,
+      "rate": 0.7556,
+      "ci": [
+       0.6879,
+       0.8126
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
       ]
      },
      "all models / student": {
-      "n": 104,
-      "k": 86,
-      "rate": 0.8269,
+      "n": 201,
+      "k": 178,
+      "rate": 0.8856,
       "ci": [
-       0.7429,
-       0.8876
+       0.8342,
+       0.9225
+      ]
+     },
+     "all models / student + light": {
+      "n": 80,
+      "k": 43,
+      "rate": 0.5375,
+      "ci": [
+       0.429,
+       0.6425
+      ]
+     },
+     "all models / student + read15": {
+      "n": 80,
+      "k": 4,
+      "rate": 0.05,
+      "ci": [
+       0.0196,
+       0.1216
+      ]
+     },
+     "all models / student + read5": {
+      "n": 80,
+      "k": 14,
+      "rate": 0.175,
+      "ci": [
+       0.1072,
+       0.2726
+      ]
+     },
+     "all models / student + spell": {
+      "n": 80,
+      "k": 41,
+      "rate": 0.5125,
+      "ci": [
+       0.4049,
+       0.6189
       ]
      },
      "held-out model (Qwen3-VL) / plain": {
@@ -68,51 +693,249 @@
        1.0
       ]
      },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 180,
+      "k": 153,
+      "rate": 0.85,
+      "ci": [
+       0.7906,
+       0.8948
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0209
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 180,
+      "k": 64,
+      "rate": 0.3556,
+      "ci": [
+       0.2893,
+       0.4278
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 180,
+      "k": 136,
+      "rate": 0.7556,
+      "ci": [
+       0.6879,
+       0.8126
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
      "held-out model (Qwen3-VL) / student": {
       "n": 80,
-      "k": 65,
-      "rate": 0.8125,
+      "k": 63,
+      "rate": 0.7875,
       "ci": [
-       0.7134,
-       0.8829
+       0.6858,
+       0.8629
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 80,
+      "k": 43,
+      "rate": 0.5375,
+      "ci": [
+       0.429,
+       0.6425
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 80,
+      "k": 4,
+      "rate": 0.05,
+      "ci": [
+       0.0196,
+       0.1216
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 80,
+      "k": 14,
+      "rate": 0.175,
+      "ci": [
+       0.1072,
+       0.2726
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 80,
+      "k": 41,
+      "rate": 0.5125,
+      "ci": [
+       0.4049,
+       0.6189
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 50,
+      "rate": 0.9804,
+      "ci": [
+       0.897,
+       0.9965
       ]
      },
      "phi4-mini / plain": {
-      "n": 41,
-      "k": 37,
-      "rate": 0.9024,
+      "n": 140,
+      "k": 122,
+      "rate": 0.8714,
       "ci": [
-       0.7745,
-       0.9614
+       0.8059,
+       0.9171
       ]
      },
      "phi4-mini / student": {
-      "n": 24,
-      "k": 21,
-      "rate": 0.875,
+      "n": 70,
+      "k": 65,
+      "rate": 0.9286,
       "ci": [
-       0.69,
-       0.9566
+       0.8434,
+       0.9691
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 51,
+      "rate": 0.85,
+      "ci": [
+       0.7389,
+       0.919
       ]
      }
     },
     "caught_mixed_or_higher": {
-     "all models / plain": {
-      "n": 221,
-      "k": 220,
-      "rate": 0.9955,
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 59,
+      "rate": 0.9833,
       "ci": [
-       0.9748,
-       0.9992
+       0.9114,
+       0.9971
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 413,
+      "rate": 0.9976,
+      "ci": [
+       0.9864,
+       0.9996
+      ]
+     },
+     "all models / plain + light": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 4,
+      "rate": 0.0222,
+      "ci": [
+       0.0087,
+       0.0557
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 180,
+      "k": 144,
+      "rate": 0.8,
+      "ci": [
+       0.7356,
+       0.8519
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 180,
+      "k": 174,
+      "rate": 0.9667,
+      "ci": [
+       0.9292,
+       0.9846
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
       ]
      },
      "all models / student": {
-      "n": 104,
-      "k": 104,
-      "rate": 1.0,
+      "n": 201,
+      "k": 199,
+      "rate": 0.99,
       "ci": [
-       0.9644,
-       1.0
+       0.9645,
+       0.9973
+      ]
+     },
+     "all models / student + light": {
+      "n": 80,
+      "k": 66,
+      "rate": 0.825,
+      "ci": [
+       0.7274,
+       0.8928
+      ]
+     },
+     "all models / student + read15": {
+      "n": 80,
+      "k": 17,
+      "rate": 0.2125,
+      "ci": [
+       0.1371,
+       0.3142
+      ]
+     },
+     "all models / student + read5": {
+      "n": 80,
+      "k": 40,
+      "rate": 0.5,
+      "ci": [
+       0.393,
+       0.607
+      ]
+     },
+     "all models / student + spell": {
+      "n": 80,
+      "k": 73,
+      "rate": 0.9125,
+      "ci": [
+       0.8302,
+       0.957
       ]
      },
      "held-out model (Qwen3-VL) / plain": {
@@ -124,41 +947,149 @@
        1.0
       ]
      },
-     "held-out model (Qwen3-VL) / student": {
-      "n": 80,
-      "k": 80,
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 4,
+      "rate": 0.0222,
+      "ci": [
+       0.0087,
+       0.0557
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 180,
+      "k": 144,
+      "rate": 0.8,
+      "ci": [
+       0.7356,
+       0.8519
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 180,
+      "k": 174,
+      "rate": 0.9667,
+      "ci": [
+       0.9292,
+       0.9846
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 180,
+      "k": 180,
       "rate": 1.0,
       "ci": [
-       0.9542,
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 79,
+      "rate": 0.9875,
+      "ci": [
+       0.9325,
+       0.9978
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 80,
+      "k": 66,
+      "rate": 0.825,
+      "ci": [
+       0.7274,
+       0.8928
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 80,
+      "k": 17,
+      "rate": 0.2125,
+      "ci": [
+       0.1371,
+       0.3142
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 80,
+      "k": 40,
+      "rate": 0.5,
+      "ci": [
+       0.393,
+       0.607
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 80,
+      "k": 73,
+      "rate": 0.9125,
+      "ci": [
+       0.8302,
+       0.957
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 51,
+      "rate": 1.0,
+      "ci": [
+       0.93,
        1.0
       ]
      },
      "phi4-mini / plain": {
-      "n": 41,
-      "k": 40,
-      "rate": 0.9756,
+      "n": 140,
+      "k": 139,
+      "rate": 0.9929,
       "ci": [
-       0.874,
-       0.9957
+       0.9607,
+       0.9987
       ]
      },
      "phi4-mini / student": {
-      "n": 24,
-      "k": 24,
-      "rate": 1.0,
+      "n": 70,
+      "k": 69,
+      "rate": 0.9857,
       "ci": [
-       0.862,
-       1.0
+       0.9234,
+       0.9975
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 59,
+      "rate": 0.9833,
+      "ci": [
+       0.9114,
+       0.9971
       ]
      }
     },
     "held_out": {
      "n": 180,
-     "k": 180,
-     "rate": 1.0,
+     "k": 136,
+     "rate": 0.7556,
      "ci": [
-      0.9791,
-      1.0
+      0.6879,
+      0.8126
      ]
     },
     "groups": {
@@ -173,65 +1104,65 @@
      },
      "English learners (PERSUADE)": {
       "n": 900,
-      "k": 4,
-      "rate": 0.0044,
+      "k": 2,
+      "rate": 0.0022,
       "ci": [
-       0.0017,
-       0.0114
+       0.0006,
+       0.0081
       ]
      },
      "Other writers (PERSUADE)": {
       "n": 2100,
-      "k": 10,
-      "rate": 0.0048,
+      "k": 6,
+      "rate": 0.0029,
       "ci": [
-       0.0026,
-       0.0087
+       0.0013,
+       0.0062
       ]
      },
      "disadvantaged: Economically disadvantaged": {
       "n": 2237,
-      "k": 6,
-      "rate": 0.0027,
+      "k": 4,
+      "rate": 0.0018,
       "ci": [
-       0.0012,
-       0.0058
+       0.0007,
+       0.0046
       ]
      },
      "disadvantaged: Not economically disadvantaged": {
       "n": 1543,
-      "k": 7,
-      "rate": 0.0045,
+      "k": 5,
+      "rate": 0.0032,
       "ci": [
-       0.0022,
-       0.0093
+       0.0014,
+       0.0076
       ]
      },
      "gender: F": {
       "n": 2030,
-      "k": 6,
-      "rate": 0.003,
+      "k": 3,
+      "rate": 0.0015,
       "ci": [
-       0.0014,
-       0.0064
+       0.0005,
+       0.0043
       ]
      },
      "gender: M": {
       "n": 2167,
-      "k": 10,
-      "rate": 0.0046,
+      "k": 7,
+      "rate": 0.0032,
       "ci": [
-       0.0025,
-       0.0085
+       0.0016,
+       0.0067
       ]
      },
      "grade: 10": {
       "n": 1152,
-      "k": 8,
-      "rate": 0.0069,
+      "k": 4,
+      "rate": 0.0035,
       "ci": [
-       0.0035,
-       0.0136
+       0.0014,
+       0.0089
       ]
      },
      "grade: 11": {
@@ -263,20 +1194,20 @@
      },
      "grade: 9": {
       "n": 418,
-      "k": 3,
-      "rate": 0.0072,
+      "k": 1,
+      "rate": 0.0024,
       "ci": [
-       0.0024,
-       0.0209
+       0.0004,
+       0.0134
       ]
      },
      "race: Asian/Pacific Islander": {
       "n": 389,
-      "k": 2,
-      "rate": 0.0051,
+      "k": 1,
+      "rate": 0.0026,
       "ci": [
-       0.0014,
-       0.0186
+       0.0005,
+       0.0144
       ]
      },
      "race: Black/African American": {
@@ -290,11 +1221,11 @@
      },
      "race: Hispanic/Latino": {
       "n": 1906,
-      "k": 5,
-      "rate": 0.0026,
+      "k": 3,
+      "rate": 0.0016,
       "ci": [
-       0.0011,
-       0.0061
+       0.0005,
+       0.0046
       ]
      },
      "race: Two or more races/Other": {
@@ -308,11 +1239,11 @@
      },
      "race: White": {
       "n": 1174,
-      "k": 7,
-      "rate": 0.006,
+      "k": 4,
+      "rate": 0.0034,
       "ci": [
-       0.0029,
-       0.0123
+       0.0013,
+       0.0087
       ]
      },
      "topic: Career commitment": {
@@ -335,29 +1266,29 @@
      },
      "topic: Does the electoral college work?": {
       "n": 414,
-      "k": 3,
-      "rate": 0.0072,
+      "k": 1,
+      "rate": 0.0024,
       "ci": [
-       0.0025,
-       0.0211
+       0.0004,
+       0.0136
       ]
      },
      "topic: Exploring Venus": {
       "n": 472,
-      "k": 7,
-      "rate": 0.0148,
+      "k": 4,
+      "rate": 0.0085,
       "ci": [
-       0.0072,
-       0.0303
+       0.0033,
+       0.0216
       ]
      },
      "topic: Facial action coding system": {
       "n": 556,
-      "k": 1,
-      "rate": 0.0018,
+      "k": 0,
+      "rate": 0.0,
       "ci": [
-       0.0003,
-       0.0101
+       0.0,
+       0.0069
       ]
      },
      "topic: Grades for extracurricular activities": {
@@ -425,15 +1356,15 @@
      }
     },
     "worst_group": [
-     "clean",
+     "read5",
      "grade: 10",
      {
-      "n": 1152,
-      "k": 8,
-      "rate": 0.0069,
+      "n": 232,
+      "k": 2,
+      "rate": 0.0086,
       "ci": [
-       0.0035,
-       0.0136
+       0.0024,
+       0.0309
       ]
      }
     ],
@@ -448,21 +1379,1696 @@
       ]
      },
      "caught": {
-      "all models / plain": {
-       "n": 221,
-       "k": 220,
-       "rate": 0.9955,
+      "all models / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
        "ci": [
-        0.9748,
-        0.9992
+        0.9398,
+        1.0
+       ]
+      },
+      "all models / plain": {
+       "n": 414,
+       "k": 413,
+       "rate": 0.9976,
+       "ci": [
+        0.9864,
+        0.9996
+       ]
+      },
+      "all models / plain + light": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "all models / plain + mixed": {
+       "n": 180,
+       "k": 65,
+       "rate": 0.3611,
+       "ci": [
+        0.2945,
+        0.4335
+       ]
+      },
+      "all models / plain + read15": {
+       "n": 180,
+       "k": 177,
+       "rate": 0.9833,
+       "ci": [
+        0.9522,
+        0.9943
+       ]
+      },
+      "all models / plain + read5": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "all models / plain + spell": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
        ]
       },
       "all models / student": {
-       "n": 104,
-       "k": 104,
+       "n": 201,
+       "k": 201,
        "rate": 1.0,
        "ci": [
-        0.9644,
+        0.9812,
+        1.0
+       ]
+      },
+      "all models / student + light": {
+       "n": 80,
+       "k": 80,
+       "rate": 1.0,
+       "ci": [
+        0.9542,
+        1.0
+       ]
+      },
+      "all models / student + read15": {
+       "n": 80,
+       "k": 62,
+       "rate": 0.775,
+       "ci": [
+        0.6721,
+        0.8527
+       ]
+      },
+      "all models / student + read5": {
+       "n": 80,
+       "k": 69,
+       "rate": 0.8625,
+       "ci": [
+        0.7703,
+        0.9215
+       ]
+      },
+      "all models / student + spell": {
+       "n": 80,
+       "k": 78,
+       "rate": 0.975,
+       "ci": [
+        0.9134,
+        0.9931
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + light": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + mixed": {
+       "n": 180,
+       "k": 65,
+       "rate": 0.3611,
+       "ci": [
+        0.2945,
+        0.4335
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + read15": {
+       "n": 180,
+       "k": 177,
+       "rate": 0.9833,
+       "ci": [
+        0.9522,
+        0.9943
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + read5": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + spell": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student": {
+       "n": 80,
+       "k": 80,
+       "rate": 1.0,
+       "ci": [
+        0.9542,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + light": {
+       "n": 80,
+       "k": 80,
+       "rate": 1.0,
+       "ci": [
+        0.9542,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + read15": {
+       "n": 80,
+       "k": 62,
+       "rate": 0.775,
+       "ci": [
+        0.6721,
+        0.8527
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + read5": {
+       "n": 80,
+       "k": 69,
+       "rate": 0.8625,
+       "ci": [
+        0.7703,
+        0.9215
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + spell": {
+       "n": 80,
+       "k": 78,
+       "rate": 0.975,
+       "ci": [
+        0.9134,
+        0.9931
+       ]
+      },
+      "llama3.2 / plain": {
+       "n": 94,
+       "k": 94,
+       "rate": 1.0,
+       "ci": [
+        0.9607,
+        1.0
+       ]
+      },
+      "llama3.2 / student": {
+       "n": 51,
+       "k": 51,
+       "rate": 1.0,
+       "ci": [
+        0.93,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 140,
+       "k": 139,
+       "rate": 0.9929,
+       "ci": [
+        0.9607,
+        0.9987
+       ]
+      },
+      "phi4-mini / student": {
+       "n": 70,
+       "k": 70,
+       "rate": 1.0,
+       "ci": [
+        0.948,
+        1.0
+       ]
+      },
+      "qwen3-vl>phi4-mini / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
+       "ci": [
+        0.9398,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   {
+    "max_wrong": 0.15,
+    "high": 6.932,
+    "low": 3.929,
+    "set_by": [
+     "spell",
+     "Other"
+    ],
+    "conditions": [
+     "clean",
+     "spell",
+     "read5",
+     "read15"
+    ],
+    "passed": false,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": false
+    },
+    "fpr": {
+     "clean": {
+      "n": 4197,
+      "k": 10,
+      "rate": 0.0024,
+      "ci": [
+       0.0013,
+       0.0044
+      ]
+     },
+     "spell": {
+      "n": 853,
+      "k": 2,
+      "rate": 0.0023,
+      "ci": [
+       0.0006,
+       0.0085
+      ]
+     },
+     "read5": {
+      "n": 853,
+      "k": 4,
+      "rate": 0.0047,
+      "ci": [
+       0.0018,
+       0.012
+      ]
+     },
+     "read15": {
+      "n": 853,
+      "k": 1,
+      "rate": 0.0012,
+      "ci": [
+       0.0002,
+       0.0066
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 4197,
+      "k": 186,
+      "rate": 0.0443,
+      "ci": [
+       0.0385,
+       0.051
+      ]
+     },
+     "spell": {
+      "n": 853,
+      "k": 49,
+      "rate": 0.0574,
+      "ci": [
+       0.0437,
+       0.0751
+      ]
+     },
+     "read5": {
+      "n": 853,
+      "k": 31,
+      "rate": 0.0363,
+      "ci": [
+       0.0257,
+       0.0511
+      ]
+     },
+     "read15": {
+      "n": 853,
+      "k": 43,
+      "rate": 0.0504,
+      "ci": [
+       0.0376,
+       0.0672
+      ]
+     }
+    },
+    "caught": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 51,
+      "rate": 0.85,
+      "ci": [
+       0.7389,
+       0.919
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 396,
+      "rate": 0.9565,
+      "ci": [
+       0.9323,
+       0.9723
+      ]
+     },
+     "all models / plain + light": {
+      "n": 180,
+      "k": 153,
+      "rate": 0.85,
+      "ci": [
+       0.7906,
+       0.8948
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0209
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 180,
+      "k": 64,
+      "rate": 0.3556,
+      "ci": [
+       0.2893,
+       0.4278
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 180,
+      "k": 136,
+      "rate": 0.7556,
+      "ci": [
+       0.6879,
+       0.8126
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 178,
+      "rate": 0.8856,
+      "ci": [
+       0.8342,
+       0.9225
+      ]
+     },
+     "all models / student + light": {
+      "n": 80,
+      "k": 43,
+      "rate": 0.5375,
+      "ci": [
+       0.429,
+       0.6425
+      ]
+     },
+     "all models / student + read15": {
+      "n": 80,
+      "k": 4,
+      "rate": 0.05,
+      "ci": [
+       0.0196,
+       0.1216
+      ]
+     },
+     "all models / student + read5": {
+      "n": 80,
+      "k": 14,
+      "rate": 0.175,
+      "ci": [
+       0.1072,
+       0.2726
+      ]
+     },
+     "all models / student + spell": {
+      "n": 80,
+      "k": 41,
+      "rate": 0.5125,
+      "ci": [
+       0.4049,
+       0.6189
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 180,
+      "k": 153,
+      "rate": 0.85,
+      "ci": [
+       0.7906,
+       0.8948
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0209
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 180,
+      "k": 64,
+      "rate": 0.3556,
+      "ci": [
+       0.2893,
+       0.4278
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 180,
+      "k": 136,
+      "rate": 0.7556,
+      "ci": [
+       0.6879,
+       0.8126
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 63,
+      "rate": 0.7875,
+      "ci": [
+       0.6858,
+       0.8629
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 80,
+      "k": 43,
+      "rate": 0.5375,
+      "ci": [
+       0.429,
+       0.6425
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 80,
+      "k": 4,
+      "rate": 0.05,
+      "ci": [
+       0.0196,
+       0.1216
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 80,
+      "k": 14,
+      "rate": 0.175,
+      "ci": [
+       0.1072,
+       0.2726
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 80,
+      "k": 41,
+      "rate": 0.5125,
+      "ci": [
+       0.4049,
+       0.6189
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 50,
+      "rate": 0.9804,
+      "ci": [
+       0.897,
+       0.9965
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 122,
+      "rate": 0.8714,
+      "ci": [
+       0.8059,
+       0.9171
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 65,
+      "rate": 0.9286,
+      "ci": [
+       0.8434,
+       0.9691
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 51,
+      "rate": 0.85,
+      "ci": [
+       0.7389,
+       0.919
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 59,
+      "rate": 0.9833,
+      "ci": [
+       0.9114,
+       0.9971
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 413,
+      "rate": 0.9976,
+      "ci": [
+       0.9864,
+       0.9996
+      ]
+     },
+     "all models / plain + light": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 4,
+      "rate": 0.0222,
+      "ci": [
+       0.0087,
+       0.0557
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 180,
+      "k": 144,
+      "rate": 0.8,
+      "ci": [
+       0.7356,
+       0.8519
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 180,
+      "k": 174,
+      "rate": 0.9667,
+      "ci": [
+       0.9292,
+       0.9846
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 199,
+      "rate": 0.99,
+      "ci": [
+       0.9645,
+       0.9973
+      ]
+     },
+     "all models / student + light": {
+      "n": 80,
+      "k": 66,
+      "rate": 0.825,
+      "ci": [
+       0.7274,
+       0.8928
+      ]
+     },
+     "all models / student + read15": {
+      "n": 80,
+      "k": 17,
+      "rate": 0.2125,
+      "ci": [
+       0.1371,
+       0.3142
+      ]
+     },
+     "all models / student + read5": {
+      "n": 80,
+      "k": 40,
+      "rate": 0.5,
+      "ci": [
+       0.393,
+       0.607
+      ]
+     },
+     "all models / student + spell": {
+      "n": 80,
+      "k": 73,
+      "rate": 0.9125,
+      "ci": [
+       0.8302,
+       0.957
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 4,
+      "rate": 0.0222,
+      "ci": [
+       0.0087,
+       0.0557
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 180,
+      "k": 144,
+      "rate": 0.8,
+      "ci": [
+       0.7356,
+       0.8519
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 180,
+      "k": 174,
+      "rate": 0.9667,
+      "ci": [
+       0.9292,
+       0.9846
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 79,
+      "rate": 0.9875,
+      "ci": [
+       0.9325,
+       0.9978
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 80,
+      "k": 66,
+      "rate": 0.825,
+      "ci": [
+       0.7274,
+       0.8928
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 80,
+      "k": 17,
+      "rate": 0.2125,
+      "ci": [
+       0.1371,
+       0.3142
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 80,
+      "k": 40,
+      "rate": 0.5,
+      "ci": [
+       0.393,
+       0.607
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 80,
+      "k": 73,
+      "rate": 0.9125,
+      "ci": [
+       0.8302,
+       0.957
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 51,
+      "rate": 1.0,
+      "ci": [
+       0.93,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 139,
+      "rate": 0.9929,
+      "ci": [
+       0.9607,
+       0.9987
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 69,
+      "rate": 0.9857,
+      "ci": [
+       0.9234,
+       0.9975
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 59,
+      "rate": 0.9833,
+      "ci": [
+       0.9114,
+       0.9971
+      ]
+     }
+    },
+    "held_out": {
+     "n": 180,
+     "k": 64,
+     "rate": 0.3556,
+     "ci": [
+      0.2893,
+      0.4278
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 1197,
+      "k": 2,
+      "rate": 0.0017,
+      "ci": [
+       0.0005,
+       0.0061
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 900,
+      "k": 2,
+      "rate": 0.0022,
+      "ci": [
+       0.0006,
+       0.0081
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 2100,
+      "k": 6,
+      "rate": 0.0029,
+      "ci": [
+       0.0013,
+       0.0062
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 2237,
+      "k": 4,
+      "rate": 0.0018,
+      "ci": [
+       0.0007,
+       0.0046
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 1543,
+      "k": 5,
+      "rate": 0.0032,
+      "ci": [
+       0.0014,
+       0.0076
+      ]
+     },
+     "gender: F": {
+      "n": 2030,
+      "k": 3,
+      "rate": 0.0015,
+      "ci": [
+       0.0005,
+       0.0043
+      ]
+     },
+     "gender: M": {
+      "n": 2167,
+      "k": 7,
+      "rate": 0.0032,
+      "ci": [
+       0.0016,
+       0.0067
+      ]
+     },
+     "grade: 10": {
+      "n": 1152,
+      "k": 4,
+      "rate": 0.0035,
+      "ci": [
+       0.0014,
+       0.0089
+      ]
+     },
+     "grade: 11": {
+      "n": 826,
+      "k": 3,
+      "rate": 0.0036,
+      "ci": [
+       0.0012,
+       0.0106
+      ]
+     },
+     "grade: 12": {
+      "n": 562,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0068
+      ]
+     },
+     "grade: 8": {
+      "n": 1239,
+      "k": 2,
+      "rate": 0.0016,
+      "ci": [
+       0.0004,
+       0.0059
+      ]
+     },
+     "grade: 9": {
+      "n": 418,
+      "k": 1,
+      "rate": 0.0024,
+      "ci": [
+       0.0004,
+       0.0134
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 389,
+      "k": 1,
+      "rate": 0.0026,
+      "ci": [
+       0.0005,
+       0.0144
+      ]
+     },
+     "race: Black/African American": {
+      "n": 588,
+      "k": 1,
+      "rate": 0.0017,
+      "ci": [
+       0.0003,
+       0.0096
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 1906,
+      "k": 3,
+      "rate": 0.0016,
+      "ci": [
+       0.0005,
+       0.0046
+      ]
+     },
+     "race: Two or more races/Other": {
+      "n": 108,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0343
+      ]
+     },
+     "race: White": {
+      "n": 1174,
+      "k": 4,
+      "rate": 0.0034,
+      "ci": [
+       0.0013,
+       0.0087
+      ]
+     },
+     "topic: Career commitment": {
+      "n": 152,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0247
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 628,
+      "k": 2,
+      "rate": 0.0032,
+      "ci": [
+       0.0009,
+       0.0115
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 414,
+      "k": 1,
+      "rate": 0.0024,
+      "ci": [
+       0.0004,
+       0.0136
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 472,
+      "k": 4,
+      "rate": 0.0085,
+      "ci": [
+       0.0033,
+       0.0216
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 556,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0069
+      ]
+     },
+     "topic: Grades for extracurricular activities": {
+      "n": 304,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0125
+      ]
+     },
+     "topic: Individuality": {
+      "n": 110,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0337
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 334,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0168
+      ]
+     },
+     "topic: Self-reliance": {
+      "n": 105,
+      "k": 1,
+      "rate": 0.0095,
+      "ci": [
+       0.0017,
+       0.052
+      ]
+     },
+     "topic: Success and failure": {
+      "n": 145,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0258
+      ]
+     },
+     "topic: The Face on Mars": {
+      "n": 324,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0117
+      ]
+     },
+     "topic: Trying something beyond what you have mastered": {
+      "n": 108,
+      "k": 1,
+      "rate": 0.0093,
+      "ci": [
+       0.0016,
+       0.0506
+      ]
+     }
+    },
+    "worst_group": [
+     "read5",
+     "grade: 10",
+     {
+      "n": 232,
+      "k": 2,
+      "rate": 0.0086,
+      "ci": [
+       0.0024,
+       0.0309
+      ]
+     }
+    ]
+   }
+  ],
+  "150": [
+   {
+    "max_wrong": 0.05,
+    "high": 6.022,
+    "low": 2.454,
+    "set_by": [
+     "clean",
+     "Other"
+    ],
+    "conditions": [
+     "clean"
+    ],
+    "passed": true,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": true
+    },
+    "fpr": {
+     "clean": {
+      "n": 4181,
+      "k": 11,
+      "rate": 0.0026,
+      "ci": [
+       0.0015,
+       0.0047
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 4181,
+      "k": 220,
+      "rate": 0.0526,
+      "ci": [
+       0.0463,
+       0.0598
+      ]
+     }
+    },
+    "caught": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 57,
+      "rate": 0.95,
+      "ci": [
+       0.863,
+       0.9829
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 404,
+      "rate": 0.9758,
+      "ci": [
+       0.9561,
+       0.9868
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 195,
+      "rate": 0.9701,
+      "ci": [
+       0.9364,
+       0.9862
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 79,
+      "rate": 0.9875,
+      "ci": [
+       0.9325,
+       0.9978
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 51,
+      "rate": 1.0,
+      "ci": [
+       0.93,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 130,
+      "rate": 0.9286,
+      "ci": [
+       0.8735,
+       0.9607
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 65,
+      "rate": 0.9286,
+      "ci": [
+       0.8434,
+       0.9691
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 57,
+      "rate": 0.95,
+      "ci": [
+       0.863,
+       0.9829
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / paraphrase": {
+      "n": 60,
+      "k": 60,
+      "rate": 1.0,
+      "ci": [
+       0.9398,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 414,
+      "k": 413,
+      "rate": 0.9976,
+      "ci": [
+       0.9864,
+       0.9996
+      ]
+     },
+     "all models / student": {
+      "n": 201,
+      "k": 200,
+      "rate": 0.995,
+      "ci": [
+       0.9724,
+       0.9991
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 80,
+      "k": 80,
+      "rate": 1.0,
+      "ci": [
+       0.9542,
+       1.0
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 94,
+      "k": 94,
+      "rate": 1.0,
+      "ci": [
+       0.9607,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 51,
+      "k": 51,
+      "rate": 1.0,
+      "ci": [
+       0.93,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 139,
+      "rate": 0.9929,
+      "ci": [
+       0.9607,
+       0.9987
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 70,
+      "k": 69,
+      "rate": 0.9857,
+      "ci": [
+       0.9234,
+       0.9975
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 60,
+      "k": 60,
+      "rate": 1.0,
+      "ci": [
+       0.9398,
+       1.0
+      ]
+     }
+    },
+    "held_out": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 1181,
+      "k": 1,
+      "rate": 0.0008,
+      "ci": [
+       0.0001,
+       0.0048
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 900,
+      "k": 4,
+      "rate": 0.0044,
+      "ci": [
+       0.0017,
+       0.0114
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 2100,
+      "k": 6,
+      "rate": 0.0029,
+      "ci": [
+       0.0013,
+       0.0062
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 2224,
+      "k": 5,
+      "rate": 0.0022,
+      "ci": [
+       0.001,
+       0.0053
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 1540,
+      "k": 5,
+      "rate": 0.0032,
+      "ci": [
+       0.0014,
+       0.0076
+      ]
+     },
+     "gender: F": {
+      "n": 2022,
+      "k": 5,
+      "rate": 0.0025,
+      "ci": [
+       0.0011,
+       0.0058
+      ]
+     },
+     "gender: M": {
+      "n": 2159,
+      "k": 6,
+      "rate": 0.0028,
+      "ci": [
+       0.0013,
+       0.0061
+      ]
+     },
+     "grade: 10": {
+      "n": 1151,
+      "k": 5,
+      "rate": 0.0043,
+      "ci": [
+       0.0019,
+       0.0101
+      ]
+     },
+     "grade: 11": {
+      "n": 826,
+      "k": 3,
+      "rate": 0.0036,
+      "ci": [
+       0.0012,
+       0.0106
+      ]
+     },
+     "grade: 12": {
+      "n": 560,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0068
+      ]
+     },
+     "grade: 8": {
+      "n": 1226,
+      "k": 2,
+      "rate": 0.0016,
+      "ci": [
+       0.0004,
+       0.0059
+      ]
+     },
+     "grade: 9": {
+      "n": 418,
+      "k": 1,
+      "rate": 0.0024,
+      "ci": [
+       0.0004,
+       0.0134
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 386,
+      "k": 1,
+      "rate": 0.0026,
+      "ci": [
+       0.0005,
+       0.0145
+      ]
+     },
+     "race: Black/African American": {
+      "n": 587,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0065
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 1895,
+      "k": 4,
+      "rate": 0.0021,
+      "ci": [
+       0.0008,
+       0.0054
+      ]
+     },
+     "race: Two or more races/Other": {
+      "n": 108,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0343
+      ]
+     },
+     "race: White": {
+      "n": 1173,
+      "k": 6,
+      "rate": 0.0051,
+      "ci": [
+       0.0023,
+       0.0111
+      ]
+     },
+     "topic: Career commitment": {
+      "n": 152,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0247
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 628,
+      "k": 2,
+      "rate": 0.0032,
+      "ci": [
+       0.0009,
+       0.0115
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 414,
+      "k": 1,
+      "rate": 0.0024,
+      "ci": [
+       0.0004,
+       0.0136
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 472,
+      "k": 3,
+      "rate": 0.0064,
+      "ci": [
+       0.0022,
+       0.0185
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 556,
+      "k": 2,
+      "rate": 0.0036,
+      "ci": [
+       0.001,
+       0.013
+      ]
+     },
+     "topic: Grades for extracurricular activities": {
+      "n": 292,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.013
+      ]
+     },
+     "topic: Individuality": {
+      "n": 109,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.034
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 334,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0168
+      ]
+     },
+     "topic: Self-reliance": {
+      "n": 103,
+      "k": 1,
+      "rate": 0.0097,
+      "ci": [
+       0.0017,
+       0.053
+      ]
+     },
+     "topic: Success and failure": {
+      "n": 145,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0258
+      ]
+     },
+     "topic: The Face on Mars": {
+      "n": 324,
+      "k": 1,
+      "rate": 0.0031,
+      "ci": [
+       0.0005,
+       0.0173
+      ]
+     },
+     "topic: Trying something beyond what you have mastered": {
+      "n": 108,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0343
+      ]
+     }
+    },
+    "worst_group": [
+     "clean",
+     "race: White",
+     {
+      "n": 1173,
+      "k": 6,
+      "rate": 0.0051,
+      "ci": [
+       0.0023,
+       0.0111
+      ]
+     }
+    ],
+    "published_threshold": {
+     "fpr": {
+      "n": 4181,
+      "k": 926,
+      "rate": 0.2215,
+      "ci": [
+       0.2092,
+       0.2343
+      ]
+     },
+     "caught": {
+      "all models / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
+       "ci": [
+        0.9398,
+        1.0
+       ]
+      },
+      "all models / plain": {
+       "n": 414,
+       "k": 413,
+       "rate": 0.9976,
+       "ci": [
+        0.9864,
+        0.9996
+       ]
+      },
+      "all models / student": {
+       "n": 201,
+       "k": 201,
+       "rate": 1.0,
+       "ci": [
+        0.9812,
         1.0
        ]
       },
@@ -484,21 +3090,48 @@
         1.0
        ]
       },
-      "phi4-mini / plain": {
-       "n": 41,
-       "k": 40,
-       "rate": 0.9756,
+      "llama3.2 / plain": {
+       "n": 94,
+       "k": 94,
+       "rate": 1.0,
        "ci": [
-        0.874,
-        0.9957
+        0.9607,
+        1.0
+       ]
+      },
+      "llama3.2 / student": {
+       "n": 51,
+       "k": 51,
+       "rate": 1.0,
+       "ci": [
+        0.93,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 140,
+       "k": 139,
+       "rate": 0.9929,
+       "ci": [
+        0.9607,
+        0.9987
        ]
       },
       "phi4-mini / student": {
-       "n": 24,
-       "k": 24,
+       "n": 70,
+       "k": 70,
        "rate": 1.0,
        "ci": [
-        0.862,
+        0.948,
+        1.0
+       ]
+      },
+      "qwen3-vl>phi4-mini / paraphrase": {
+       "n": 60,
+       "k": 60,
+       "rate": 1.0,
+       "ci": [
+        0.9398,
         1.0
        ]
       }
@@ -516,7 +3149,9 @@
      "Other"
     ],
     "conditions": [
-     "clean"
+     "clean",
+     "spell",
+     "read5"
     ],
     "passed": true,
     "checks": {
@@ -533,6 +3168,24 @@
        0.0023,
        0.0066
       ]
+     },
+     "spell": {
+      "n": 852,
+      "k": 3,
+      "rate": 0.0035,
+      "ci": [
+       0.0012,
+       0.0103
+      ]
+     },
+     "read5": {
+      "n": 852,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0045
+      ]
      }
     },
     "mixed_or_higher": {
@@ -544,28 +3197,181 @@
        0.0421,
        0.0567
       ]
+     },
+     "spell": {
+      "n": 852,
+      "k": 47,
+      "rate": 0.0552,
+      "ci": [
+       0.0417,
+       0.0726
+      ]
+     },
+     "read5": {
+      "n": 852,
+      "k": 44,
+      "rate": 0.0516,
+      "ci": [
+       0.0387,
+       0.0686
+      ]
      }
     },
     "caught": {
-     "all models / plain": {
-      "n": 205,
-      "k": 204,
-      "rate": 0.9951,
+     "all models / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
       "ci": [
-       0.9729,
-       0.9991
+       0.9379,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 387,
+      "k": 383,
+      "rate": 0.9897,
+      "ci": [
+       0.9737,
+       0.996
+      ]
+     },
+     "all models / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 151,
+      "rate": 0.8389,
+      "ci": [
+       0.7782,
+       0.8854
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 164,
+      "k": 156,
+      "rate": 0.9512,
+      "ci": [
+       0.9067,
+       0.9751
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
       ]
      },
      "all models / student": {
-      "n": 99,
-      "k": 96,
-      "rate": 0.9697,
+      "n": 191,
+      "k": 187,
+      "rate": 0.9791,
       "ci": [
-       0.9147,
-       0.9896
+       0.9474,
+       0.9918
+      ]
+     },
+     "all models / student + light": {
+      "n": 76,
+      "k": 68,
+      "rate": 0.8947,
+      "ci": [
+       0.8058,
+       0.9457
+      ]
+     },
+     "all models / student + read15": {
+      "n": 76,
+      "k": 20,
+      "rate": 0.2632,
+      "ci": [
+       0.1773,
+       0.3718
+      ]
+     },
+     "all models / student + read5": {
+      "n": 76,
+      "k": 46,
+      "rate": 0.6053,
+      "ci": [
+       0.4929,
+       0.7075
+      ]
+     },
+     "all models / student + spell": {
+      "n": 76,
+      "k": 71,
+      "rate": 0.9342,
+      "ci": [
+       0.8551,
+       0.9716
       ]
      },
      "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 151,
+      "rate": 0.8389,
+      "ci": [
+       0.7782,
+       0.8854
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 164,
+      "k": 156,
+      "rate": 0.9512,
+      "ci": [
+       0.9067,
+       0.9751
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
       "n": 164,
       "k": 164,
       "rate": 1.0,
@@ -583,45 +3389,243 @@
        1.0
       ]
      },
-     "phi4-mini / plain": {
-      "n": 41,
-      "k": 40,
-      "rate": 0.9756,
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 76,
+      "k": 68,
+      "rate": 0.8947,
       "ci": [
-       0.874,
-       0.9957
+       0.8058,
+       0.9457
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 76,
+      "k": 20,
+      "rate": 0.2632,
+      "ci": [
+       0.1773,
+       0.3718
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 76,
+      "k": 46,
+      "rate": 0.6053,
+      "ci": [
+       0.4929,
+       0.7075
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 76,
+      "k": 71,
+      "rate": 0.9342,
+      "ci": [
+       0.8551,
+       0.9716
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 83,
+      "k": 83,
+      "rate": 1.0,
+      "ci": [
+       0.9558,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 46,
+      "k": 46,
+      "rate": 1.0,
+      "ci": [
+       0.9229,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 136,
+      "rate": 0.9714,
+      "ci": [
+       0.9288,
+       0.9888
       ]
      },
      "phi4-mini / student": {
-      "n": 23,
-      "k": 20,
-      "rate": 0.8696,
+      "n": 69,
+      "k": 65,
+      "rate": 0.942,
       "ci": [
-       0.6787,
-       0.9546
+       0.8602,
+       0.9772
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
       ]
      }
     },
     "caught_mixed_or_higher": {
-     "all models / plain": {
-      "n": 205,
-      "k": 205,
+     "all models / paraphrase": {
+      "n": 58,
+      "k": 58,
       "rate": 1.0,
       "ci": [
-       0.9816,
+       0.9379,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 387,
+      "k": 387,
+      "rate": 1.0,
+      "ci": [
+       0.9902,
+       1.0
+      ]
+     },
+     "all models / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
        1.0
       ]
      },
      "all models / student": {
-      "n": 99,
-      "k": 98,
-      "rate": 0.9899,
+      "n": 191,
+      "k": 190,
+      "rate": 0.9948,
       "ci": [
-       0.945,
-       0.9982
+       0.9709,
+       0.9991
+      ]
+     },
+     "all models / student + light": {
+      "n": 76,
+      "k": 76,
+      "rate": 1.0,
+      "ci": [
+       0.9519,
+       1.0
+      ]
+     },
+     "all models / student + read15": {
+      "n": 76,
+      "k": 58,
+      "rate": 0.7632,
+      "ci": [
+       0.6564,
+       0.8446
+      ]
+     },
+     "all models / student + read5": {
+      "n": 76,
+      "k": 70,
+      "rate": 0.9211,
+      "ci": [
+       0.8383,
+       0.9633
+      ]
+     },
+     "all models / student + spell": {
+      "n": 76,
+      "k": 73,
+      "rate": 0.9605,
+      "ci": [
+       0.8903,
+       0.9865
       ]
      },
      "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 180,
+      "rate": 1.0,
+      "ci": [
+       0.9791,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
       "n": 164,
       "k": 164,
       "rate": 1.0,
@@ -639,22 +3643,85 @@
        1.0
       ]
      },
-     "phi4-mini / plain": {
-      "n": 41,
-      "k": 41,
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 76,
+      "k": 76,
       "rate": 1.0,
       "ci": [
-       0.9143,
+       0.9519,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 76,
+      "k": 58,
+      "rate": 0.7632,
+      "ci": [
+       0.6564,
+       0.8446
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 76,
+      "k": 70,
+      "rate": 0.9211,
+      "ci": [
+       0.8383,
+       0.9633
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 76,
+      "k": 73,
+      "rate": 0.9605,
+      "ci": [
+       0.8903,
+       0.9865
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 83,
+      "k": 83,
+      "rate": 1.0,
+      "ci": [
+       0.9558,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 46,
+      "k": 46,
+      "rate": 1.0,
+      "ci": [
+       0.9229,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 140,
+      "rate": 1.0,
+      "ci": [
+       0.9733,
        1.0
       ]
      },
      "phi4-mini / student": {
-      "n": 23,
-      "k": 22,
-      "rate": 0.9565,
+      "n": 69,
+      "k": 68,
+      "rate": 0.9855,
       "ci": [
-       0.7901,
-       0.9923
+       0.9224,
+       0.9974
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
       ]
      }
     },
@@ -927,25 +3994,160 @@
       ]
      },
      "caught": {
-      "all models / plain": {
-       "n": 205,
-       "k": 205,
+      "all models / paraphrase": {
+       "n": 58,
+       "k": 58,
        "rate": 1.0,
        "ci": [
-        0.9816,
+        0.9379,
+        1.0
+       ]
+      },
+      "all models / plain": {
+       "n": 387,
+       "k": 387,
+       "rate": 1.0,
+       "ci": [
+        0.9902,
+        1.0
+       ]
+      },
+      "all models / plain + light": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "all models / plain + mixed": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "all models / plain + read15": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "all models / plain + read5": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "all models / plain + spell": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
         1.0
        ]
       },
       "all models / student": {
-       "n": 99,
-       "k": 98,
-       "rate": 0.9899,
+       "n": 191,
+       "k": 190,
+       "rate": 0.9948,
        "ci": [
-        0.945,
-        0.9982
+        0.9709,
+        0.9991
+       ]
+      },
+      "all models / student + light": {
+       "n": 76,
+       "k": 76,
+       "rate": 1.0,
+       "ci": [
+        0.9519,
+        1.0
+       ]
+      },
+      "all models / student + read15": {
+       "n": 76,
+       "k": 65,
+       "rate": 0.8553,
+       "ci": [
+        0.7591,
+        0.9172
+       ]
+      },
+      "all models / student + read5": {
+       "n": 76,
+       "k": 72,
+       "rate": 0.9474,
+       "ci": [
+        0.8723,
+        0.9793
+       ]
+      },
+      "all models / student + spell": {
+       "n": 76,
+       "k": 76,
+       "rate": 1.0,
+       "ci": [
+        0.9519,
+        1.0
        ]
       },
       "held-out model (Qwen3-VL) / plain": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + light": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + mixed": {
+       "n": 180,
+       "k": 180,
+       "rate": 1.0,
+       "ci": [
+        0.9791,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + read15": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + read5": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain + spell": {
        "n": 164,
        "k": 164,
        "rate": 1.0,
@@ -963,27 +4165,2341 @@
         1.0
        ]
       },
-      "phi4-mini / plain": {
-       "n": 41,
-       "k": 41,
+      "held-out model (Qwen3-VL) / student + light": {
+       "n": 76,
+       "k": 76,
        "rate": 1.0,
        "ci": [
-        0.9143,
+        0.9519,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + read15": {
+       "n": 76,
+       "k": 65,
+       "rate": 0.8553,
+       "ci": [
+        0.7591,
+        0.9172
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + read5": {
+       "n": 76,
+       "k": 72,
+       "rate": 0.9474,
+       "ci": [
+        0.8723,
+        0.9793
+       ]
+      },
+      "held-out model (Qwen3-VL) / student + spell": {
+       "n": 76,
+       "k": 76,
+       "rate": 1.0,
+       "ci": [
+        0.9519,
+        1.0
+       ]
+      },
+      "llama3.2 / plain": {
+       "n": 83,
+       "k": 83,
+       "rate": 1.0,
+       "ci": [
+        0.9558,
+        1.0
+       ]
+      },
+      "llama3.2 / student": {
+       "n": 46,
+       "k": 46,
+       "rate": 1.0,
+       "ci": [
+        0.9229,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 140,
+       "k": 140,
+       "rate": 1.0,
+       "ci": [
+        0.9733,
         1.0
        ]
       },
       "phi4-mini / student": {
-       "n": 23,
-       "k": 22,
-       "rate": 0.9565,
+       "n": 69,
+       "k": 68,
+       "rate": 0.9855,
        "ci": [
-        0.7901,
-        0.9923
+        0.9224,
+        0.9974
+       ]
+      },
+      "qwen3-vl>phi4-mini / paraphrase": {
+       "n": 58,
+       "k": 58,
+       "rate": 1.0,
+       "ci": [
+        0.9379,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   {
+    "max_wrong": 0.15,
+    "high": 4.581,
+    "low": 2.135,
+    "set_by": [
+     "read15",
+     "Other"
+    ],
+    "conditions": [
+     "clean",
+     "spell",
+     "read5",
+     "read15"
+    ],
+    "passed": true,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": true
+    },
+    "fpr": {
+     "clean": {
+      "n": 3356,
+      "k": 7,
+      "rate": 0.0021,
+      "ci": [
+       0.001,
+       0.0043
+      ]
+     },
+     "spell": {
+      "n": 852,
+      "k": 3,
+      "rate": 0.0035,
+      "ci": [
+       0.0012,
+       0.0103
+      ]
+     },
+     "read5": {
+      "n": 852,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0045
+      ]
+     },
+     "read15": {
+      "n": 852,
+      "k": 1,
+      "rate": 0.0012,
+      "ci": [
+       0.0002,
+       0.0066
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 3356,
+      "k": 60,
+      "rate": 0.0179,
+      "ci": [
+       0.0139,
+       0.0229
+      ]
+     },
+     "spell": {
+      "n": 852,
+      "k": 12,
+      "rate": 0.0141,
+      "ci": [
+       0.0081,
+       0.0245
+      ]
+     },
+     "read5": {
+      "n": 852,
+      "k": 13,
+      "rate": 0.0153,
+      "ci": [
+       0.0089,
+       0.0259
+      ]
+     },
+     "read15": {
+      "n": 852,
+      "k": 51,
+      "rate": 0.0599,
+      "ci": [
+       0.0458,
+       0.0779
+      ]
+     }
+    },
+    "caught": {
+     "all models / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 387,
+      "k": 382,
+      "rate": 0.9871,
+      "ci": [
+       0.9701,
+       0.9945
+      ]
+     },
+     "all models / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 138,
+      "rate": 0.7667,
+      "ci": [
+       0.6997,
+       0.8225
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 164,
+      "k": 151,
+      "rate": 0.9207,
+      "ci": [
+       0.8691,
+       0.9531
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 191,
+      "k": 187,
+      "rate": 0.9791,
+      "ci": [
+       0.9474,
+       0.9918
+      ]
+     },
+     "all models / student + light": {
+      "n": 76,
+      "k": 67,
+      "rate": 0.8816,
+      "ci": [
+       0.79,
+       0.9364
+      ]
+     },
+     "all models / student + read15": {
+      "n": 76,
+      "k": 15,
+      "rate": 0.1974,
+      "ci": [
+       0.1234,
+       0.3004
+      ]
+     },
+     "all models / student + read5": {
+      "n": 76,
+      "k": 38,
+      "rate": 0.5,
+      "ci": [
+       0.3903,
+       0.6097
+      ]
+     },
+     "all models / student + spell": {
+      "n": 76,
+      "k": 69,
+      "rate": 0.9079,
+      "ci": [
+       0.8219,
+       0.9547
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 138,
+      "rate": 0.7667,
+      "ci": [
+       0.6997,
+       0.8225
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 164,
+      "k": 151,
+      "rate": 0.9207,
+      "ci": [
+       0.8691,
+       0.9531
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 76,
+      "k": 76,
+      "rate": 1.0,
+      "ci": [
+       0.9519,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 76,
+      "k": 67,
+      "rate": 0.8816,
+      "ci": [
+       0.79,
+       0.9364
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 76,
+      "k": 15,
+      "rate": 0.1974,
+      "ci": [
+       0.1234,
+       0.3004
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 76,
+      "k": 38,
+      "rate": 0.5,
+      "ci": [
+       0.3903,
+       0.6097
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 76,
+      "k": 69,
+      "rate": 0.9079,
+      "ci": [
+       0.8219,
+       0.9547
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 83,
+      "k": 83,
+      "rate": 1.0,
+      "ci": [
+       0.9558,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 46,
+      "k": 46,
+      "rate": 1.0,
+      "ci": [
+       0.9229,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 135,
+      "rate": 0.9643,
+      "ci": [
+       0.9191,
+       0.9847
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 69,
+      "k": 65,
+      "rate": 0.942,
+      "ci": [
+       0.8602,
+       0.9772
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 387,
+      "k": 387,
+      "rate": 1.0,
+      "ci": [
+       0.9902,
+       1.0
+      ]
+     },
+     "all models / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + mixed": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "all models / plain + read15": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 191,
+      "k": 190,
+      "rate": 0.9948,
+      "ci": [
+       0.9709,
+       0.9991
+      ]
+     },
+     "all models / student + light": {
+      "n": 76,
+      "k": 72,
+      "rate": 0.9474,
+      "ci": [
+       0.8723,
+       0.9793
+      ]
+     },
+     "all models / student + read15": {
+      "n": 76,
+      "k": 42,
+      "rate": 0.5526,
+      "ci": [
+       0.441,
+       0.6592
+      ]
+     },
+     "all models / student + read5": {
+      "n": 76,
+      "k": 60,
+      "rate": 0.7895,
+      "ci": [
+       0.685,
+       0.866
+      ]
+     },
+     "all models / student + spell": {
+      "n": 76,
+      "k": 73,
+      "rate": 0.9605,
+      "ci": [
+       0.8903,
+       0.9865
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + light": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + mixed": {
+      "n": 180,
+      "k": 177,
+      "rate": 0.9833,
+      "ci": [
+       0.9522,
+       0.9943
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read15": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + read5": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain + spell": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 76,
+      "k": 76,
+      "rate": 1.0,
+      "ci": [
+       0.9519,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + light": {
+      "n": 76,
+      "k": 72,
+      "rate": 0.9474,
+      "ci": [
+       0.8723,
+       0.9793
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read15": {
+      "n": 76,
+      "k": 42,
+      "rate": 0.5526,
+      "ci": [
+       0.441,
+       0.6592
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + read5": {
+      "n": 76,
+      "k": 60,
+      "rate": 0.7895,
+      "ci": [
+       0.685,
+       0.866
+      ]
+     },
+     "held-out model (Qwen3-VL) / student + spell": {
+      "n": 76,
+      "k": 73,
+      "rate": 0.9605,
+      "ci": [
+       0.8903,
+       0.9865
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 83,
+      "k": 83,
+      "rate": 1.0,
+      "ci": [
+       0.9558,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 46,
+      "k": 46,
+      "rate": 1.0,
+      "ci": [
+       0.9229,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 140,
+      "k": 140,
+      "rate": 1.0,
+      "ci": [
+       0.9733,
+       1.0
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 69,
+      "k": 68,
+      "rate": 0.9855,
+      "ci": [
+       0.9224,
+       0.9974
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 58,
+      "k": 58,
+      "rate": 1.0,
+      "ci": [
+       0.9379,
+       1.0
+      ]
+     }
+    },
+    "held_out": {
+     "n": 164,
+     "k": 151,
+     "rate": 0.9207,
+     "ci": [
+      0.8691,
+      0.9531
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 1032,
+      "k": 3,
+      "rate": 0.0029,
+      "ci": [
+       0.001,
+       0.0085
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 660,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0058
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 1664,
+      "k": 4,
+      "rate": 0.0024,
+      "ci": [
+       0.0009,
+       0.0062
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 1726,
+      "k": 5,
+      "rate": 0.0029,
+      "ci": [
+       0.0012,
+       0.0068
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 1297,
+      "k": 1,
+      "rate": 0.0008,
+      "ci": [
+       0.0001,
+       0.0044
+      ]
+     },
+     "gender: F": {
+      "n": 1684,
+      "k": 4,
+      "rate": 0.0024,
+      "ci": [
+       0.0009,
+       0.0061
+      ]
+     },
+     "gender: M": {
+      "n": 1672,
+      "k": 3,
+      "rate": 0.0018,
+      "ci": [
+       0.0006,
+       0.0053
+      ]
+     },
+     "grade: 10": {
+      "n": 828,
+      "k": 3,
+      "rate": 0.0036,
+      "ci": [
+       0.0012,
+       0.0106
+      ]
+     },
+     "grade: 11": {
+      "n": 761,
+      "k": 1,
+      "rate": 0.0013,
+      "ci": [
+       0.0002,
+       0.0074
+      ]
+     },
+     "grade: 12": {
+      "n": 503,
+      "k": 1,
+      "rate": 0.002,
+      "ci": [
+       0.0004,
+       0.0112
+      ]
+     },
+     "grade: 8": {
+      "n": 929,
+      "k": 1,
+      "rate": 0.0011,
+      "ci": [
+       0.0002,
+       0.0061
+      ]
+     },
+     "grade: 9": {
+      "n": 335,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0167
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 331,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0115
+      ]
+     },
+     "race: Black/African American": {
+      "n": 437,
+      "k": 1,
+      "rate": 0.0023,
+      "ci": [
+       0.0004,
+       0.0128
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 1505,
+      "k": 3,
+      "rate": 0.002,
+      "ci": [
+       0.0007,
+       0.0058
+      ]
+     },
+     "race: White": {
+      "n": 966,
+      "k": 3,
+      "rate": 0.0031,
+      "ci": [
+       0.0011,
+       0.0091
+      ]
+     },
+     "topic: Career commitment": {
+      "n": 127,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0294
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 590,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0065
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 332,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0169
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 338,
+      "k": 2,
+      "rate": 0.0059,
+      "ci": [
+       0.0016,
+       0.0213
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 378,
+      "k": 1,
+      "rate": 0.0026,
+      "ci": [
+       0.0005,
+       0.0148
+      ]
+     },
+     "topic: Grades for extracurricular activities": {
+      "n": 169,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0222
+      ]
+     },
+     "topic: Individuality": {
+      "n": 102,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0363
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 299,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0127
+      ]
+     },
+     "topic: Success and failure": {
+      "n": 131,
+      "k": 1,
+      "rate": 0.0076,
+      "ci": [
+       0.0013,
+       0.042
+      ]
+     },
+     "topic: The Face on Mars": {
+      "n": 231,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0164
+      ]
+     }
+    },
+    "worst_group": [
+     "spell",
+     "grade: 9",
+     {
+      "n": 127,
+      "k": 1,
+      "rate": 0.0079,
+      "ci": [
+       0.0014,
+       0.0433
+      ]
+     }
+    ]
+   }
+  ],
+  "400": [
+   {
+    "max_wrong": 0.05,
+    "high": 2.202,
+    "low": -0.405,
+    "set_by": [
+     "clean",
+     "Other"
+    ],
+    "conditions": [
+     "clean"
+    ],
+    "passed": false,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": false
+    },
+    "fpr": {
+     "clean": {
+      "n": 1914,
+      "k": 7,
+      "rate": 0.0037,
+      "ci": [
+       0.0018,
+       0.0075
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 1914,
+      "k": 79,
+      "rate": 0.0413,
+      "ci": [
+       0.0332,
+       0.0511
+      ]
+     }
+    },
+    "caught": {
+     "all models / paraphrase": {
+      "n": 31,
+      "k": 31,
+      "rate": 1.0,
+      "ci": [
+       0.8897,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 249,
+      "k": 248,
+      "rate": 0.996,
+      "ci": [
+       0.9776,
+       0.9993
+      ]
+     },
+     "all models / student": {
+      "n": 117,
+      "k": 117,
+      "rate": 1.0,
+      "ci": [
+       0.9682,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 90,
+      "k": 90,
+      "rate": 1.0,
+      "ci": [
+       0.9591,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 42,
+      "k": 42,
+      "rate": 1.0,
+      "ci": [
+       0.9162,
+       1.0
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 48,
+      "k": 48,
+      "rate": 1.0,
+      "ci": [
+       0.9259,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 21,
+      "k": 21,
+      "rate": 1.0,
+      "ci": [
+       0.8454,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 111,
+      "k": 110,
+      "rate": 0.991,
+      "ci": [
+       0.9507,
+       0.9984
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 54,
+      "k": 54,
+      "rate": 1.0,
+      "ci": [
+       0.9336,
+       1.0
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 31,
+      "k": 31,
+      "rate": 1.0,
+      "ci": [
+       0.8897,
+       1.0
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / paraphrase": {
+      "n": 31,
+      "k": 31,
+      "rate": 1.0,
+      "ci": [
+       0.8897,
+       1.0
+      ]
+     },
+     "all models / plain": {
+      "n": 249,
+      "k": 249,
+      "rate": 1.0,
+      "ci": [
+       0.9848,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 117,
+      "k": 117,
+      "rate": 1.0,
+      "ci": [
+       0.9682,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 90,
+      "k": 90,
+      "rate": 1.0,
+      "ci": [
+       0.9591,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 42,
+      "k": 42,
+      "rate": 1.0,
+      "ci": [
+       0.9162,
+       1.0
+      ]
+     },
+     "llama3.2 / plain": {
+      "n": 48,
+      "k": 48,
+      "rate": 1.0,
+      "ci": [
+       0.9259,
+       1.0
+      ]
+     },
+     "llama3.2 / student": {
+      "n": 21,
+      "k": 21,
+      "rate": 1.0,
+      "ci": [
+       0.8454,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 111,
+      "k": 111,
+      "rate": 1.0,
+      "ci": [
+       0.9665,
+       1.0
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 54,
+      "k": 54,
+      "rate": 1.0,
+      "ci": [
+       0.9336,
+       1.0
+      ]
+     },
+     "qwen3-vl>phi4-mini / paraphrase": {
+      "n": 31,
+      "k": 31,
+      "rate": 1.0,
+      "ci": [
+       0.8897,
+       1.0
+      ]
+     }
+    },
+    "held_out": {
+     "n": 90,
+     "k": 90,
+     "rate": 1.0,
+     "ci": [
+      0.9591,
+      1.0
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 639,
+      "k": 3,
+      "rate": 0.0047,
+      "ci": [
+       0.0016,
+       0.0137
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 316,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.012
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 959,
+      "k": 4,
+      "rate": 0.0042,
+      "ci": [
+       0.0016,
+       0.0107
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 912,
+      "k": 5,
+      "rate": 0.0055,
+      "ci": [
+       0.0023,
+       0.0128
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 819,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0047
+      ]
+     },
+     "gender: F": {
+      "n": 1007,
+      "k": 5,
+      "rate": 0.005,
+      "ci": [
+       0.0021,
+       0.0116
+      ]
+     },
+     "gender: M": {
+      "n": 907,
+      "k": 2,
+      "rate": 0.0022,
+      "ci": [
+       0.0006,
+       0.008
+      ]
+     },
+     "grade: 10": {
+      "n": 381,
+      "k": 2,
+      "rate": 0.0052,
+      "ci": [
+       0.0014,
+       0.0189
+      ]
+     },
+     "grade: 11": {
+      "n": 568,
+      "k": 2,
+      "rate": 0.0035,
+      "ci": [
+       0.001,
+       0.0127
+      ]
+     },
+     "grade: 12": {
+      "n": 319,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0119
+      ]
+     },
+     "grade: 8": {
+      "n": 462,
+      "k": 1,
+      "rate": 0.0022,
+      "ci": [
+       0.0004,
+       0.0122
+      ]
+     },
+     "grade: 9": {
+      "n": 184,
+      "k": 2,
+      "rate": 0.0109,
+      "ci": [
+       0.003,
+       0.0388
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 220,
+      "k": 2,
+      "rate": 0.0091,
+      "ci": [
+       0.0025,
+       0.0325
+      ]
+     },
+     "race: Black/African American": {
+      "n": 236,
+      "k": 1,
+      "rate": 0.0042,
+      "ci": [
+       0.0007,
+       0.0236
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 817,
+      "k": 2,
+      "rate": 0.0024,
+      "ci": [
+       0.0007,
+       0.0089
+      ]
+     },
+     "race: White": {
+      "n": 570,
+      "k": 2,
+      "rate": 0.0035,
+      "ci": [
+       0.001,
+       0.0127
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 455,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0084
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 183,
+      "k": 2,
+      "rate": 0.0109,
+      "ci": [
+       0.003,
+       0.039
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 146,
+      "k": 1,
+      "rate": 0.0068,
+      "ci": [
+       0.0012,
+       0.0378
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 154,
+      "k": 1,
+      "rate": 0.0065,
+      "ci": [
+       0.0011,
+       0.0359
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 207,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0182
+      ]
+     }
+    },
+    "worst_group": [
+     "clean",
+     "grade: 9",
+     {
+      "n": 184,
+      "k": 2,
+      "rate": 0.0109,
+      "ci": [
+       0.003,
+       0.0388
+      ]
+     }
+    ],
+    "published_threshold": {
+     "fpr": {
+      "n": 1914,
+      "k": 62,
+      "rate": 0.0324,
+      "ci": [
+       0.0254,
+       0.0413
+      ]
+     },
+     "caught": {
+      "all models / paraphrase": {
+       "n": 31,
+       "k": 31,
+       "rate": 1.0,
+       "ci": [
+        0.8897,
+        1.0
+       ]
+      },
+      "all models / plain": {
+       "n": 249,
+       "k": 249,
+       "rate": 1.0,
+       "ci": [
+        0.9848,
+        1.0
+       ]
+      },
+      "all models / student": {
+       "n": 117,
+       "k": 117,
+       "rate": 1.0,
+       "ci": [
+        0.9682,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain": {
+       "n": 90,
+       "k": 90,
+       "rate": 1.0,
+       "ci": [
+        0.9591,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student": {
+       "n": 42,
+       "k": 42,
+       "rate": 1.0,
+       "ci": [
+        0.9162,
+        1.0
+       ]
+      },
+      "llama3.2 / plain": {
+       "n": 48,
+       "k": 48,
+       "rate": 1.0,
+       "ci": [
+        0.9259,
+        1.0
+       ]
+      },
+      "llama3.2 / student": {
+       "n": 21,
+       "k": 21,
+       "rate": 1.0,
+       "ci": [
+        0.8454,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 111,
+       "k": 111,
+       "rate": 1.0,
+       "ci": [
+        0.9665,
+        1.0
+       ]
+      },
+      "phi4-mini / student": {
+       "n": 54,
+       "k": 54,
+       "rate": 1.0,
+       "ci": [
+        0.9336,
+        1.0
+       ]
+      },
+      "qwen3-vl>phi4-mini / paraphrase": {
+       "n": 31,
+       "k": 31,
+       "rate": 1.0,
+       "ci": [
+        0.8897,
+        1.0
        ]
       }
      }
     }
    }
   ]
+ },
+ "newer_ai": {
+  "n": 30,
+  "found": 10,
+  "ci": [
+   0.1923,
+   0.5122
+  ]
+ },
+ "as_used": {
+  "50": {
+   "assessed": false,
+   "why": "too_short"
+  },
+  "100": {
+   "assessed": true,
+   "limits_from": 100,
+   "high": 6.932,
+   "students": {
+    "n": 4197,
+    "k": 10,
+    "rate": 0.0024,
+    "ci": [
+     0.0013,
+     0.0044
+    ]
+   },
+   "students_mixed_or_higher": {
+    "n": 4197,
+    "k": 186,
+    "rate": 0.0443,
+    "ci": [
+     0.0385,
+     0.051
+    ]
+   },
+   "highest_group": [
+    "gender: M",
+    {
+     "n": 2167,
+     "k": 7,
+     "rate": 0.0032,
+     "ci": [
+      0.0016,
+      0.0067
+     ]
+    }
+   ],
+   "found": {
+    "all models / paraphrase": {
+     "n": 60,
+     "k": 51,
+     "rate": 0.85,
+     "ci": [
+      0.7389,
+      0.919
+     ]
+    },
+    "all models / plain": {
+     "n": 414,
+     "k": 396,
+     "rate": 0.9565,
+     "ci": [
+      0.9323,
+      0.9723
+     ]
+    },
+    "all models / plain + light": {
+     "n": 180,
+     "k": 153,
+     "rate": 0.85,
+     "ci": [
+      0.7906,
+      0.8948
+     ]
+    },
+    "all models / plain + mixed": {
+     "n": 180,
+     "k": 0,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0209
+     ]
+    },
+    "all models / plain + read15": {
+     "n": 180,
+     "k": 64,
+     "rate": 0.3556,
+     "ci": [
+      0.2893,
+      0.4278
+     ]
+    },
+    "all models / plain + read5": {
+     "n": 180,
+     "k": 136,
+     "rate": 0.7556,
+     "ci": [
+      0.6879,
+      0.8126
+     ]
+    },
+    "all models / plain + spell": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "all models / student": {
+     "n": 201,
+     "k": 178,
+     "rate": 0.8856,
+     "ci": [
+      0.8342,
+      0.9225
+     ]
+    },
+    "all models / student + light": {
+     "n": 80,
+     "k": 43,
+     "rate": 0.5375,
+     "ci": [
+      0.429,
+      0.6425
+     ]
+    },
+    "all models / student + read15": {
+     "n": 80,
+     "k": 4,
+     "rate": 0.05,
+     "ci": [
+      0.0196,
+      0.1216
+     ]
+    },
+    "all models / student + read5": {
+     "n": 80,
+     "k": 14,
+     "rate": 0.175,
+     "ci": [
+      0.1072,
+      0.2726
+     ]
+    },
+    "all models / student + spell": {
+     "n": 80,
+     "k": 41,
+     "rate": 0.5125,
+     "ci": [
+      0.4049,
+      0.6189
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + light": {
+     "n": 180,
+     "k": 153,
+     "rate": 0.85,
+     "ci": [
+      0.7906,
+      0.8948
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + mixed": {
+     "n": 180,
+     "k": 0,
+     "rate": 0.0,
+     "ci": [
+      0.0,
+      0.0209
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + read15": {
+     "n": 180,
+     "k": 64,
+     "rate": 0.3556,
+     "ci": [
+      0.2893,
+      0.4278
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + read5": {
+     "n": 180,
+     "k": 136,
+     "rate": 0.7556,
+     "ci": [
+      0.6879,
+      0.8126
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + spell": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / student": {
+     "n": 80,
+     "k": 63,
+     "rate": 0.7875,
+     "ci": [
+      0.6858,
+      0.8629
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + light": {
+     "n": 80,
+     "k": 43,
+     "rate": 0.5375,
+     "ci": [
+      0.429,
+      0.6425
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + read15": {
+     "n": 80,
+     "k": 4,
+     "rate": 0.05,
+     "ci": [
+      0.0196,
+      0.1216
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + read5": {
+     "n": 80,
+     "k": 14,
+     "rate": 0.175,
+     "ci": [
+      0.1072,
+      0.2726
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + spell": {
+     "n": 80,
+     "k": 41,
+     "rate": 0.5125,
+     "ci": [
+      0.4049,
+      0.6189
+     ]
+    },
+    "llama3.2 / plain": {
+     "n": 94,
+     "k": 94,
+     "rate": 1.0,
+     "ci": [
+      0.9607,
+      1.0
+     ]
+    },
+    "llama3.2 / student": {
+     "n": 51,
+     "k": 50,
+     "rate": 0.9804,
+     "ci": [
+      0.897,
+      0.9965
+     ]
+    },
+    "phi4-mini / plain": {
+     "n": 140,
+     "k": 122,
+     "rate": 0.8714,
+     "ci": [
+      0.8059,
+      0.9171
+     ]
+    },
+    "phi4-mini / student": {
+     "n": 70,
+     "k": 65,
+     "rate": 0.9286,
+     "ci": [
+      0.8434,
+      0.9691
+     ]
+    },
+    "qwen3-vl>phi4-mini / paraphrase": {
+     "n": 60,
+     "k": 51,
+     "rate": 0.85,
+     "ci": [
+      0.7389,
+      0.919
+     ]
+    }
+   }
+  },
+  "150": {
+   "assessed": true,
+   "limits_from": 100,
+   "high": 6.932,
+   "students": {
+    "n": 4181,
+    "k": 2,
+    "rate": 0.0005,
+    "ci": [
+     0.0001,
+     0.0017
+    ]
+   },
+   "students_mixed_or_higher": {
+    "n": 4181,
+    "k": 76,
+    "rate": 0.0182,
+    "ci": [
+     0.0145,
+     0.0227
+    ]
+   },
+   "highest_group": [
+    "gender: M",
+    {
+     "n": 2159,
+     "k": 2,
+     "rate": 0.0009,
+     "ci": [
+      0.0003,
+      0.0034
+     ]
+    }
+   ],
+   "found": {
+    "all models / paraphrase": {
+     "n": 60,
+     "k": 52,
+     "rate": 0.8667,
+     "ci": [
+      0.7583,
+      0.9309
+     ]
+    },
+    "all models / plain": {
+     "n": 414,
+     "k": 401,
+     "rate": 0.9686,
+     "ci": [
+      0.947,
+      0.9816
+     ]
+    },
+    "all models / student": {
+     "n": 201,
+     "k": 190,
+     "rate": 0.9453,
+     "ci": [
+      0.9047,
+      0.9692
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain": {
+     "n": 180,
+     "k": 180,
+     "rate": 1.0,
+     "ci": [
+      0.9791,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / student": {
+     "n": 80,
+     "k": 76,
+     "rate": 0.95,
+     "ci": [
+      0.8784,
+      0.9804
+     ]
+    },
+    "llama3.2 / plain": {
+     "n": 94,
+     "k": 94,
+     "rate": 1.0,
+     "ci": [
+      0.9607,
+      1.0
+     ]
+    },
+    "llama3.2 / student": {
+     "n": 51,
+     "k": 51,
+     "rate": 1.0,
+     "ci": [
+      0.93,
+      1.0
+     ]
+    },
+    "phi4-mini / plain": {
+     "n": 140,
+     "k": 127,
+     "rate": 0.9071,
+     "ci": [
+      0.8476,
+      0.9449
+     ]
+    },
+    "phi4-mini / student": {
+     "n": 70,
+     "k": 63,
+     "rate": 0.9,
+     "ci": [
+      0.8077,
+      0.9507
+     ]
+    },
+    "qwen3-vl>phi4-mini / paraphrase": {
+     "n": 60,
+     "k": 52,
+     "rate": 0.8667,
+     "ci": [
+      0.7583,
+      0.9309
+     ]
+    }
+   }
+  },
+  "250": {
+   "assessed": true,
+   "limits_from": 250,
+   "high": 3.967,
+   "students": {
+    "n": 3356,
+    "k": 13,
+    "rate": 0.0039,
+    "ci": [
+     0.0023,
+     0.0066
+    ]
+   },
+   "students_mixed_or_higher": {
+    "n": 3356,
+    "k": 164,
+    "rate": 0.0489,
+    "ci": [
+     0.0421,
+     0.0567
+    ]
+   },
+   "highest_group": [
+    "race: Asian/Pacific Islander",
+    {
+     "n": 331,
+     "k": 3,
+     "rate": 0.0091,
+     "ci": [
+      0.0031,
+      0.0263
+     ]
+    }
+   ],
+   "found": {
+    "all models / paraphrase": {
+     "n": 58,
+     "k": 58,
+     "rate": 1.0,
+     "ci": [
+      0.9379,
+      1.0
+     ]
+    },
+    "all models / plain": {
+     "n": 387,
+     "k": 383,
+     "rate": 0.9897,
+     "ci": [
+      0.9737,
+      0.996
+     ]
+    },
+    "all models / plain + light": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "all models / plain + mixed": {
+     "n": 180,
+     "k": 151,
+     "rate": 0.8389,
+     "ci": [
+      0.7782,
+      0.8854
+     ]
+    },
+    "all models / plain + read15": {
+     "n": 164,
+     "k": 156,
+     "rate": 0.9512,
+     "ci": [
+      0.9067,
+      0.9751
+     ]
+    },
+    "all models / plain + read5": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "all models / plain + spell": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "all models / student": {
+     "n": 191,
+     "k": 187,
+     "rate": 0.9791,
+     "ci": [
+      0.9474,
+      0.9918
+     ]
+    },
+    "all models / student + light": {
+     "n": 76,
+     "k": 68,
+     "rate": 0.8947,
+     "ci": [
+      0.8058,
+      0.9457
+     ]
+    },
+    "all models / student + read15": {
+     "n": 76,
+     "k": 20,
+     "rate": 0.2632,
+     "ci": [
+      0.1773,
+      0.3718
+     ]
+    },
+    "all models / student + read5": {
+     "n": 76,
+     "k": 46,
+     "rate": 0.6053,
+     "ci": [
+      0.4929,
+      0.7075
+     ]
+    },
+    "all models / student + spell": {
+     "n": 76,
+     "k": 71,
+     "rate": 0.9342,
+     "ci": [
+      0.8551,
+      0.9716
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + light": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + mixed": {
+     "n": 180,
+     "k": 151,
+     "rate": 0.8389,
+     "ci": [
+      0.7782,
+      0.8854
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + read15": {
+     "n": 164,
+     "k": 156,
+     "rate": 0.9512,
+     "ci": [
+      0.9067,
+      0.9751
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + read5": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain + spell": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / student": {
+     "n": 76,
+     "k": 76,
+     "rate": 1.0,
+     "ci": [
+      0.9519,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + light": {
+     "n": 76,
+     "k": 68,
+     "rate": 0.8947,
+     "ci": [
+      0.8058,
+      0.9457
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + read15": {
+     "n": 76,
+     "k": 20,
+     "rate": 0.2632,
+     "ci": [
+      0.1773,
+      0.3718
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + read5": {
+     "n": 76,
+     "k": 46,
+     "rate": 0.6053,
+     "ci": [
+      0.4929,
+      0.7075
+     ]
+    },
+    "held-out model (Qwen3-VL) / student + spell": {
+     "n": 76,
+     "k": 71,
+     "rate": 0.9342,
+     "ci": [
+      0.8551,
+      0.9716
+     ]
+    },
+    "llama3.2 / plain": {
+     "n": 83,
+     "k": 83,
+     "rate": 1.0,
+     "ci": [
+      0.9558,
+      1.0
+     ]
+    },
+    "llama3.2 / student": {
+     "n": 46,
+     "k": 46,
+     "rate": 1.0,
+     "ci": [
+      0.9229,
+      1.0
+     ]
+    },
+    "phi4-mini / plain": {
+     "n": 140,
+     "k": 136,
+     "rate": 0.9714,
+     "ci": [
+      0.9288,
+      0.9888
+     ]
+    },
+    "phi4-mini / student": {
+     "n": 69,
+     "k": 65,
+     "rate": 0.942,
+     "ci": [
+      0.8602,
+      0.9772
+     ]
+    },
+    "qwen3-vl>phi4-mini / paraphrase": {
+     "n": 58,
+     "k": 58,
+     "rate": 1.0,
+     "ci": [
+      0.9379,
+      1.0
+     ]
+    }
+   }
+  },
+  "400": {
+   "assessed": true,
+   "limits_from": 250,
+   "high": 3.967,
+   "students": {
+    "n": 1914,
+    "k": 4,
+    "rate": 0.0021,
+    "ci": [
+     0.0008,
+     0.0054
+    ]
+   },
+   "students_mixed_or_higher": {
+    "n": 1914,
+    "k": 25,
+    "rate": 0.0131,
+    "ci": [
+     0.0089,
+     0.0192
+    ]
+   },
+   "highest_group": [
+    "disadvantaged: Economically disadvantaged",
+    {
+     "n": 912,
+     "k": 4,
+     "rate": 0.0044,
+     "ci": [
+      0.0017,
+      0.0112
+     ]
+    }
+   ],
+   "found": {
+    "all models / paraphrase": {
+     "n": 31,
+     "k": 31,
+     "rate": 1.0,
+     "ci": [
+      0.8897,
+      1.0
+     ]
+    },
+    "all models / plain": {
+     "n": 249,
+     "k": 245,
+     "rate": 0.9839,
+     "ci": [
+      0.9594,
+      0.9937
+     ]
+    },
+    "all models / student": {
+     "n": 117,
+     "k": 117,
+     "rate": 1.0,
+     "ci": [
+      0.9682,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / plain": {
+     "n": 90,
+     "k": 90,
+     "rate": 1.0,
+     "ci": [
+      0.9591,
+      1.0
+     ]
+    },
+    "held-out model (Qwen3-VL) / student": {
+     "n": 42,
+     "k": 42,
+     "rate": 1.0,
+     "ci": [
+      0.9162,
+      1.0
+     ]
+    },
+    "llama3.2 / plain": {
+     "n": 48,
+     "k": 48,
+     "rate": 1.0,
+     "ci": [
+      0.9259,
+      1.0
+     ]
+    },
+    "llama3.2 / student": {
+     "n": 21,
+     "k": 21,
+     "rate": 1.0,
+     "ci": [
+      0.8454,
+      1.0
+     ]
+    },
+    "phi4-mini / plain": {
+     "n": 111,
+     "k": 107,
+     "rate": 0.964,
+     "ci": [
+      0.911,
+      0.9859
+     ]
+    },
+    "phi4-mini / student": {
+     "n": 54,
+     "k": 54,
+     "rate": 1.0,
+     "ci": [
+      0.9336,
+      1.0
+     ]
+    },
+    "qwen3-vl>phi4-mini / paraphrase": {
+     "n": 31,
+     "k": 31,
+     "rate": 1.0,
+     "ci": [
+      0.8897,
+      1.0
+     ]
+    }
+   }
+  }
  }
 }

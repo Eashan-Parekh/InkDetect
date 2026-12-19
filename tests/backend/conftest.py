@@ -16,6 +16,10 @@ ESSAY = (
 
 @pytest.fixture
 def data(tmp_path, monkeypatch):
+    """A throwaway data folder. The detector gives a fixed score, so the fast tests need no model."""
+    from inkdetect.detection import model
+
+    monkeypatch.setattr(model, "logits", lambda texts, **_: [-5.0] * len(texts))
     monkeypatch.setenv("INKDETECT_DATA", str(tmp_path / "var"))
     from inkdetect import db
 

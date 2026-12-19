@@ -53,7 +53,8 @@ class Server:
 
 
 @pytest.fixture
-def server(tmp_path):
+def server(tmp_path, monkeypatch):
+    monkeypatch.setenv("INKDETECT_MODELS", str(tmp_path))  # no large models in the fast suite
     s = Server(tmp_path)
     s.folder = tmp_path
     yield s
