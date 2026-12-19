@@ -19,6 +19,11 @@ from .writing import stats as writing
 log = logging.getLogger("inkdetect.analysis")
 
 
+def basis(prompt: str) -> str:
+    """Identifies the assignment question a report was made with."""
+    return hashlib.sha256(prompt.encode()).hexdigest()[:16]
+
+
 def transcript(pages) -> str:
     return "\n\n".join(p["text"].strip() for p in pages if p["text"].strip())
 
@@ -48,7 +53,7 @@ def transcription_summary(assignment, pages) -> dict:
         "confirmed": assignment["confirmed_version"] == assignment["transcript_version"],
         "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _ in open_items),
         "expected_wrong_share": round(sum(risk for _, risk in open_items) / total, 4) if total else 0.0,
-        "from_second": second, "failed_pages": sum(p["method"] == "failed" for p in pages), "pages": per_page,
+        "from_second": second, "failed_pages": sum(p["method"] in ("failed", "pending") for p in pages), "pages": per_page,
         "edited": any(x["edited"] for x in per_page),
     }
 
@@ -125,7 +130,7 @@ def build_report(db, assignment_id: str, progress=lambda value, stage: None) -> 
 
     versions = {
         "app": APP_VERSION, "pipeline": PIPELINE_VERSION, "similarity": similarity.VERSION, "writing": writing.VERSION,
-        "detector": detection.calibration().get("detector"), "calibration": detection.calibration().get("version"),
+        "detector": detection.calibration().get("detector"), "calibration": detection.calibration().get("version"), "question": basis(assignment["prompt"]),
     }
     progress(0.95, "Saving the report")
     report_id = store.new_id()

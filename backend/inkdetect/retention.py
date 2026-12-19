@@ -32,6 +32,7 @@ def sweep(db, at: float | None = None) -> int:
     for row in rows:
         delete_originals(db, row["id"], at)
     _remove_orphans(db)
+    store.purge_freed_space(db)  # again, in case the database was busy when something was deleted
     if rows:
         log.info("retention removed originals for %d assignments", len(rows))
     return len(rows)

@@ -249,3 +249,39 @@ def test_settings_list_the_models_in_use(client, monkeypatch, tmp_path):
     body = client.get("/api/settings").json()
     assert [m["installed"] for m in body["models"]] == [True, False, False, False]
     assert all(m["license"] and m["purpose"] for m in body["models"]) and body["storage"]["models"] == 0
+
+
+def test_changing_the_question_marks_the_report_out_of_date(client, work):
+    a = make(client, work)
+    finish(client, work, a)
+    assert client.get(f"/api/assignments/{a}/report").json()["stale"] is False
+    client.patch(f"/api/assignments/{a}", json={"title": "New title"})
+    assert client.get(f"/api/assignments/{a}/report").json()["stale"] is False
+    client.patch(f"/api/assignments/{a}", json={"prompt": "Should the library open on Sundays?"})
+    assert client.get(f"/api/assignments/{a}/report").json()["stale"] is True
+    client.post(f"/api/assignments/{a}/analyse")
+    work()
+    assert client.get(f"/api/assignments/{a}").json()["report"]["stale"] is False
+
+
+def test_pages_that_were_never_read_count_as_missing(client, work):
+    a = upload(client, ("essay.pdf", pdf_bytes(pages=3))).json()["id"]
+    work()
+    with store.session() as db:  # as if reading had been cancelled before the last page
+        db.execute("UPDATE pages SET method = 'pending', text = '', reading = NULL WHERE assignment_id = ? AND position = 2", (a,))
+    finish(client, work, a)
+    report = client.get(f"/api/assignments/{a}/report").json()
+    assert report["transcription"]["failed_pages"] == 1
+    assert report["ai"]["state"] == "INSUFFICIENT_EVIDENCE"
+
+
+def test_deleted_text_leaves_the_database_files(client, work, data):
+    phrase = b"my grandfather learned to use a computer"
+    a = make(client, work)
+    finish(client, work, a)
+    stored = lambda: any(phrase in p.read_bytes() for p in data.rglob("*") if p.is_file())
+    assert stored()
+    client.delete(f"/api/assignments/{a}")
+    with store.session() as db:
+        retention.sweep(db)
+    assert not stored()

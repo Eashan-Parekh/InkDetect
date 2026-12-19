@@ -12,6 +12,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
@@ -20,7 +21,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from . import db as store
-from . import ingest, jobs, retention
+from . import analysis, ingest, jobs, retention
 from .config import APP_VERSION, LIMITS, MB, ROOT, data_dir
 from .report import wording
 from .states import LABEL, AIState, AssignmentStatus
@@ -38,11 +39,13 @@ class Supervisor:
     def __init__(self) -> None:
         self.process: subprocess.Popen | None = None
         self.failures = 0
+        self.started = 0.0
 
     def start(self) -> None:
         log_path = data_dir() / "worker.log"
         if log_path.exists() and log_path.stat().st_size > 2 * MB:
             log_path.unlink()
+        self.started = time.monotonic()
         with open(log_path, "ab") as out:
             self.process = subprocess.Popen([sys.executable, "-m", "inkdetect.worker", str(os.getpid())], cwd=ROOT / "backend", stdout=out, stderr=out)
 
@@ -51,6 +54,8 @@ class Supervisor:
 
     async def watch(self) -> None:
         while True:
+            if self.failures and self.alive() and time.monotonic() - self.started > 120:
+                self.failures = 0
             if not self.alive():
                 self.failures += 1
                 log.warning("worker stopped; restarting")
@@ -165,9 +170,14 @@ def _job(db, assignment_id: str) -> dict | None:
     return {"id": row["id"], "kind": row["kind"], "status": row["status"], "stage": row["stage"], "progress": row["progress"], "error": row["error"], "ahead": ahead, "started_at": row["created_at"]}
 
 
+def _stale(report, row) -> bool:
+    """The text or the assignment question changed after this report was made."""
+    return report["transcript_version"] != row["transcript_version"] or json.loads(report["versions"]).get("question") != analysis.basis(row["prompt"])
+
+
 def _summary(db, row) -> dict:
     pages = db.execute("SELECT COUNT(*) AS n, SUM(method = 'failed') AS failed FROM pages WHERE assignment_id = ?", (row["id"],)).fetchone()
-    report = db.execute("SELECT ai_state, transcript_version, similarity, created_at FROM reports WHERE assignment_id = ?", (row["id"],)).fetchone()
+    report = db.execute("SELECT ai_state, transcript_version, versions, similarity, created_at FROM reports WHERE assignment_id = ?", (row["id"],)).fetchone()
     result = {
         "id": row["id"], "title": row["title"], "student": row["student"], "prompt": row["prompt"], "status": row["status"],
         "created_at": row["created_at"], "updated_at": row["updated_at"], "pages": pages["n"], "failed_pages": pages["failed"] or 0,
@@ -179,7 +189,7 @@ def _summary(db, row) -> dict:
         similarity = json.loads(report["similarity"])
         result["report"] = {
             "state": report["ai_state"], "label": LABEL[AIState(report["ai_state"])], "created_at": report["created_at"],
-            "stale": report["transcript_version"] != row["transcript_version"],
+            "stale": _stale(report, row),
             "matches": sum(1 for m in similarity.get("matches", []) if not m["discounted"]),
         }
     return result
@@ -490,7 +500,7 @@ def load_report(db, assignment_id: str) -> dict:
     accuracy = _accuracy()
     return {
         "assignment": _summary(db, row), "created_at": report["created_at"], "text": report["text"], **part, "accuracy": accuracy,
-        "stale": report["transcript_version"] != row["transcript_version"],
+        "stale": _stale(report, row),
         "said": wording.summary(part["ai"], part["similarity"], part["writing"], part["transcription"], accuracy),
     }
 
