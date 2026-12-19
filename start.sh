@@ -1,19 +1,25 @@
 #!/bin/bash
 # Start InkDetect and open it in the browser. Press Control-C to stop.
 cd "$(dirname "$0")" || exit 1
-PORT="${INKDETECT_PORT:-8765}"
-URL="http://127.0.0.1:$PORT"
+FIRST="${INKDETECT_PORT:-8765}"
 
-if curl -fs -m 2 "$URL/api/health" 2>/dev/null | grep -q '"worker"'; then
-  echo "InkDetect is already running at $URL"
-  [ -z "$INKDETECT_NO_BROWSER" ] && open "$URL"
-  exit 0
-fi
-if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "Another program is using port $PORT. Start InkDetect on a different port, for example:"
-  echo "  INKDETECT_PORT=8770 ./start.sh"
+# Use the first free port from the preferred one, and reuse InkDetect if it is already running there.
+PORT=""
+for p in $(seq "$FIRST" $((FIRST + 10))); do
+  if curl -fs -m 2 "http://127.0.0.1:$p/api/health" 2>/dev/null | grep -q '"worker"'; then
+    echo "InkDetect is already running at http://127.0.0.1:$p"
+    [ -z "$INKDETECT_NO_BROWSER" ] && open "http://127.0.0.1:$p"
+    exit 0
+  fi
+  if ! lsof -nP -iTCP:"$p" -sTCP:LISTEN >/dev/null 2>&1; then PORT="$p"; break; fi
+  echo "Port $p is in use by another program. Trying the next one."
+done
+if [ -z "$PORT" ]; then
+  echo "No free port was found. Choose one yourself, for example: INKDETECT_PORT=9100 ./start.sh"
   exit 1
 fi
+URL="http://127.0.0.1:$PORT"
+
 if [ ! -x .venv/bin/python ]; then
   echo "InkDetect is not installed yet. Run: ./scripts/setup.sh"
   exit 1

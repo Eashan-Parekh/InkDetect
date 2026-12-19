@@ -17,7 +17,8 @@ overall score. It runs entirely on this Mac, costs nothing and sends nothing any
 ./start.sh
 ```
 
-Your browser opens at http://127.0.0.1:8765. Press Control-C in the Terminal window to stop.
+Or double-click `InkDetect.command` in Finder. Your browser opens at http://127.0.0.1:8765, or the next free port. Press
+Control-C in the Terminal window to stop.
 
 On a new Mac, install first (Apple silicon, macOS 15 or later, Python 3.13 and Node 24, about 5 GB):
 

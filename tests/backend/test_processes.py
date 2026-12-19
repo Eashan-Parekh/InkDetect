@@ -21,13 +21,13 @@ def children(pid: int) -> list[int]:
 
 
 class Server:
-    def __init__(self, folder: Path):
+    def __init__(self, folder: Path, prefix=()):
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             self.port = s.getsockname()[1]
         self.log = open(folder / "server.log", "ab")
         env = {**os.environ, "INKDETECT_DATA": str(folder / "var")}
-        self.process = subprocess.Popen([sys.executable, "-m", "uvicorn", "inkdetect.server:app", "--host", "127.0.0.1", "--port", str(self.port), "--log-level", "warning"], cwd=ROOT / "backend", env=env, stdout=self.log, stderr=self.log)
+        self.process = subprocess.Popen([*prefix, sys.executable, "-m", "uvicorn", "inkdetect.server:app", "--host", "127.0.0.1", "--port", str(self.port), "--log-level", "warning"], cwd=ROOT / "backend", env=env, stdout=self.log, stderr=self.log)
         self.http = httpx.Client(base_url=f"http://127.0.0.1:{self.port}", headers={"x-inkdetect": "1"}, timeout=10)
         assert wait_for(self.up, 30), "server did not start"
 
