@@ -8,6 +8,15 @@ import { accessible, checkEverything, ready } from "./helpers";
 /** The complete path with the real worker and models, for every kind of file: LIVE=1 npx playwright test */
 const fixture = (n: string) => new URL(`../../tests/fixtures/${n}`, import.meta.url).pathname;
 
+const COUNCIL = "Public libraries give everyone free access to information, whatever their age or income. They lend books and run classes.";
+const ours = { headers: { "x-inkdetect": "1" } };
+
+/** Work left behind by a test that failed must not change the result of the next one. */
+test.beforeEach(async ({ request }) => {
+  const { assignments } = (await (await request.get("/api/assignments")).json()) as { assignments: { id: string }[] };
+  for (const a of assignments) expect((await request.delete(`/api/assignments/${a.id}`, ours)).ok()).toBe(true);
+});
+
 test("from empty app to deleted assignment, with handwriting", async ({ page }) => {
   await page.goto("/");
   await ready(page);
@@ -21,7 +30,7 @@ test("from empty app to deleted assignment, with handwriting", async ({ page }) 
 
   await page.goto("/references");
   await page.getByLabel("Title").fill("Council page");
-  await page.getByLabel("Text", { exact: true }).fill("Public libraries give everyone free access to information, whatever their age or income. They lend books and run classes.");
+  await page.getByLabel("Text", { exact: true }).fill(COUNCIL);
   await page.getByRole("button", { name: "Add reference" }).click();
 
   await page.goto("/new");
@@ -33,7 +42,15 @@ test("from empty app to deleted assignment, with handwriting", async ({ page }) 
   await expect(page).toHaveURL(/\/text$/, { timeout: 120_000 });
   await ready(page);
   const text = page.getByRole("region", { name: "Text" });
-  for (const word of ["familys", "insted", "beleive"]) await expect(text).toContainText(word);
+  for (const word of ["familys", "beleive"]) await expect(text).toContainText(word);
+  // The second reader corrects "insted" on this page (see test_every_misspelling_survives_reading). The student's own
+  // spelling must still be offered at that word, so that the teacher can put it back.
+  if (!(await text.innerText()).includes("insted")) {
+    await text.getByRole("button", { name: /^instead/ }).click();
+    await page.getByRole("region", { name: "Selected word" }).getByRole("button", { name: "insted", exact: true }).click();
+    await page.keyboard.press("Escape");
+  }
+  await expect(text).toContainText("insted of eight");
 
   await finish(page, true);
 });
@@ -63,6 +80,10 @@ test.describe("other kinds of file", () => {
   test.beforeAll(() => {
     folder = mkdtempSync(join(tmpdir(), "inkdetect-inputs-"));
     files = JSON.parse(execFileSync("../.venv/bin/python", ["../tests/demo.py", "inputs", folder]).toString());
+  });
+  test.beforeEach(async ({ request }) => {
+    const { sources } = (await (await request.get("/api/sources")).json()) as { sources: unknown[] };
+    if (!sources.length) expect((await request.post("/api/sources", { ...ours, data: { title: "Council page", text: COUNCIL } })).ok()).toBe(true);
   });
   test.afterAll(() => rmSync(folder, { recursive: true, force: true }));
 

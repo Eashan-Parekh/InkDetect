@@ -47,7 +47,8 @@ appeared on 23% of the held-out pages, usually for 2 to 5 words, and only 21% of
 text. Its use is to catch larger losses. The screen, Settings and the report tell the teacher to compare each line.
 
 **Speed.** Apple Vision takes about 0.5 seconds a page. The second reader takes a median of 5.3 seconds, and 6.7 seconds
-or less on 95% of pages.
+or less on 95% of pages, which often hold few words. In the app, a page of about 130 words takes about 10 seconds from start to
+finish, so ten such pages take a little under two minutes. Peak memory is 3.5 GB (`eval/results/speed.json`).
 
 What changed because of it: the transcript must be confirmed before AI-writing indicators are assessed, places where
 words may be missing are pointed out, and the app states this number.
@@ -57,6 +58,9 @@ misspellings, names and slang), 73 were copied exactly and 69 were changed to a 
 highlighted. So on messy handwriting, about one unusual word in ten is changed without a highlight. Where the two readers
 differ but the word is not doubtful enough to highlight, it now gets a dotted line and offers the other reading. On
 development pages 146 of 5,612 words were in that group; 11 of them were wrong, and in 4 of those the other reading was right.
+Showing Apple Vision's spelling instead was tried for the strongest case, where both of its passes agreed on a non-word one
+letter away from the dictionary word: it was right in 8 of 177 development cases, and the second reader in 154. So the second
+reader's word stays.
 
 **Poor photos.** Eight legible development pages were damaged by computer in six ways and read again. The sample is small, so
 the ranges are wide. These figures can be compared with each other, but not with the main table.

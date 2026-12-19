@@ -11,7 +11,9 @@
   The text has to be confirmed before AI-writing indicators are assessed.
 - **The reader can quietly correct a misspelling.** On held-out handwriting, about one in ten words that are not in the
   dictionary was changed to a dictionary word without being highlighted. Where the two readers differ, the other
-  reading is offered, and the word has a dotted line.
+  reading is offered, and the word has a dotted line. One planted misspelling on the demo page ("insted") goes this way, so
+  `test_every_misspelling_survives_reading` is listed as an expected failure. Trusting Apple Vision's spelling instead was
+  tried on development pages: where both its passes agreed on a non-word one letter away, it was right in 8 of 177 cases.
 - **Skipped words are seldom pointed out.** 5.6% of the words on held-out handwritten pages were left out, and nearly all of
   those places carry no mark. "Words missing here?" mostly appears where the two readers disagree about the order. It does
   catch a page or paragraph that was lost. The text screen and the report say this.

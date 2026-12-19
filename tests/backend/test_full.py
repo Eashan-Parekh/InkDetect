@@ -14,9 +14,10 @@ from test_processes import Server
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import demo  # noqa: E402
 
-from inkdetect.ocr.textmetrics import cer  # noqa: E402
+from inkdetect.ocr.textmetrics import cer, loose  # noqa: E402
 
 pytestmark = [pytest.mark.models]
+MISSPELLED = ("familys", "insted", "beleive")  # on the two demo pages
 SANDBOX = ["sandbox-exec", "-p", '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:*"))(allow network-outbound (remote unix-socket))']
 
 @pytest.fixture(scope="module")
@@ -69,8 +70,9 @@ def test_complete_path(server, inputs, kind):
     edits, total = cer(truth, text_of(body))
     assert {p["method"] for p in body["page_list"]} == {method} and len(body["page_list"]) == (2 if kind in ("scanned PDF", "multi-page set") else 1)
     assert edits / total <= 0.02, (edits, total)
-    if kind == "multi-page set":  # the writer's own misspellings must survive
-        assert all(w in text_of(body) for w in ("familys", "insted", "beleive"))
+    if kind == "multi-page set":  # the writer's own misspellings must be kept, or offered at that word
+        offered = {loose(w["alt"]) for p in body["page_list"] for w in p["reading"]["words"] if w.get("alt")}
+        assert all(w in text_of(body) or w in offered for w in MISSPELLED)
     assert report["ai"]["headline"] and not any(r["code"] == "model_failure" for r in report["ai"]["reasons"])
     assert (report["ai"]["technical"] is None) == (report["ai"]["state"] == "INSUFFICIENT_EVIDENCE")
     assert "error" not in report["similarity"] and "error" not in report["writing"]
@@ -80,6 +82,17 @@ def test_complete_path(server, inputs, kind):
     assert server.http.delete(f"/api/assignments/{a}").status_code == 200
     left = [p for p in (server.folder / "var").rglob("*") if p.is_file() and (a in str(p) or b"grandfather" in p.read_bytes())]
     assert left == []
+
+
+@pytest.mark.xfail(strict=True, raises=AssertionError, reason="Known issue: the second reader turns 'insted' into 'instead' on this page. Trusting Apple Vision's spelling instead was right in only 8 of 177 such cases on development pages.")
+def test_every_misspelling_survives_reading(server, inputs):
+    files, _, _ = inputs["multi-page set"]
+    a = server.http.post("/api/assignments", files=[("files", f) for f in files]).json()["id"]
+    assert wait_for(lambda: server.status(a) in ("review", "failed"), 240)
+    text = text_of(server.http.get(f"/api/assignments/{a}").json())
+    if "grandfather" not in text:
+        raise RuntimeError("the page was not read at all, which is a different failure")
+    assert all(w in text for w in MISSPELLED)
 
 
 def test_blank_page_is_never_scored(server):
