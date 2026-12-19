@@ -5,7 +5,7 @@
   The text has to be confirmed before AI-writing indicators are assessed.
 - **The reader can quietly correct a misspelling.** On held-out handwriting, about one in ten words that are not in the
   dictionary was changed to a dictionary word without being highlighted. Where the two readers differ, the other
-  reading is offered.
+  reading is offered, and the word has a dotted line.
 - **A third of correct handwritten words are highlighted too.** That is the price of catching 86% of the wrong ones.
 - Price lists, tables and notes in two columns are often read in the wrong order.
 - One planted 12-word copied passage in 80 was missed in testing.
@@ -13,5 +13,7 @@
   false matches would be higher.
 
 ## Not tested
+- **AI-written essays copied out by hand.** This is the main use case and no real example was available.
+- Teachers using the interface. Every check was made by the developer and by automated tests.
 - Handwriting by young children, languages other than English, and pages with heavy crossing out.
 - Macs other than this one.

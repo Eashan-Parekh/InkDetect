@@ -31,3 +31,14 @@
     which looks like exact text but is not. A page counts as a scan when one picture covers more than 60% of it.
 16. **Similar meaning needs several sentences in the same order.** One alike sentence at 0.90 similarity appeared in 54%
     of unrelated essays on the same question. The rule in use (three sentences at 0.82, or two at 0.88) appeared in 5%.
+17. **MLX's memory cache is capped** (512 MB for the detector, 1 GB for the page reader). MLX keeps freed buffers for
+    reuse; with texts of many lengths the detector grew to 12 GB. With the cap it stays near 2 GB at the same speed.
+18. **A test with a newer AI model is shown beside every AI result.** The held-out model in the main test is small and
+    local, and the detector finds nearly all of its essays. Essays by a newer, larger model were mostly missed. Showing only
+    the first figure would make "no strong indicators" look like evidence of a human writer.
+19. **A page read by only one reader says so** on the text screen, in the report and in the PDF. The app keeps working
+    without the second reader, but with about twice as many mistakes.
+20. **Setup keeps its downloads inside the project folder**, so removing the folder removes everything.
+21. **Dotted lines for silent differences.** The shown word always comes from the second reader (decision 9). Where the first
+    reader disagreed and the word is not doubtful enough to highlight, a dotted line offers the other reading. Changing the
+    frozen rules after seeing held-out results was not an option.
