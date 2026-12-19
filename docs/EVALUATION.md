@@ -42,6 +42,10 @@ also a reminder that tuning flatters.
 **Where the mistakes come from.** Of the 14.6% of words on legible pages that are wrong or extra, just under half (6.6% of
 all words) were invented or put in the wrong place, and the rest (7.9%) were misread.
 
+**Words left out** (`eval/missing_check.py`). The 5.6% of words that were left out mostly carry no mark. "Words missing here?"
+appeared on 23% of the held-out pages, usually for 2 to 5 words, and only 21% of those words were really absent from the
+text. Its use is to catch larger losses. The screen, Settings and the report tell the teacher to compare each line.
+
 **Speed.** Apple Vision takes about 0.5 seconds a page. The second reader takes a median of 5.3 seconds, and 6.7 seconds
 or less on 95% of pages.
 
@@ -200,7 +204,11 @@ figure with every AI result. "No strong indicators" must never be read as "a per
 **Reading mistakes hide AI text.** There was no clear sign that they make students look like AI. That is one more reason to
 check the highlighted words first. In the half-and-half texts the student's part came first, so 100 words held no AI text at all.
 
-REALOCR
+**With pages really read by the app.** 12 student and 12 AI essays were drawn in handwriting-style fonts and read by both readers.
+The detector's score stayed exactly the same for the typical essay, and moved by at most 0.5 for students and 1.4 for AI
+essays. Such pages are far easier to read than real handwriting. One page was lost almost completely: an essay that
+repeats one phrase for a whole page, which the app takes for a reading fault. The app marks the place as possibly missing.
+Since this test, words that may be missing also count as wrong until the teacher deals with them, so such a page is not assessed.
 
 ### If the indicator appears, how often is it a student's own work?
 
@@ -245,6 +253,9 @@ The simple methods break on new topics and on AI text that imitates students. Th
 
 ### What was cut or left out
 
+- **AI essays that got stuck** repeating one phrase were left out where the scored part was affected, because no student would
+  hand them in: 2 to 4 of about 210 phi4-mini essays up to 250 words, and 31 of 165 at 400. No figure moved by more than one
+  point, and the held-out model had none. This was decided after seeing one such essay.
 - **836 AI essays, not the 1,000 or more that were planned.** The user asked for a shorter run. Llama wrote 216 of 300, and one
   model instead of three rewrote essays. This was decided before any of the affected scores had been seen.
 - Reading and spelling conditions used 1,600 student essays each instead of 2,400. Too few English learners were among the

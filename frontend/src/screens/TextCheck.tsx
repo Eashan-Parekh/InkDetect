@@ -228,6 +228,7 @@ function Editor({ a, reload }: { a: AssignmentDetail; reload: () => void }) {
               <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
                 <p>
                   <strong className="font-semibold">{left ? `${plural(left, "place")} left to check` : "Nothing left to check"}</strong>
+                  {!left && a.page_list.some((p) => p.method === "ocr") && <span className="block text-note text-graphite">In testing, about 1 handwritten word in 18 was left out without a mark. Compare each line with the page once.</span>}
                 </p>
                 <Button disabled={!left} onClick={() => begin(1)}>
                   Next word to check

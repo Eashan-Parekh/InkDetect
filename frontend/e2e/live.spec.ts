@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { accessible, ready } from "./helpers";
+import { accessible, checkEverything, ready } from "./helpers";
 
 /** The complete path with the real worker and models, for every kind of file: LIVE=1 npx playwright test */
 const fixture = (n: string) => new URL(`../../tests/fixtures/${n}`, import.meta.url).pathname;
@@ -40,10 +40,7 @@ test("from empty app to deleted assignment, with handwriting", async ({ page }) 
 
 /** Check every marked word, confirm, read the report, save the PDF and delete everything. */
 async function finish(page: Page, similar: boolean) {
-  while (await page.getByRole("button", { name: "Next word to check" }).isEnabled()) {
-    await page.getByRole("button", { name: "Next word to check" }).click();
-    await page.keyboard.press("Enter");
-  }
+  await checkEverything(page);
   await page.getByRole("button", { name: "Confirm text" }).click();
   await expect(page).toHaveURL(/\/report$/, { timeout: 120_000 });
   await ready(page);

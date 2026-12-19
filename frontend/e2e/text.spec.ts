@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { find, ready } from "./helpers";
+import { checkEverything, find, ready } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -98,4 +98,10 @@ test("Settings explains how to install something that is missing", async ({ page
   await page.goto("/settings");
   await expect(page.getByText("Not installed", { exact: true })).toBeVisible();
   await expect(page.getByText("scripts/setup.sh")).toBeVisible();
+});
+
+test("when everything is checked, it still asks for one look at each line", async ({ page }) => {
+  await expect(page.getByText(/left out without a mark/)).toHaveCount(0);
+  await checkEverything(page);
+  await expect(page.getByText(/left out without a mark/)).toBeVisible();
 });

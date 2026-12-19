@@ -154,6 +154,7 @@ function Accuracy({ s }: { s: Settings }) {
               </p>
               <p className="mt-1 text-graphite">
                 {a.errors_marked}% of the wrong words were highlighted for checking. So were {a.correct_marked}% of the words that were right.
+                {a.words_left_out !== undefined && ` ${a.words_left_out}% of the words on the page were left out, mostly without a mark.`}
               </p>
             </>
           ) : (

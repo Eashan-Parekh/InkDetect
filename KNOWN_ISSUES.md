@@ -12,6 +12,9 @@
 - **The reader can quietly correct a misspelling.** On held-out handwriting, about one in ten words that are not in the
   dictionary was changed to a dictionary word without being highlighted. Where the two readers differ, the other
   reading is offered, and the word has a dotted line.
+- **Skipped words are seldom pointed out.** 5.6% of the words on held-out handwritten pages were left out, and nearly all of
+  those places carry no mark. "Words missing here?" mostly appears where the two readers disagree about the order. It does
+  catch a page or paragraph that was lost. The text screen and the report say this.
 - **A third of correct handwritten words are highlighted too.** That is the price of catching 86% of the wrong ones.
 - Price lists, tables and notes in two columns are often read in the wrong order.
 - One planted 12-word copied passage in 80 was missed in testing.

@@ -64,13 +64,22 @@ def test_checking_or_correcting_words_resolves_them():
     from inkdetect.analysis import unresolved
 
     reading = {"words": [{"t": t, "u": u, "risk": r} for t, u, r in (("the", False, 0.02), ("hoarse", True, 0.5), ("ran", True, 0.3), ("home", False, 0.02))]}
-    n, wrong = unresolved("the hoarse ran home", reading, set())
+    n, wrong, _ = unresolved("the hoarse ran home", reading, set())
     assert n == 2 and wrong == pytest.approx(0.84)
-    n, wrong = unresolved("the horse ran home", reading, set())   # corrected
+    n, wrong, _ = unresolved("the horse ran home", reading, set())   # corrected
     assert n == 1 and wrong == pytest.approx(0.34)
-    n, wrong = unresolved("the horse ran home", reading, {2})     # and the other one checked
+    n, wrong, _ = unresolved("the horse ran home", reading, {2})     # and the other one checked
     assert n == 0 and wrong == pytest.approx(0.04)
-    assert unresolved("", reading, set()) == (0, 0)
+    assert unresolved("", reading, set()) == (0, 0, [])
+
+
+def test_missing_words_count_against_the_text_until_they_are_dealt_with():
+    from inkdetect.analysis import unresolved
+
+    reading = {"words": [{"t": t, "u": False, "risk": 0.0} for t in ("the", "horse")], "missing": [{"t": "ran all the way home", "after": 1, "b": [0, 0, 1, 1]}]}
+    assert unresolved("the horse", reading, set())[2] == [5]
+    assert unresolved("the horse", reading, {2})[2] == []                       # the teacher looked and settled it
+    assert unresolved("the horse ran all the way home", reading, set())[2] == []  # or typed the words in
 
 
 def test_length_that_failed_its_gate_is_not_scored():
@@ -119,3 +128,21 @@ def test_windows_cover_the_whole_text():
     assert " ".join(parts).split() == text.split() and all(250 <= len(p.split()) <= 600 for p in parts)
     for n, size in itertools.product((1, 30, 399, 601, 2500), (400,)):
         assert sum(len(p.split()) for p in assess.windows(" ".join(["w"] * n), size)) == n
+
+
+def test_the_limits_in_use_refuse_every_condition_that_failed():
+    """The shipped calibration, not a made-up one: nothing that failed its gate may ever give a result."""
+    cal = assess.calibration()
+    assert cal["enabled"] and cal["newer_ai"]["n"] >= 30
+    assert assess.limits_for(99, 0.0, cal) == (None, Reason.TOO_SHORT)
+    tested = 0
+    for band in cal["lengths"]:
+        for lv in band["levels"]:
+            limits, why = assess.limits_for(band["words"], lv["max_wrong"], cal)
+            assert (limits is None) == (not lv["passed"]) and (limits or why), (band["words"], lv["max_wrong"])
+            if lv["passed"]:
+                assert lv["fpr"] <= 0.01 and lv["fpr_ci"][1] <= 0.02 and lv["tpr"] >= 0.5 and lv["low"] < lv["high"]
+                assert lv["limited"] == (lv["tpr"] < 0.8)
+            tested += 1
+        assert assess.limits_for(band["words"], 0.16, cal)[0] is None
+    assert tested >= 4

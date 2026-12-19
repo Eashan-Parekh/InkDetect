@@ -145,6 +145,8 @@ export interface Report {
     uncertain: number;
     /** Marked words that were never checked. */
     unchecked: number;
+    /** Places where words may be missing that nobody dealt with. */
+    gaps?: number;
     expected_wrong_share: number;
     failed_pages: number;
     edited: boolean;
@@ -161,6 +163,7 @@ export interface Accuracy {
   handwriting_target_met?: boolean;
   handwriting_wrong_words?: number;
   handwriting_note?: string;
+  words_left_out?: number;
   errors_marked?: number;
   correct_marked?: number;
   pages_tested?: number;

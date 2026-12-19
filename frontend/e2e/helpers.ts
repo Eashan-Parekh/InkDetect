@@ -69,3 +69,16 @@ export async function fits(page: Page, where: string) {
   });
   expect.soft(problems.map((p) => `${where}: ${p}`)).toEqual([]);
 }
+
+/** Step through every place left to check, accepting each reading with the Enter key. */
+export async function checkEverything(page: Page) {
+  const left = async () => Number((await page.getByTestId("words-left").innerText()).match(/\d+/)?.[0] ?? 0);
+  let before = await left();
+  if (!before) return;
+  await page.getByRole("button", { name: "Next word to check" }).click();
+  while (before) {
+    await page.keyboard.press("Enter");
+    await expect.poll(left).toBeLessThan(before);
+    before = await left();
+  }
+}

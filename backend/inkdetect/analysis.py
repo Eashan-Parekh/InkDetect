@@ -12,6 +12,7 @@ import numpy as np
 from . import db as store
 from .config import APP_VERSION, PIPELINE_VERSION
 from .detection import assess as detection
+from .ocr.textmetrics import loose
 from .similarity import embed as embedding
 from .similarity import engine as similarity
 from .writing import stats as writing
@@ -28,13 +29,21 @@ def transcript(pages) -> str:
     return "\n\n".join(p["text"].strip() for p in pages if p["text"].strip())
 
 
-def unresolved(text: str, reading: dict, checked: set[int]) -> tuple[int, float]:
-    """What is still open after the teacher's review: marked words that were neither
-    changed nor checked, and the number of words expected to be wrong."""
-    words = reading["words"]
-    same = SequenceMatcher(None, [w["t"] for w in words], text.split(), autojunk=False).get_matching_blocks()
+def unresolved(text: str, reading: dict, checked: set[int]) -> tuple[int, float, list[int]]:
+    """What is still open after the teacher's review: marked words that were neither changed nor checked,
+    the number of words expected to be wrong, and the lengths of stretches that may be missing."""
+    words, now = reading["words"], text.split()
+    same = SequenceMatcher(None, [w["t"] for w in words], now, autojunk=False).get_matching_blocks()
     left = [k for block in same for k in range(block.a, block.a + block.size) if k not in checked]
-    return sum(words[k]["u"] for k in left), sum(words[k]["risk"] for k in left)
+    kept = {k for block in same for k in range(block.b, block.b + block.size)}
+    typed = {loose(w) for k, w in enumerate(now) if k not in kept}
+    gaps = []
+    for k, gap in enumerate(reading.get("missing") or []):
+        lost = gap["t"].split()
+        # Settled when the teacher dealt with it, or typed most of the words in without using its button.
+        if len(words) + k not in checked and sum(loose(w) in typed for w in lost) < len(lost) / 2:
+            gaps.append(len(lost))
+    return sum(words[k]["u"] for k in left), sum(words[k]["risk"] for k in left), gaps
 
 
 def transcription_summary(assignment, pages) -> dict:
@@ -43,6 +52,7 @@ def transcription_summary(assignment, pages) -> dict:
     uncertain = sum(r["quality"]["uncertain"] for _, r in readings)
     second = sum(r["quality"]["from_second"] for _, r in readings)
     open_items = [unresolved(p["text"], r, set(json.loads(p["checked"]))) for p, r in readings]
+    lost = sum(sum(gaps) for _, _, gaps in open_items)
     scanned = any(p["method"] == "ocr" for p in pages)
     per_page = []
     for p in pages:
@@ -51,8 +61,9 @@ def transcription_summary(assignment, pages) -> dict:
     return {
         "method": "ocr" if scanned else "typed" if any(p["method"] == "typed" for p in pages) else "embedded",
         "confirmed": assignment["confirmed_version"] == assignment["transcript_version"],
-        "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _ in open_items),
-        "expected_wrong_share": round(sum(risk for _, risk in open_items) / total, 4) if total else 0.0,
+        "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _, _ in open_items), "gaps": sum(len(gaps) for _, _, gaps in open_items),
+        # Words that may be missing count as wrong, so a page that was only partly read is not assessed.
+        "expected_wrong_share": round((sum(risk for _, risk, _ in open_items) + lost) / (total + lost), 4) if total else 0.0,
         "from_second": second, "failed_pages": sum(p["method"] in ("failed", "pending") for p in pages), "pages": per_page,
         "one_reader": sum(p["method"] == "ocr" and r["quality"]["readers"] == "one reader" for p, r in readings),
         "edited": any(x["edited"] for x in per_page),

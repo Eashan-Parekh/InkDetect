@@ -7,7 +7,7 @@ Limits use human essays only. `high` is set so that about 0.5% of calibration
 essays exceed it in the worst writer group and worst reading condition; `low`
 marks the highest 5%. Nothing here looks at held-out essays to choose a limit.
 """
-import argparse, collections, json, pathlib, sys
+import argparse, collections, json, pathlib, re, sys
 import numpy as np
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "eval")]
@@ -59,12 +59,18 @@ def by_group(scores, H, limit):
             if r.get(k): groups[f"{k}: {({'Male': 'M', 'Female': 'F'}).get(r[k], r[k])}"].append(z)
     return {g: rate(v, limit) for g, v in sorted(groups.items()) if len(v) >= 100}
 
+def stuck(text, n):
+    """Small models sometimes repeat one phrase until they run out of room. No student would hand that in, so it says
+    nothing about finding AI essays. Looks only at the part that was scored."""
+    w = re.findall(r"[a-z']+", text.lower())[:n or None]; phrases = [tuple(w[k:k + 4]) for k in range(len(w) - 3)]
+    return bool(phrases) and 1 - len(set(phrases)) / len(phrases) > .2
+
 def ai_groups(A, n):
     out = collections.defaultdict(list)
     for c in sorted({f.name.split("-", 1)[1].rsplit("-", 1)[0] for f in OUT.glob("ai-*.json")}):
         for i, z in load("ai", c, n).items():
             r = A.get(i)
-            if not r or r["split"] != "test": continue
+            if not r or r["split"] != "test" or stuck(r["text"], n): continue
             kind = r["condition"] if c == "clean" else f"{r['condition']} + {c}"
             out[f"{'held-out model (Qwen3-VL)' if r['model'] == HELD_OUT else r['model']} / {kind}"].append(z); out[f"all models / {kind}"].append(z)
     return out

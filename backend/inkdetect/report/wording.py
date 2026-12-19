@@ -82,6 +82,8 @@ def transcription_line(t: dict) -> str:
     line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
     if t.get("unchecked"):
         line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} never checked."
+    if t.get("gaps"):
+        line += f" Words may be missing in {count(t['gaps'], 'place')} that nobody checked."
     if t.get("one_reader"):
         line += f" {count(t['one_reader'], 'page')} {'was' if t['one_reader'] == 1 else 'were'} read by only one of the two readers, which makes about twice as many mistakes."
     return line + failed
@@ -120,8 +122,8 @@ def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
 
 def next_steps(ai: dict, s: dict, t: dict) -> list[str]:
     out = []
-    if t["method"] == "ocr" and (t.get("unchecked") or not t["confirmed"]):
-        out.append("Check the highlighted words against the page, then run the analysis again.")
+    if t["method"] == "ocr" and (t.get("unchecked") or t.get("gaps") or not t["confirmed"]):
+        out.append("Check the highlighted words and places against the page, then run the analysis again.")
     if t["failed_pages"]:
         out.append("Photograph the unreadable page again in even light, or type its text in.")
     if ai["state"] in ("INDICATORS_PRESENT", "INCONCLUSIVE"):

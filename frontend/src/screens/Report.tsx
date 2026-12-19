@@ -124,7 +124,7 @@ function Overview({ r }: { r: Report }) {
         <Finding title="Transcription" first>
           <p>{r.said.transcription}</p>
           {r.transcription.method === "ocr" && (
-            <More href={`${a}/text`}>{r.transcription.unchecked ? "Check the remaining words" : "Compare the text with the page"}</More>
+            <More href={`${a}/text`}>{r.transcription.unchecked || r.transcription.gaps ? "Check the remaining words" : "Compare the text with the page"}</More>
           )}
         </Finding>
         <Finding title="AI-writing indicators">

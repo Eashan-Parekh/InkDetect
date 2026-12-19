@@ -1,0 +1,16 @@
+{
+ "essays": 24,
+ "cer": 0.0451,
+ "student": {
+  "n": 12,
+  "median_shift": 0.0,
+  "largest_shift": 0.495,
+  "clean_median": -4.319
+ },
+ "ai": {
+  "n": 12,
+  "median_shift": 0.0,
+  "largest_shift": 1.398,
+  "clean_median": 11.507
+ }
+}
