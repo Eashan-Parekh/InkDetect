@@ -126,6 +126,6 @@ def assess(text: str, transcription: Transcription, score=None, cal: dict | None
     technical = {
         "score": round(value, 3), "threshold": band["high"], "mixed_from": band["low"], "sections": len(values),
         "tested_length": band["words"], "tested_wrong_words": band["max_wrong"], "false_positive_rate": band["fpr"], "false_positive_interval": band["fpr_ci"],
-        "catch_rate": band["tpr"], "catch_interval": band["tpr_ci"], "detector": cal["detector"], "calibration": cal["version"],
+        "catch_rate": band["tpr"], "catch_interval": band["tpr_ci"], "newer_ai": cal.get("newer_ai"), "detector": cal["detector"], "calibration": cal["version"],
     }
     return Assessment(state, limited=band["limited"], technical=technical)

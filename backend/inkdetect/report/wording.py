@@ -39,6 +39,22 @@ def overall_line(ai: dict, s: dict, t: dict) -> str:
     return line
 
 
+def newer_ai_line(x: dict) -> str | None:
+    """Measured apart from the main test, because newer models write in ways the detector was not trained on."""
+    new = x.get("newer_ai")
+    return f"In a small test with essays by a newer AI model, {new['found']} of {new['n']} were found." if new else None
+
+
+def ai_notes(ai: dict) -> list[str]:
+    """Shown directly under the result, because they change what it means."""
+    out = []
+    if ai["limited"]:
+        out.append("Limited reliability: at this length the detector misses more AI text than it does in longer work.")
+    if ai["technical"] and ai["state"] in ("NO_STRONG_INDICATORS", "INCONCLUSIVE"):
+        out.append(" ".join(x for x in ("This does not show that a person wrote it.", newer_ai_line(ai["technical"])) if x))
+    return out
+
+
 def similarity_line(s: dict) -> str:
     if s.get("error"):
         return s["error"]
@@ -86,8 +102,10 @@ def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
         x = ai["technical"]
         line = f"In testing, {per_thousand(x['false_positive_rate'])} student essays of this length were wrongly marked as having indicators."
         if x["catch_rate"] is not None:
-            line += f" About {round(100 * x['catch_rate'])} in 100 unedited AI essays were found. AI text that was edited or reworded is found less often."
+            line += f" About {round(100 * x['catch_rate'])} in 100 unedited essays were found from an AI model kept out of the setup. AI text that was edited or reworded is found less often."
         out.append(line)
+        if newer_ai_line(x):
+            out.append(f"{newer_ai_line(x)} Detectors fall behind as AI models change.")
         out.append("AI text copied out by hand has not been tested on real examples.")
         if t["method"] == "ocr":
             out.append("Reading mistakes that were not corrected can change the AI-writing result.")
@@ -114,6 +132,6 @@ def next_steps(ai: dict, s: dict, t: dict) -> list[str]:
 
 def summary(ai: dict, s: dict, w: dict, t: dict, accuracy: dict) -> dict:
     return {
-        "overall": overall_line(ai, s, t), "review": REVIEW, "transcription": transcription_line(t), "similarity": similarity_line(s), "searched": searched_line(s), "writing": writing_line(w),
+        "overall": overall_line(ai, s, t), "review": REVIEW, "ai_notes": ai_notes(ai), "transcription": transcription_line(t), "similarity": similarity_line(s), "searched": searched_line(s), "writing": writing_line(w),
         "limitations": limitations(ai, s, t, accuracy), "next_steps": next_steps(ai, s, t),
     }

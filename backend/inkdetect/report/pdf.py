@@ -18,7 +18,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, HRFlowable, KeepTogether, PageTemplate, Paragraph, Spacer, Table, TableStyle
 
-from .wording import REVIEW, overall_line, searched_line, similarity_line, summary, transcription_line, writing_line
+from .wording import REVIEW, ai_notes, newer_ai_line, overall_line, searched_line, similarity_line, summary, transcription_line, writing_line
 
 INK, GRAPHITE, LINE, PEN = colors.HexColor("#16233B"), colors.HexColor("#566070"), colors.HexColor("#CBD2DA"), colors.HexColor("#2346A0")
 TEAL, PLUM, AMBER, WASH = colors.HexColor("#0B6460"), colors.HexColor("#8A2C5C"), colors.HexColor("#80540A"), colors.HexColor("#F1F4F2")
@@ -136,8 +136,8 @@ def render(report: dict) -> bytes:
     story.append(P(f"<b>{escape(ai['headline'])}</b>", LEAD))
     for reason in ai["reasons"]:
         story.append(P(escape(reason["text"])))
-    if ai["limited"]:
-        story.append(P("This is a short text, so the evidence is limited."))
+    for note in ai_notes(ai):
+        story.append(P(escape(note)))
     if ai["technical"]:
         story += [Spacer(1, 5), _technical(ai["technical"])]
 
@@ -225,7 +225,8 @@ def _technical(x: dict) -> KeepTogether:
     lines = [
         f"Detector score {x['score']:.2f}. Scores from {x['threshold']:.2f} count as indicators, and scores from {x['mixed_from']:.2f} as mixed, for texts of {x['tested_length']} words or more.",
         f"In testing, {percent(x['false_positive_rate'])}{ci(x['false_positive_interval'])} of essays written by students were wrongly flagged at this limit.",
-        f"It found {percent(x['catch_rate'])}{ci(x['catch_interval'])} of unedited AI essays from a model it was not tuned on. Edited AI text is found less often.",
+        f"It found {percent(x['catch_rate'])}{ci(x['catch_interval'])} of unedited AI essays from a model kept out of the setup. Edited AI text is found less often.",
+        *([newer_ai_line(x)] if newer_ai_line(x) else []),
         "The score is not a probability that a student used AI.",
     ]
     table = Table([[[P("<b>Technical details</b>", NOTE)] + [P(escape(l), NOTE) for l in lines]]], colWidths=[WIDTH])

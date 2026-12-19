@@ -208,7 +208,7 @@ function More({ href, children }: { href: string; children: ReactNode }) {
 
 /** One of four outcomes. "Not assessed" looks unlike the others, so that it cannot be taken for a finding. */
 export function AIResult({ r }: { r: Report }) {
-  const { state, label, headline, reasons, limited } = r.ai;
+  const { state, label, headline, reasons } = r.ai;
   if (state === "INSUFFICIENT_EVIDENCE")
     return (
       <div className="rounded-control border-2 border-dashed border-edge px-4 py-4">
@@ -233,7 +233,11 @@ export function AIResult({ r }: { r: Report }) {
       <div>
         <p className="font-semibold">{label}</p>
         <p className="mt-1 text-lead">{headline}</p>
-        {limited && <p className="mt-2 text-graphite">Limited reliability: at this length the detector misses more AI text than it does in longer work.</p>}
+        {r.said.ai_notes.map((x) => (
+          <p key={x} className="mt-2 max-w-[65ch] text-graphite">
+            {x}
+          </p>
+        ))}
       </div>
     </div>
   );

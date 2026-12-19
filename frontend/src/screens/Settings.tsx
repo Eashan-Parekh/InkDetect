@@ -191,6 +191,11 @@ function Accuracy({ s }: { s: Settings }) {
                   </tbody>
                 </table>
               </div>
+              {s.detector.newer_ai && (
+                <p className="mt-3">
+                  The AI text in this table came from a model kept out of the setup. In a small test with essays by a newer AI model, {s.detector.newer_ai.found} of {s.detector.newer_ai.n} were found.
+                </p>
+              )}
             </>
           ) : (
             <p className="mt-1">Switched off, because the detector did not stay within its error limits in testing. Reports say "Not enough reliable evidence to assess."</p>

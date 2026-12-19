@@ -11,7 +11,7 @@ from inkdetect.writing.stats import analyse
 
 def report(state=AIState.INSUFFICIENT_EVIDENCE, text=ESSAY, title="Libraries", **changes):
     scored = state is not AIState.INSUFFICIENT_EVIDENCE
-    technical = {"score": 2.31, "threshold": 2.0, "mixed_from": 1.0, "tested_length": 100, "false_positive_rate": 0.006, "false_positive_interval": [0.004, 0.009], "catch_rate": 0.71, "catch_interval": [0.64, 0.77]}
+    technical = {"score": 2.31, "threshold": 2.0, "mixed_from": 1.0, "tested_length": 100, "false_positive_rate": 0.006, "false_positive_interval": [0.004, 0.009], "catch_rate": 0.71, "catch_interval": [0.64, 0.77], "newer_ai": {"n": 30, "found": 6, "ci": [0.1, 0.37]}}
     match = {"type": "exact", "start": 0, "end": 60, "source_id": "x", "source_title": "Council <page>", "source_kind": "reference", "words": 14, "score": 1.0, "discounted": None, "excerpt": text[:60], "source_excerpt": text[:60]}
     base = {
         "assignment": {"title": title, "student": "Student A", "pages": 1}, "created_at": 1.8e9, "stale": False, "text": text,
@@ -78,3 +78,13 @@ def test_wording_for_each_situation():
     open_words = {**r["transcription"], "unchecked": 1}
     assert "1 of the marked words was never checked." in wording.transcription_line(open_words)
     assert wording.next_steps(r["ai"], quiet, open_words)[0].startswith("Check the highlighted words")
+
+
+def test_finding_nothing_is_never_presented_as_proof_of_a_human_writer():
+    for state in (AIState.NO_STRONG_INDICATORS, AIState.INCONCLUSIVE):
+        out = words(pdf.render(report(state)))
+        assert "This does not show that a person wrote it. In a small test with essays by a newer AI model, 6 of 30 were found." in out
+    present = words(pdf.render(report(AIState.INDICATORS_PRESENT)))
+    assert "This does not show that a person wrote it" not in present and "6 of 30 were found" in present
+    nothing = words(pdf.render(report(AIState.INSUFFICIENT_EVIDENCE)))
+    assert "were found" not in nothing

@@ -87,6 +87,12 @@ export interface Match {
   discounted: string | null;
 }
 
+export interface NewerAI {
+  n: number;
+  found: number;
+  ci: [number, number];
+}
+
 export interface Technical {
   score: number;
   threshold: number;
@@ -97,6 +103,8 @@ export interface Technical {
   false_positive_interval: [number, number];
   catch_rate: number | null;
   catch_interval: [number, number] | null;
+  /** A separate, small test with essays by a newer AI model. */
+  newer_ai?: NewerAI | null;
   detector: string;
   calibration: string;
 }
@@ -144,7 +152,7 @@ export interface Report {
   };
   accuracy: Accuracy;
   /** Sentences shared with the PDF. */
-  said: { overall: string; review: string; transcription: string; similarity: string; searched: string; writing: string; limitations: string[]; next_steps: string[] };
+  said: { overall: string; review: string; ai_notes: string[]; transcription: string; similarity: string; searched: string; writing: string; limitations: string[]; next_steps: string[] };
 }
 
 export interface Accuracy {
@@ -183,7 +191,7 @@ export interface Settings {
   folder: string;
   version: string;
   accuracy: Accuracy;
-  detector: { enabled: boolean; name: string; lengths: { words: number; levels: DetectorLevel[] }[] };
+  detector: { enabled: boolean; name: string; lengths: { words: number; levels: DetectorLevel[] }[]; newer_ai?: NewerAI | null };
   models: { name: string; purpose: string; license: string; installed: boolean; bytes: number }[];
 }
 

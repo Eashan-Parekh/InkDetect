@@ -26,9 +26,10 @@ export function AIEvidence({ r }: { r: Report }) {
             </p>
             <dl className="sheet mt-4 divide-y divide-rule">
               <Rate name="Student essays wrongly marked as having indicators" value={percent(x.false_positive_rate)} range={range(x.false_positive_interval)} />
-              {x.catch_rate !== null && <Rate name="Unedited AI essays found" value={percent(x.catch_rate, 0)} range={x.catch_interval ? `${percent(x.catch_interval[0], 0)} to ${percent(x.catch_interval[1], 0)}` : undefined} />}
+              {x.catch_rate !== null && <Rate name="Unedited essays found from an AI model kept out of the setup" value={percent(x.catch_rate, 0)} range={x.catch_interval ? `${percent(x.catch_interval[0], 0)} to ${percent(x.catch_interval[1], 0)}` : undefined} />}
+              {x.newer_ai && <Rate name={`Unedited essays found from a newer AI model (a small test of ${x.newer_ai.n})`} value={percent(x.newer_ai.found / x.newer_ai.n, 0)} range={`${percent(x.newer_ai.ci[0], 0)} to ${percent(x.newer_ai.ci[1], 0)}`} />}
             </dl>
-            <p className="mt-3 max-w-[65ch] text-graphite">The second figure in each row is the range within which the true rate probably lies. Neither figure is the chance that this student used AI. That depends on things no detector can see.</p>
+            <p className="mt-3 max-w-[65ch] text-graphite">The second figure in each row is the range within which the true rate probably lies. None of these figures is the chance that this student used AI. That depends on things no detector can see.</p>
           </section>
         ) : (
           <section>
@@ -78,6 +79,7 @@ export function AIEvidence({ r }: { r: Report }) {
           <h2 className="text-head">What it cannot see</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-edge">
             <li>AI text that was reworded or edited by hand.</li>
+            <li>Much of the writing by AI models newer than the detector. Finding nothing does not show that a person wrote it.</li>
             <li>Which sentences came from where. InkDetect only looks at the whole text, so it marks no passages.</li>
             <li>Whether any help was allowed.</li>
           </ul>

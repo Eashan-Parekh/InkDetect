@@ -69,6 +69,16 @@ def ai_groups(A, n):
             out[f"{'held-out model (Qwen3-VL)' if r['model'] == HELD_OUT else r['model']} / {kind}"].append(z); out[f"all models / {kind}"].append(z)
     return out
 
+def newer_ai(cal):
+    """Essays by a newer model, judged exactly as the app would judge them: whole text, limits for its length."""
+    from inkdetect.detection import assess
+    from inkdetect.text import tokens
+    scores, found, n = load("extra", "clean", 0), 0, 0
+    for r in essays("extra"):
+        band, _ = assess.limits_for(len(tokens(r["text"])), 0.0, cal)
+        if band and r["id"] in scores: n += 1; found += scores[r["id"]] >= band["high"]
+    return dict(n=n, found=int(found), ci=wilson(found, n)) if n else None
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("--write", action="store_true"); a.add_argument("--only", choices=["cal", "all"], default="all"); a = a.parse_args()
     H = {r["id"]: r for r in splits.human()}; A = {r["id"]: r for r in essays("ai")}
@@ -103,7 +113,7 @@ def main():
             return dict(max_wrong=r["max_wrong"], passed=r["passed"], low=r["low"], high=r["high"], limited=not (h["rate"] and h["rate"] >= .8), fpr=f["rate"], fpr_ci=f["ci"], tpr=h["rate"], tpr_ci=h["ci"])
         bands = [dict(words=int(n), levels=[app(r) for r in rows]) for n, rows in out["lengths"].items() if n != "0"]
         path = ROOT / "backend/inkdetect/detection/calibration.json"; old = json.loads(path.read_text())
-        path.write_text(json.dumps({**old, "enabled": any(v["passed"] for b in bands for v in b["levels"]), "version": "calibration-2026-12-18", "lengths": bands}, indent=1)); print("calibration written")
+        path.write_text(json.dumps({**old, "newer_ai": newer_ai({**old, "enabled": True, "lengths": bands}), "enabled": any(v["passed"] for b in bands for v in b["levels"]), "version": "calibration-2026-12-18", "lengths": bands}, indent=1)); print("calibration written")
 
 def show(n, r):
     pct = lambda x: f"{x['rate']:.2%} [{x['ci'][0]:.2%}, {x['ci'][1]:.2%}] n={x['n']}"

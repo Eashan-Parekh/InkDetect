@@ -153,7 +153,7 @@ def seed() -> dict:
                 db.execute("INSERT INTO pages (id, assignment_id, position, file_id, method, image_name, width, height, text, read_text, reading) VALUES (?,?,?,?,'ocr',?,1125,1500,?,?,?)", (p, a, n, f, f"{p}.jpg", data["text"], data["text"], json.dumps(data["reading"])))
         return a
 
-    technical = {"score": 2.31, "threshold": 2.0, "mixed_from": 1.0, "sections": 1, "tested_length": 150, "false_positive_rate": 0.006, "false_positive_interval": [0.004, 0.009], "catch_rate": 0.71, "catch_interval": [0.64, 0.77], "detector": "demo", "calibration": "demo"}
+    technical = {"score": 2.31, "threshold": 2.0, "mixed_from": 1.0, "sections": 1, "tested_length": 150, "false_positive_rate": 0.006, "false_positive_interval": [0.004, 0.009], "catch_rate": 0.71, "catch_interval": [0.64, 0.77], "newer_ai": {"n": 30, "found": 6, "ci": [0.1, 0.37]}, "detector": "demo", "calibration": "demo"}
     results = {
         "present": assess.Assessment(AIState.INDICATORS_PRESENT, limited=True, technical=technical),
         "mixed": assess.Assessment(AIState.INCONCLUSIVE, limited=True, technical={**technical, "score": 1.42}),
