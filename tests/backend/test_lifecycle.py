@@ -285,3 +285,24 @@ def test_deleted_text_leaves_the_database_files(client, work, data):
     with store.session() as db:
         retention.sweep(db)
     assert not stored()
+
+
+def test_pages_can_be_reordered_and_removed(client, work, data, fake_reader):
+    a = upload(client, *((f"{n}.png", picture(str(n))) for n in range(3))).json()["id"]
+    work()
+    url = f"/api/assignments/{a}"
+    ids = [p["id"] for p in client.get(url).json()["page_list"]]
+    assert client.put(f"{url}/order", json={"pages": ids[:2]}).status_code == 409
+    before = client.get(url).json()["transcript_version"]
+    assert client.put(f"{url}/order", json={"pages": ids}).json()["version"] == before
+    assert client.put(f"{url}/order", json={"pages": ids[::-1]}).json()["version"] == before + 1
+    assert [p["id"] for p in client.get(url).json()["page_list"]] == ids[::-1]
+
+    files = lambda: len([p for p in (data / "originals" / a).iterdir()])
+    assert files() == 6  # three uploads and three page views
+    assert client.delete(f"{url}/pages/{ids[1]}").json()["version"] == before + 2
+    body = client.get(url).json()
+    assert [(p["id"], p["position"]) for p in body["page_list"]] == [(ids[2], 0), (ids[0], 1)] and files() == 4 and len(body["files"]) == 2
+    client.delete(f"{url}/pages/{ids[2]}")
+    assert client.delete(f"{url}/pages/{ids[0]}").status_code == 409
+    assert client.delete(f"{url}/pages/nope").status_code == 404

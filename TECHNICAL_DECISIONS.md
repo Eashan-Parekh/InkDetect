@@ -27,3 +27,7 @@
     seconds; reading them back takes almost none.
 14. **The worker is told its parent's process id** instead of asking for it, because the server may already have died by
     the time the worker starts.
+15. **Text hidden behind a scanned picture is ignored** and the page is read again. Scanner apps add their own reading,
+    which looks like exact text but is not. A page counts as a scan when one picture covers more than 60% of it.
+16. **Similar meaning needs several sentences in the same order.** One alike sentence at 0.90 similarity appeared in 54%
+    of unrelated essays on the same question. The rule in use (three sentences at 0.82, or two at 0.88) appeared in 5%.

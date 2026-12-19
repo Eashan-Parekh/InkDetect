@@ -89,3 +89,24 @@ def test_photo_location_data_is_not_kept_in_page_images(client, work, fake_reade
 def test_unusual_names():
     assert ingest.display_name("C:\\Users\\x\\日本語 essay.pdf") == "日本語 essay.pdf"
     assert ingest.display_name("") == "Untitled file" and len(ingest.display_name("a" * 400 + ".pdf")) < 125
+
+
+def test_hidden_text_behind_a_scan_is_not_trusted():
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+
+    def build(size):
+        out = io.BytesIO()
+        c = canvas.Canvas(out, pagesize=A4)
+        c.drawImage(ImageReader(io.BytesIO(picture("A scanned page", (1240, 1754)))), 0, 0, *size)
+        hidden = c.beginText(60, 780)
+        hidden.setTextRenderMode(3)
+        for n in range(20):
+            hidden.textLine("these are words that a scanner app guessed and hid behind the picture")
+        c.drawText(hidden)
+        c.save()
+        return out.getvalue()
+
+    assert ingest.pdf_page(build(A4), 0)[1] == []                  # the picture fills the page: read it again
+    assert len(ingest.pdf_page(build((200, 200)), 0)[1]) > 100     # a small illustration changes nothing

@@ -210,6 +210,10 @@ class Checked(BaseModel):
     words: list[int] = Field(max_length=20_000)
 
 
+class PageOrder(BaseModel):
+    pages: list[str] = Field(max_length=LIMITS.pages_per_assignment)
+
+
 class Version(BaseModel):
     version: int
 
@@ -353,6 +357,50 @@ def _routes(app: FastAPI) -> None:
                 db.execute("UPDATE assignments SET transcript_version = ?, updated_at = ? WHERE id = ?", (version, store.now(), assignment_id))
         return {"version": version}
 
+    @app.put("/api/assignments/{assignment_id}/order")
+    def reorder(assignment_id: str, body: PageOrder):
+        with store.session() as db, store.transaction(db):
+            row = _one(db, assignment_id)
+            _not_busy(db, assignment_id)
+            have = [p["id"] for p in db.execute("SELECT id FROM pages WHERE assignment_id = ? ORDER BY position", (assignment_id,))]
+            if sorted(have) != sorted(body.pages):
+                raise HTTPException(409, "The pages have changed. Reload and try again.")
+            version = row["transcript_version"]
+            if have != body.pages:
+                version += 1
+                for n, page_id in enumerate(body.pages):
+                    db.execute("UPDATE pages SET position = ? WHERE id = ?", (n, page_id))
+                db.execute("UPDATE assignments SET transcript_version = ?, updated_at = ? WHERE id = ?", (version, store.now(), assignment_id))
+        return {"version": version}
+
+    @app.delete("/api/assignments/{assignment_id}/pages/{page_id}")
+    def remove_page(assignment_id: str, page_id: str):
+        """Remove one page with its image and text, for example a photo taken twice."""
+        with store.session() as db:
+            with store.transaction(db):
+                row = _one(db, assignment_id)
+                _not_busy(db, assignment_id)
+                pages = db.execute("SELECT id, file_id, image_name FROM pages WHERE assignment_id = ? ORDER BY position", (assignment_id,)).fetchall()
+                page = next((p for p in pages if p["id"] == page_id), None)
+                if page is None:
+                    raise HTTPException(404, "This page no longer exists.")
+                if len(pages) == 1:
+                    raise HTTPException(409, "This is the only page. Delete the assignment instead.")
+                db.execute("DELETE FROM pages WHERE id = ?", (page_id,))
+                for n, other in enumerate(p for p in pages if p["id"] != page_id):
+                    db.execute("UPDATE pages SET position = ? WHERE id = ?", (n, other["id"]))
+                unused = [page["image_name"]]
+                if not any(p["file_id"] == page["file_id"] for p in pages if p["id"] != page_id):
+                    file = db.execute("SELECT stored_name FROM files WHERE id = ?", (page["file_id"],)).fetchone()
+                    unused.append(file["stored_name"] if file else None)
+                    db.execute("DELETE FROM files WHERE id = ?", (page["file_id"],))
+                version = row["transcript_version"] + 1
+                db.execute("UPDATE assignments SET transcript_version = ?, updated_at = ? WHERE id = ?", (version, store.now(), assignment_id))
+            for name in filter(None, unused):
+                (retention.assignment_dir(assignment_id) / name).unlink(missing_ok=True)
+            store.purge_freed_space(db)
+        return {"version": version}
+
     @app.put("/api/assignments/{assignment_id}/pages/{page_id}/checked")
     def save_checked(assignment_id: str, page_id: str, body: Checked):
         """Remember which uncertain words the teacher has looked at."""
@@ -391,8 +439,7 @@ def _routes(app: FastAPI) -> None:
             row = _one(db, assignment_id)
             if row["originals_deleted_at"]:
                 raise HTTPException(409, "The original files have been deleted, so the pages cannot be read again.")
-            if db.execute("SELECT 1 FROM jobs WHERE assignment_id = ? AND status IN ('queued','running')", (assignment_id,)).fetchone():
-                raise HTTPException(409, "This assignment is already being processed.")
+            _not_busy(db, assignment_id)
             db.execute("UPDATE pages SET method = 'pending', error = NULL WHERE assignment_id = ? AND method = 'failed'", (assignment_id,))
             if not db.execute("SELECT 1 FROM pages WHERE assignment_id = ? AND method = 'pending'", (assignment_id,)).fetchone():
                 raise HTTPException(409, "Every page has already been read.")
@@ -479,9 +526,13 @@ def _routes(app: FastAPI) -> None:
         return settings()
 
 
-def _ready_for_analysis(db, assignment_id: str) -> None:
+def _not_busy(db, assignment_id: str) -> None:
     if db.execute("SELECT 1 FROM jobs WHERE assignment_id = ? AND status IN ('queued','running')", (assignment_id,)).fetchone():
         raise HTTPException(409, "This assignment is already being processed.")
+
+
+def _ready_for_analysis(db, assignment_id: str) -> None:
+    _not_busy(db, assignment_id)
     if not db.execute("SELECT 1 FROM pages WHERE assignment_id = ? AND trim(text) != ''", (assignment_id,)).fetchone():
         raise HTTPException(409, "There is no text to analyse yet.")
 

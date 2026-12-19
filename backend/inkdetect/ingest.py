@@ -107,8 +107,21 @@ def image_frame(data: bytes, frame: int) -> Image.Image:
     return image
 
 
+def _is_scan(page, width: float, height: float) -> bool:
+    """Does one picture fill the page? Scanner apps add hidden text of their own behind such
+    pictures. It is a machine's reading, often a poor one, so it must not be taken as exact."""
+    import pypdfium2.raw as raw
+
+    for item in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE], max_depth=4):
+        left, bottom, right, top = item.get_bounds()
+        w, h = min(right, width) - max(left, 0), min(top, height) - max(bottom, 0)
+        if w > 0 and h > 0 and w * h > 0.6 * width * height:
+            return True
+    return False
+
+
 def pdf_page(data: bytes, index: int) -> tuple[Image.Image, list[dict], tuple[float, float]]:
-    """Rendered page, embedded words with normalised boxes, and size in points."""
+    """Rendered page, embedded words with normalised boxes (none for a scan), and size in points."""
     import pypdfium2 as pdfium
 
     document = pdfium.PdfDocument(data)
@@ -117,7 +130,8 @@ def pdf_page(data: bytes, index: int) -> tuple[Image.Image, list[dict], tuple[fl
         width, height = page.get_size()
         scale = min(200 / 72, 3000 / max(width, height, 1))
         rendered = page.render(scale=scale).to_pil().convert("RGB")
-        return rendered, _embedded_words(page, width, height), (width, height)
+        words = [] if _is_scan(page, width, height) else _embedded_words(page, width, height)
+        return rendered, words, (width, height)
     finally:
         document.close()
 
