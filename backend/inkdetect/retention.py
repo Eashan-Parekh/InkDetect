@@ -69,6 +69,7 @@ def delete_source(db, source_id: str) -> None:
 
 
 def _scrub(db, source_id: str) -> None:
+    db.execute("DELETE FROM vectors WHERE owner_id = ?", (source_id,))
     for row in db.execute("SELECT id, similarity FROM reports WHERE similarity LIKE ?", (f"%{source_id}%",)).fetchall():
         result = json.loads(row["similarity"])
         kept = [m for m in result.get("matches", []) if m["source_id"] != source_id]

@@ -137,7 +137,8 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, signal.SIG_IGN)
-    parent = os.getppid()
+    # Given by the server, because it may already be gone by the time this line runs.
+    parent = int(sys.argv[1]) if len(sys.argv) > 1 else os.getppid()
     store.init()
     db = store.connect()
     jobs.recover(db)

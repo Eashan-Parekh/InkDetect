@@ -84,4 +84,4 @@ if __name__ == "__main__":
     what, split = sys.argv[1:3]
     if what == "run":
         for e in (["vision", "vision-lc", "paddleocr-vl"] if sys.argv[3] == "all" else [sys.argv[3]]): run(split, e)
-    else: score(split)
+    else: (ROOT / "eval/results").mkdir(exist_ok=True); (ROOT / "eval/results" / f"render_{split}.json").write_text(json.dumps(score(split), indent=1))

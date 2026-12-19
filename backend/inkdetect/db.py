@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS reports (
 CREATE TABLE IF NOT EXISTS sources (
   id TEXT PRIMARY KEY, title TEXT NOT NULL, text TEXT NOT NULL, words INTEGER NOT NULL, created_at REAL NOT NULL
 );
+CREATE TABLE IF NOT EXISTS vectors (owner_id TEXT PRIMARY KEY, text_hash TEXT NOT NULL, spans TEXT NOT NULL, data BLOB NOT NULL);
 CREATE INDEX IF NOT EXISTS pages_by_assignment ON pages(assignment_id, position);
 CREATE INDEX IF NOT EXISTS jobs_by_status ON jobs(status, created_at);
 CREATE INDEX IF NOT EXISTS reports_by_assignment ON reports(assignment_id, created_at);

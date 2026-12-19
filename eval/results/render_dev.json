@@ -1,0 +1,90 @@
+{
+ "merged / printed": {
+  "pages": 24,
+  "cer": [
+   0.02,
+   0.01,
+   0.04
+  ],
+  "planted": 272,
+  "preserved": 99.6,
+  "marked": 2.1
+ },
+ "merged / script": {
+  "pages": 24,
+  "cer": [
+   0.08,
+   0.03,
+   0.15
+  ],
+  "planted": 225,
+  "preserved": 99.6,
+  "marked": 2.6
+ },
+ "Vision / printed": {
+  "pages": 24,
+  "cer": [
+   0.24,
+   0.15,
+   0.33
+  ],
+  "planted": 272,
+  "preserved": 89.3,
+  "marked": null
+ },
+ "Vision / script": {
+  "pages": 24,
+  "cer": [
+   0.33,
+   0.24,
+   0.44
+  ],
+  "planted": 225,
+  "preserved": 88.9,
+  "marked": null
+ },
+ "Vision uncorrected / printed": {
+  "pages": 24,
+  "cer": [
+   0.14,
+   0.04,
+   0.26
+  ],
+  "planted": 272,
+  "preserved": 100.0,
+  "marked": null
+ },
+ "Vision uncorrected / script": {
+  "pages": 24,
+  "cer": [
+   0.59,
+   0.35,
+   0.85
+  ],
+  "planted": 225,
+  "preserved": 96.4,
+  "marked": null
+ },
+ "second / printed": {
+  "pages": 24,
+  "cer": [
+   0.02,
+   0.01,
+   0.04
+  ],
+  "planted": 272,
+  "preserved": 99.6,
+  "marked": null
+ },
+ "second / script": {
+  "pages": 24,
+  "cer": [
+   0.08,
+   0.03,
+   0.15
+  ],
+  "planted": 225,
+  "preserved": 99.6,
+  "marked": null
+ }
+}

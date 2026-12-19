@@ -285,7 +285,8 @@ def _discount(text, start, end, prompt_tokens, toks, kind="near") -> str | None:
     return None
 
 
-def compare(text: str, sources: list[Source], prompt: str = "", embed=None) -> Result:
+def compare(text: str, sources: list[Source], prompt: str = "", embed=None, vectors=None) -> Result:
+    """`vectors(source)` may supply stored sentence vectors, as `sentence_vectors` returns them."""
     mine = prepare(text)
     a, fa = mine.toks, mine.prints
     ready = {s.id: prepare(s.text) for s in sources}
@@ -331,7 +332,7 @@ def compare(text: str, sources: list[Source], prompt: str = "", embed=None) -> R
             add(kind, s.id, i0, i1, j0, j1, score)
 
     if embed is not None and sources:
-        _meaning(text, sources, embed, matches, prompt_tokens, a)
+        _meaning(text, sources, embed, vectors or (lambda source: sentence_vectors(source.text, embed)), matches, prompt_tokens, a)
 
     covered = np.zeros(len(text) + 1, bool)
     for m in matches:
@@ -352,22 +353,24 @@ def _drop_nested(spans):
     return sorted(kept, key=lambda s: s[1])
 
 
-def _meaning(text, sources, embed, matches, prompt_tokens, a):
-    """Best semantic counterpart for each sentence, if it is close enough."""
-    def long_enough(t, spans):
-        return [(s, e) for s, e in spans if len(tokens(t[s:e])) >= 8]
+def sentence_vectors(text: str, embed) -> tuple[list[tuple[int, int]], np.ndarray]:
+    """Spans and vectors of the sentences long enough to compare by meaning."""
+    spans = [(s, e) for s, e in sentences(text) if len(tokens(text[s:e])) >= 8]
+    return spans, embed([text[s:e] for s, e in spans]) if spans else np.zeros((0, 1), np.float32)
 
-    mine = long_enough(text, sentences(text))
+
+def _meaning(text, sources, embed, vectors, matches, prompt_tokens, a):
+    """Best semantic counterpart for each sentence, if it is close enough."""
+    mine, left = sentence_vectors(text, embed)
     if not mine:
         return
-    left = embed([text[s:e] for s, e in mine])
     taken = [(m.start, m.end) for m in matches if m.type != "meaning"]
     best: dict[int, tuple[float, Source, tuple[int, int]]] = {}
     for s in sources:
-        theirs = long_enough(s.text, sentences(s.text))
+        theirs, right = vectors(s)
         if not theirs:
             continue
-        scores = left @ embed([s.text[x:y] for x, y in theirs]).T
+        scores = left @ right.T
         for i in range(len(mine)):
             j = int(scores[i].argmax())
             if scores[i, j] >= MEANING_THRESHOLD and scores[i, j] > best.get(i, (0,))[0]:

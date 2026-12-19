@@ -47,9 +47,14 @@ def label(out, truth_words):
         wrong[i] = int(bool(loose(out[i].t) or j is not None) and (j is None or loose(out[i].t) != loose(truth_words[j])))
     return wrong, target, missing
 
-def pages_for(split, index, second=True, legible=None):
+def prose(page):
+    """Continuous writing rather than lists, tables or forms. Fixed on 2026-12-18, before the held-out run."""
+    counts = [len(l.split()) for l in page["truth"]]
+    return sum(counts) >= 60 and float(np.median(counts)) >= 5
+
+def pages_for(split, index, second=True, legible=None, only_prose=False):
     have = set.intersection(*[{f.stem for f in (BASE / split / f"{n}-{STEPS}").glob("*.json")} for n in (["vision", "vision-lc"] + (["paddleocr-vl"] if second else []))])
-    return [p for k, p in sorted(index.items()) if k in have and p["truth"] and (legible is None or p["legible"] == legible)]
+    return [p for k, p in sorted(index.items()) if k in have and p["truth"] and (legible is None or p["legible"] == legible) and (not only_prose or prose(p))]
 
 ZERO = {k: 0.0 for k in merge.FEATURES}
 
@@ -77,9 +82,9 @@ def fit():
         print("  ", fitted["weights"][kind])
     (ROOT / "backend/inkdetect/ocr/uncertainty.json").write_text(json.dumps(fitted, indent=1))
 
-def score(split, second=True, legible=None):
+def score(split, second=True, legible=None, only_prose=False):
     index = page_index(split); R = []; changed = dict(unknown=0, exact=0, silent=0, silent_marked=0, silent_other_kept=0)
-    for p in pages_for(split, index, second, legible):
+    for p in pages_for(split, index, second, legible, only_prose):
         out, info = merged(split, p["id"], p, second); truth = " ".join(p["truth"]); guess = " ".join(w.t for w in out)
         wrong, target, missing = label(out, truth.split()); e, n = cer(truth, guess); we, wn = wer(truth, guess); hit, tn, gn = bag(truth, guess)
         R.append(dict(id=p["id"], e=e, n=n, we=we, wn=wn, hit=hit, tn=tn, gn=gn, bad=sum(wrong), bad_marked=sum(b and w.u for b, w in zip(wrong, out)), good=len(out) - sum(wrong), good_marked=sum(not b and w.u for b, w in zip(wrong, out)), missing=missing, expected=sum(w.risk for w in out), words=len(out)))
@@ -93,11 +98,13 @@ def score(split, second=True, legible=None):
              errors_marked=b("bad_marked", "bad"), correct_marked=b("good_marked", "good"), words_missing=round(100 * sum(r["missing"] for r in R) / sum(r["tn"] for r in R), 1), wrong_words=b("bad", "words"), expected_wrong=round(100 * sum(r["expected"] for r in R) / sum(r["words"] for r in R), 1), misspellings=changed)
     return s, R
 
+GROUPS = {"legible": dict(legible=True), "prose": dict(legible=True, only_prose=True), "all": {}, "vision-legible": dict(second=False, legible=True), "vision-all": dict(second=False)}
+
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(); a.add_argument("what"); a.add_argument("split", nargs="?", default="dev"); a.add_argument("--out"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("what"); a.add_argument("split", nargs="?", default="dev"); a.add_argument("--group", default=",".join(GROUPS)); a = a.parse_args()
     if a.what == "fit": fit()
     else:
-        result = {}
-        for name, kw in (("two readers, legible", dict(legible=True)), ("two readers, all pages", {}), ("Vision only, legible", dict(second=False, legible=True)), ("Vision only, all pages", dict(second=False))):
-            s, _ = score(a.split, **kw); result[name] = s; print(name); [print("   ", k, v) for k, v in s.items()]
-        if a.out: pathlib.Path(a.out).write_text(json.dumps(result, indent=1))
+        (ROOT / "eval/results").mkdir(exist_ok=True)
+        for name in a.group.split(","):
+            s, _ = score(a.split, **GROUPS[name]); (ROOT / "eval/results" / f"ocr_{a.split}_{name}.json").write_text(json.dumps(s, indent=1))
+            print(name, " ".join(f"{k}={v}" for k, v in s.items()))

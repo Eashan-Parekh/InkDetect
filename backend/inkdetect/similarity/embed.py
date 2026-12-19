@@ -9,6 +9,7 @@ import numpy as np
 
 from ..config import MODELS
 
+NAME = "bge-small-en-v1.5"
 _lock = threading.Lock()
 _state: dict = {}
 

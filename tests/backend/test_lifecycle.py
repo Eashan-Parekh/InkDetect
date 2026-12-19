@@ -199,6 +199,32 @@ def test_references_find_copied_text_and_can_be_deleted(client, work):
         assert retention.traces(db, "Council page") == []
 
 
+def test_sentence_vectors_are_kept_refreshed_and_deleted(client, work):
+    import pytest as _pytest
+
+    from inkdetect.similarity import embed
+
+    if not embed.available():
+        _pytest.skip("model not installed")
+    s = client.post("/api/sources", json={"title": "Notes", "text": ESSAY}).json()
+    a = make(client, work)
+    finish(client, work, a)
+    with store.session() as db:
+        assert db.execute("SELECT COUNT(*) FROM vectors WHERE owner_id = ?", (s["id"],)).fetchone()[0] == 1
+    calls = []
+    real = embed.embed
+    embed.embed = lambda texts: calls.append(len(texts)) or real(texts)
+    try:
+        client.post(f"/api/assignments/{a}/analyse")
+        work()
+    finally:
+        embed.embed = real
+    assert len(calls) == 1  # only the assignment itself was measured again
+    client.delete(f"/api/sources/{s['id']}")
+    with store.session() as db:
+        assert db.execute("SELECT COUNT(*) FROM vectors").fetchone()[0] == 0
+
+
 def test_reference_files(client):
     ok = client.post("/api/sources/file", files={"file": ("notes.txt", ESSAY.encode())})
     assert ok.status_code == 201 and ok.json()["title"] == "notes"

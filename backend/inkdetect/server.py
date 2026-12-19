@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 import json
 import logging
+import os
 import re
 import shutil
 import sqlite3
@@ -42,7 +43,7 @@ class Supervisor:
         if log_path.exists() and log_path.stat().st_size > 2 * MB:
             log_path.unlink()
         with open(log_path, "ab") as out:
-            self.process = subprocess.Popen([sys.executable, "-m", "inkdetect.worker"], cwd=ROOT / "backend", stdout=out, stderr=out)
+            self.process = subprocess.Popen([sys.executable, "-m", "inkdetect.worker", str(os.getpid())], cwd=ROOT / "backend", stdout=out, stderr=out)
 
     def alive(self) -> bool:
         return self.process is not None and self.process.poll() is None

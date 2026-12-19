@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
+
+import numpy as np
 
 from . import db as store
 from .config import APP_VERSION, PIPELINE_VERSION
@@ -47,6 +50,26 @@ def sources_for(db, assignment_id: str) -> list[similarity.Source]:
     return found
 
 
+def stored_vectors(db, embed):
+    """Sentence vectors are slow to make and only change with the text, so keep them."""
+    def vectors(source: similarity.Source):
+        digest = hashlib.sha256(f"{embedding.NAME}:{source.text}".encode()).hexdigest()
+        row = db.execute("SELECT * FROM vectors WHERE owner_id = ? AND text_hash = ?", (source.id, digest)).fetchone()
+        if row:
+            spans = [tuple(x) for x in json.loads(row["spans"])]
+            return spans, np.frombuffer(row["data"], np.float32).reshape(len(spans), -1)
+        spans, matrix = similarity.sentence_vectors(source.text, embed)
+        if spans:
+            # Only keep vectors for a document that still exists.
+            db.execute(
+                "INSERT OR REPLACE INTO vectors SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sources WHERE id = ? UNION SELECT 1 FROM assignments WHERE id = ?)",
+                (source.id, digest, json.dumps(spans), matrix.astype(np.float32).tobytes(), source.id, source.id),
+            )
+        return spans, matrix
+
+    return vectors
+
+
 def build_report(db, assignment_id: str, progress=lambda value, stage: None) -> str:
     assignment = db.execute("SELECT * FROM assignments WHERE id = ?", (assignment_id,)).fetchone()
     pages = db.execute("SELECT * FROM pages WHERE assignment_id = ? ORDER BY position", (assignment_id,)).fetchall()
@@ -67,7 +90,7 @@ def build_report(db, assignment_id: str, progress=lambda value, stage: None) -> 
     try:
         embed = embedding.embed if embedding.available() else None
         try:
-            compared = similarity.compare(text, sources, assignment["prompt"], embed)
+            compared = similarity.compare(text, sources, assignment["prompt"], embed, stored_vectors(db, embed) if embed else None)
         except Exception:
             if embed is None:
                 raise

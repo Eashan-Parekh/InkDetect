@@ -67,6 +67,13 @@ set (16.7 GB). Desklib's developers trained on RAID.
 | ReportLab | BSD |
 | pillow-heif | BSD-3-Clause, but its wheel bundles codecs under LGPL and possibly GPL terms. Fine for private use. Check again before giving anyone a packaged copy |
 
+| React, Vite, Tailwind CSS, Vitest, Testing Library | MIT |
+| TypeScript, Playwright | Apache-2.0 |
+| wouter | Unlicense |
+| Lucide icons | ISC |
+| axe-core (tests only) | MPL-2.0 |
+| Atkinson Hyperlegible Next typeface | SIL Open Font License 1.1, included in `backend/inkdetect/report/fonts/OFL.txt` |
+
 PyMuPDF is not used, because of its AGPL license. Exact versions are in `requirements.lock`.
 
 ## Design skills (development only, in `.claude/skills`)
