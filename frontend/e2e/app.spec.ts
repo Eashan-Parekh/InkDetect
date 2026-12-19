@@ -6,6 +6,10 @@ test("the first screen puts the teacher's next task first", async ({ page }) => 
   await ready(page);
   const groups = await page.getByRole("heading", { level: 2 }).allInnerTexts();
   expect(groups.map((g) => g.replace(/\s*\d+$/, ""))).toEqual(["Text to check", "Could not be read", "Being read", "Reports"]);
+  await page.getByRole("searchbox").fill("bus");
+  await expect(page.getByRole("heading", { level: 2 })).toHaveCount(1);
+  await page.getByRole("searchbox").fill("");
+  await expect(page.getByText(/images kept 7 more days/).first()).toBeVisible();
   await page.getByRole("link", { name: /Library letter/ }).first().click();
   await expect(page).toHaveURL(/\/text$/);
 });

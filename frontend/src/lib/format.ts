@@ -32,4 +32,12 @@ export function until(seconds: number, now = Date.now()): string {
   return days === 1 ? "tomorrow" : `in ${days} days`;
 }
 
+/** How long the original images stay, for lists. */
+export function imagesLeft(a: { originals_due_at: number | null; originals_deleted_at: number | null }, now = Date.now()): string {
+  if (a.originals_deleted_at) return "Images deleted";
+  if (!a.originals_due_at) return "Images kept";
+  const days = Math.round((midnight(a.originals_due_at * 1000) - midnight(now)) / DAY);
+  return days <= 0 ? "Images go today" : `Images kept ${plural(days, "more day")}`;
+}
+
 export const percent = (share: number, digits = 1) => `${(share * 100).toFixed(digits)}%`;

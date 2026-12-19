@@ -69,10 +69,12 @@ def test_wording_for_each_situation():
     typed = {"method": "embedded", "confirmed": False, "words_read": 0, "uncertain": 0, "failed_pages": 0}
     said = wording.summary(r["ai"], quiet, r["writing"], typed, {})
     assert wording.transcription_line({**typed, "method": "typed"}).startswith("This text was typed in by hand")
-    assert said["overall"] == "Some patterns resemble AI-generated text, which is not proof, and no similar passages were found on this Mac."
+    assert said["overall"] == "AI-writing indicators could not be assessed, and no similar passages were found on this Mac."
+    present = report(AIState.INDICATORS_PRESENT)
+    assert wording.overall_line(present["ai"], present["similarity"], typed) == "Some patterns resemble AI-generated text, which is not proof, and 1 passage resembles other documents on this Mac."
     assert "treat this as a first look" in wording.overall_line(r["ai"], quiet, {"method": "ocr", "confirmed": False, "failed_pages": 0})
     assert said["searched"] == "Compared with 1 reference and 1 other assignment on this Mac. The internet was not searched."
     assert len(said["next_steps"]) == 1 and said["next_steps"][0].startswith("Nothing in this report")
     open_words = {**r["transcription"], "unchecked": 1}
-    assert "1 of the marked words was neither changed nor ticked off." in wording.transcription_line(open_words)
+    assert "1 of the marked words was never checked." in wording.transcription_line(open_words)
     assert wording.next_steps(r["ai"], quiet, open_words)[0].startswith("Check the highlighted words")

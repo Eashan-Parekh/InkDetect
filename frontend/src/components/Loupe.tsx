@@ -142,7 +142,7 @@ export function Loupe({ word, count, onCommit, onAdd, onDismiss, onStep, onClose
           <Step label="Next word" onClick={() => onStep(1)} icon={<ChevronRight size={20} aria-hidden />} />
           <Step label="Close" onClick={onClose} icon={<X size={19} aria-hidden />} />
         </div>
-        <span className="hidden basis-full pb-1 md:block">Return keeps or replaces the word and moves on. The up and down arrows move without changing anything.</span>
+        <span className="hidden basis-full pb-1 md:block">Return keeps or replaces the word and moves on. The up and down arrows only move.</span>
       </div>
     </section>
   );

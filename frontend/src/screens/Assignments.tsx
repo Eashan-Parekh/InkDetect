@@ -1,12 +1,13 @@
 import { Plus } from "lucide-react";
-import { useLocation } from "wouter";
-import { Link } from "wouter";
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { DropZone } from "../components/DropZone";
+import { SearchField } from "../components/SearchField";
 import { Button, ButtonLink, Notice, Progress, Skeleton, StateMark } from "../components/ui";
 import { type Assignment, api } from "../lib/api";
-import { type Group, groups, home, isBusy } from "../lib/assignments";
+import { type Group, groups, home, isBusy, search } from "../lib/assignments";
 import { dropped } from "../lib/dropped";
-import { plural, when } from "../lib/format";
+import { imagesLeft, plural, when } from "../lib/format";
 import { useData, useTitle } from "../lib/hooks";
 
 const SHOWN = 8;
@@ -15,7 +16,8 @@ export function Assignments() {
   useTitle("Assignments");
   const [, go] = useLocation();
   const { data, error, refresh } = useData(api.assignments, "assignments", (all) => (all.some(isBusy) ? 1500 : 20000));
-  const list = data ? groups(data) : [];
+  const [query, setQuery] = useState("");
+  const list = data ? groups(search(data, query)) : [];
   return (
     <DropZone
       label="Drop to add an assignment"
@@ -44,6 +46,12 @@ export function Assignments() {
         </div>
       )}
       {data && !data.length && <Empty />}
+      {data && data.length > 0 && (
+        <div className="mt-5">
+          <SearchField value={query} onChange={setQuery} />
+        </div>
+      )}
+      {data && data.length > 0 && !list.length && <p className="mt-8 text-lead">Nothing matches "{query.trim()}". Try part of the title or the student label.</p>}
       <div className="mt-8 space-y-10">
         {list.map((group) => (
           <Section key={group.id} group={group} />
@@ -96,9 +104,7 @@ function Row({ a }: { a: Assignment }) {
           <Link href={home(a)} className="font-semibold text-ink after:absolute after:inset-0 hover:text-pen">
             {a.title}
           </Link>
-          <p className="truncate text-note text-graphite">
-            {[a.student, plural(a.pages, "page"), when(a.created_at)].filter(Boolean).join(", ")}
-          </p>
+          <p className="text-note break-words text-graphite">{[a.student, plural(a.pages, "page"), when(a.created_at), imagesLeft(a).toLowerCase()].filter(Boolean).join(", ")}</p>
         </div>
         <Outcome a={a} />
       </div>

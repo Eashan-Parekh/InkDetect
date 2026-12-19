@@ -135,7 +135,7 @@ export interface Report {
     confirmed: boolean;
     words_read: number;
     uncertain: number;
-    /** Marked words that were neither changed nor ticked off. */
+    /** Marked words that were never checked. */
     unchecked: number;
     expected_wrong_share: number;
     failed_pages: number;

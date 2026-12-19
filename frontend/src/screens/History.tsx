@@ -1,10 +1,10 @@
-import { Search } from "lucide-react";
 import { useState } from "react";
 import { Link } from "wouter";
+import { SearchField } from "../components/SearchField";
 import { Button, ButtonLink, Notice, Skeleton, StateMark } from "../components/ui";
 import { type Assignment, api } from "../lib/api";
 import { home, isBusy, search } from "../lib/assignments";
-import { plural, until, when } from "../lib/format";
+import { imagesLeft, plural, when } from "../lib/format";
 import { useData, useTitle } from "../lib/hooks";
 
 const STEP = 50;
@@ -42,16 +42,8 @@ export function History() {
       )}
       {data && data.length > 0 && (
         <>
-          <div className="relative mt-6 max-w-md">
-            <Search size={18} aria-hidden className="absolute top-1/2 left-3 -translate-y-1/2 text-graphite" />
-            <input
-              type="search"
-              aria-label="Search by title or student label"
-              placeholder="Title or student label"
-              value={query}
-              onChange={(e) => (setQuery(e.target.value), setShown(STEP))}
-              className="h-11 w-full rounded-control border border-edge bg-sheet pr-3 pl-10 placeholder:text-graphite hover:border-ink focus-visible:outline-offset-0"
-            />
+          <div className="mt-6">
+            <SearchField value={query} onChange={(q) => (setQuery(q), setShown(STEP))} />
           </div>
           <p role="status" className="mt-3 text-graphite tabular-nums">
             {query.trim() ? `${found.length} of ${plural(data.length, "assignment")}` : plural(data.length, "assignment")}
@@ -64,7 +56,7 @@ export function History() {
                   <th className="px-3 py-2.5 font-normal">Added</th>
                   <th className="px-3 py-2.5 font-normal">AI-writing indicators</th>
                   <th className="px-3 py-2.5 font-normal">Similar passages</th>
-                  <th className="px-5 py-2.5 font-normal">Original images</th>
+                  <th className="py-2.5 pr-5 pl-3 font-normal">Original images</th>
                 </tr>
               </thead>
               <tbody className="max-md:block">
@@ -114,11 +106,10 @@ function Row({ a }: { a: Assignment }) {
       </td>
       <td className={`${cell} tabular-nums ${a.report ? "" : "max-md:hidden"}`}>
         <span className={label}>Similar passages: </span>
-        {a.report ? a.report.matches || "None" : <span className="text-graphite">Not compared</span>}
+        {a.report ? a.report.matches || "None" : <span className="text-graphite">Not yet</span>}
       </td>
       <td className={`${cell} text-graphite md:pr-5`}>
-        <span className={label}>Original images: </span>
-        {a.originals_deleted_at ? "Deleted" : a.originals_due_at ? `Deleted ${until(a.originals_due_at)}` : "Kept"}
+        {imagesLeft(a)}
       </td>
     </tr>
   );

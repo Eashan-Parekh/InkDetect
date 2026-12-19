@@ -21,6 +21,32 @@ for (const size of ["phone", "laptop"] as const)
     expect(errors).toEqual([]);
   });
 
+test("open panels, dialogs and errors are accessible", async ({ page }) => {
+  const url = await screens(page);
+  const visit = async (u: string) => (await page.goto(u), await ready(page));
+  await visit(url.text!);
+  await page.getByRole("button", { name: "Next word to check" }).click();
+  await page.waitForTimeout(300);
+  await accessible(page, "loupe");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Confirm text" }).click();
+  await page.waitForTimeout(300);
+  await accessible(page, "confirm dialog");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Edit text of page 1" }).click();
+  await accessible(page, "plain text");
+  await visit(url.ai!);
+  await page.getByText("Technical details").click();
+  await accessible(page, "technical details");
+  await visit(url.report!);
+  await page.getByRole("button", { name: "Edit details" }).click();
+  await page.waitForTimeout(300);
+  await accessible(page, "details dialog");
+  await visit("/references");
+  await page.getByRole("button", { name: "Add reference" }).click();
+  await accessible(page, "form errors");
+});
+
 test("works at 200% zoom and with large text", async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 400 }); // a 1280 by 800 window at 200%
   for (const [name, url] of Object.entries(await screens(page))) {

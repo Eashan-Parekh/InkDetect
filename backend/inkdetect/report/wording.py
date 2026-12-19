@@ -64,7 +64,7 @@ def transcription_line(t: dict) -> str:
     line = f"{count(t['words_read'], 'word')} {'was' if t['words_read'] == 1 else 'were'} read from images, and {t['uncertain']} {'was' if t['uncertain'] == 1 else 'were'} marked for checking."
     line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
     if t.get("unchecked"):
-        line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} neither changed nor ticked off."
+        line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} never checked."
     if t["failed_pages"]:
         line += f" {count(t['failed_pages'], 'page')} could not be read."
     return line

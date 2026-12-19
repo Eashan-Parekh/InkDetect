@@ -457,7 +457,7 @@ const Words = memo(function Words({ page, index, draft, words, stops, selected, 
         key={`gap-${g.missing}`}
         type="button"
         onClick={(e) => (onOpen(e.currentTarget), onStop(g))}
-        className={`mx-1 inline-flex min-h-6 items-center gap-1 rounded-control border border-dashed border-edge bg-highlighter-soft px-1.5 align-baseline text-note ${selected?.missing === g.missing ? "mark-selected" : ""}`}
+        className={`mx-1.5 inline-flex min-h-6 items-center gap-1 rounded-control border border-dashed border-edge bg-highlighter-soft px-1.5 align-baseline text-note ${selected?.missing === g.missing ? "mark-selected" : ""}`}
       >
         <Plus size={13} aria-hidden />
         Words missing here?
