@@ -3,7 +3,9 @@
   python tests/demo.py fixtures [page]  # read the demo pages with the real models (slow, run rarely)
   python tests/demo.py serve [port]     # start InkDetect on a throwaway folder filled with demo data
   python tests/demo.py live [port]      # the same with an empty folder and the real worker
+  python tests/demo.py inputs FOLDER    # write one file of every kind a teacher might upload
 """
+import io
 import json
 import os
 import pathlib
@@ -65,6 +67,30 @@ def draw(text: str, font: str, size: int, seed: int, ruled: bool = True):
     a = cv2.GaussianBlur(a * light[..., None] + np.random.default_rng(seed).normal(0, 3, a.shape), (0, 0), 0.8)
     a = cv2.warpAffine(a, cv2.getRotationMatrix2D((w / 2, h / 2), rng.uniform(-0.9, 0.9), 1.0), (w, h), borderValue=(226, 224, 218))
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+
+
+def jpeg(image) -> bytes:
+    out = io.BytesIO()
+    image.save(out, "JPEG", quality=88)
+    return out.getvalue()
+
+
+def inputs() -> dict:
+    """Every kind of upload: name -> (files, how its pages should be read, the true text)."""
+    sys.path.insert(0, str(ROOT / "tests" / "backend"))
+    from conftest import ESSAY, pdf_bytes
+
+    hand, printed = F + "Supplemental/Bradley Hand Bold.ttf", F + "Supplemental/Times New Roman.ttf"
+    scan = io.BytesIO()
+    pages = [draw(t, printed, 40, n, ruled=False) for n, t in ((3, ESSAY), (4, LETTER))]
+    pages[0].save(scan, "PDF", save_all=True, append_images=pages[1:], resolution=180)
+    return {
+        "handwriting image": ([("handwriting.jpg", jpeg(draw(ESSAY, hand, 44, 1)))], "ocr", ESSAY),
+        "printed scan": ([("printed.jpg", jpeg(draw(ESSAY, printed, 40, 2, ruled=False)))], "ocr", ESSAY),
+        "text PDF": ([("text.pdf", pdf_bytes())], "pdf-text", ESSAY),
+        "scanned PDF": ([("scanned.pdf", scan.getvalue())], "ocr", ESSAY + " " + LETTER),
+        "multi-page set": ([(f"page{n}.jpg", jpeg(draw(t, hand, 44, n))) for n, t in enumerate((LIBRARY_1, LIBRARY_2), 1)], "ocr", LIBRARY_1 + " " + LIBRARY_2),
+    }
 
 
 PAGES = {
@@ -209,5 +235,12 @@ if __name__ == "__main__":
     if sys.argv[1] == "fixtures":
         names = [a for a in sys.argv[2:] if not a.startswith("--")]
         fixtures(second="--first-only" not in sys.argv, only=names[0] if names else None)
+    elif sys.argv[1] == "inputs":
+        listed = {}
+        for kind, (files, _, _) in inputs().items():
+            for name, data in files:
+                (pathlib.Path(sys.argv[2]) / name).write_bytes(data)
+            listed[kind] = [name for name, _ in files]
+        print(json.dumps(listed))
     else:
         serve(int(sys.argv[2]) if len(sys.argv) > 2 else 8799, live=sys.argv[1] == "live")

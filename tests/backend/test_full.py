@@ -3,13 +3,12 @@
 Run with `pytest -m models`. Needs the GPU to itself and takes a few minutes.
 The server runs in a macOS sandbox that refuses every connection except to this Mac.
 """
-import io
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
-from conftest import ESSAY, pdf_bytes, wait_for
+from conftest import ESSAY, wait_for
 from test_processes import Server
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -19,21 +18,6 @@ from inkdetect.ocr.textmetrics import cer  # noqa: E402
 
 pytestmark = [pytest.mark.models]
 SANDBOX = ["sandbox-exec", "-p", '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:*"))(allow network-outbound (remote unix-socket))']
-PRINT = "/System/Library/Fonts/Supplemental/Times New Roman.ttf"
-HAND = demo.F + "Supplemental/Bradley Hand Bold.ttf"
-
-
-def jpeg(image) -> bytes:
-    out = io.BytesIO()
-    image.save(out, "JPEG", quality=88)
-    return out.getvalue()
-
-
-def scanned_pdf(images) -> bytes:
-    out = io.BytesIO()
-    images[0].save(out, "PDF", save_all=True, append_images=images[1:], resolution=180)
-    return out.getvalue()
-
 
 @pytest.fixture(scope="module")
 def server(tmp_path_factory):
@@ -68,24 +52,24 @@ def test_the_sandbox_really_blocks_the_internet():
     assert result.returncode != 0 and "not permitted" in result.stderr
 
 
-CASES = {
-    "handwriting image": (lambda: [("page.jpg", jpeg(demo.draw(ESSAY, HAND, 44, 1)))], "ocr", 1),
-    "printed scan": (lambda: [("scan.jpg", jpeg(demo.draw(ESSAY, PRINT, 40, 2, ruled=False)))], "ocr", 1),
-    "text PDF": (lambda: [("essay.pdf", pdf_bytes())], "pdf-text", 1),
-    "scanned PDF": (lambda: [("scan.pdf", scanned_pdf([demo.draw(ESSAY, PRINT, 40, 3, ruled=False)]))], "ocr", 1),
-    "multi-page set": (lambda: [(f"{n}.jpg", jpeg(demo.draw(t, HAND, 44, n))) for n, t in enumerate((demo.LIBRARY_1, demo.LIBRARY_2))], "ocr", 2),
-}
+KINDS = ["handwriting image", "printed scan", "text PDF", "scanned PDF", "multi-page set"]
 
 
-@pytest.mark.parametrize("kind", list(CASES))
-def test_complete_path(server, kind):
-    files, method, pages = CASES[kind]
-    a, body, report = run(server, *files())
-    wanted = ESSAY if pages == 1 else demo.LIBRARY_1 + " " + demo.LIBRARY_2
-    edits, total = cer(wanted, text_of(body))
-    assert [p["method"] for p in body["page_list"]] == [method] * pages
+@pytest.fixture(scope="module")
+def inputs():
+    made = demo.inputs()
+    assert list(made) == KINDS
+    return made
+
+
+@pytest.mark.parametrize("kind", KINDS)
+def test_complete_path(server, inputs, kind):
+    files, method, truth = inputs[kind]
+    a, body, report = run(server, *files)
+    edits, total = cer(truth, text_of(body))
+    assert {p["method"] for p in body["page_list"]} == {method} and len(body["page_list"]) == (2 if kind in ("scanned PDF", "multi-page set") else 1)
     assert edits / total <= 0.02, (edits, total)
-    if pages == 2:  # the writer's own misspellings must survive
+    if kind == "multi-page set":  # the writer's own misspellings must survive
         assert all(w in text_of(body) for w in ("familys", "insted", "beleive"))
     assert report["ai"]["headline"] and not any(r["code"] == "model_failure" for r in report["ai"]["reasons"])
     assert (report["ai"]["technical"] is None) == (report["ai"]["state"] == "INSUFFICIENT_EVIDENCE")
@@ -101,10 +85,26 @@ def test_complete_path(server, kind):
 def test_blank_page_is_never_scored(server):
     from PIL import Image
 
-    a = server.http.post("/api/assignments", files=[("files", ("blank.jpg", jpeg(Image.new("RGB", (1200, 1600), (250, 250, 248)))))]).json()["id"]
+    a = server.http.post("/api/assignments", files=[("files", ("blank.jpg", demo.jpeg(Image.new("RGB", (1200, 1600), (250, 250, 248)))))]).json()["id"]
     assert wait_for(lambda: server.status(a) in ("review", "failed"), 120)
     body = server.http.get(f"/api/assignments/{a}").json()
     assert text_of(body).strip() == "" and server.http.post(f"/api/assignments/{a}/confirm", json={"version": body["transcript_version"]}).status_code == 409
+
+
+def test_illegible_page_is_never_scored(server):
+    """Writing that is far too blurred to read. Confirming it unchecked must not produce a result."""
+    from PIL import ImageFilter
+
+    page = demo.draw(ESSAY, demo.F + "Supplemental/Bradley Hand Bold.ttf", 30, 5).filter(ImageFilter.GaussianBlur(9))
+    a = server.http.post("/api/assignments", files=[("files", ("blurred.jpg", demo.jpeg(page)))]).json()["id"]
+    assert wait_for(lambda: server.status(a) in ("review", "failed"), 120)
+    body = server.http.get(f"/api/assignments/{a}").json()
+    if server.http.post(f"/api/assignments/{a}/confirm", json={"version": body["transcript_version"]}).status_code == 200:
+        assert wait_for(lambda: server.status(a) == "ready", 120)
+        ai = server.http.get(f"/api/assignments/{a}/report").json()["ai"]
+        assert ai["state"] == "INSUFFICIENT_EVIDENCE" and ai["technical"] is None
+    else:
+        assert text_of(body).strip() == ""
 
 
 def test_a_long_session_does_not_hoard_memory():

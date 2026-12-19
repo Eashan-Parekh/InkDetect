@@ -1,4 +1,5 @@
 [
-  {"image": "page1.jpg", "text": "page1.txt", "kind": "handwritten", "note": "pencil, phone photo, kitchen light"},
-  {"image": "page2.png", "text": "page2.txt", "kind": "printed"}
+  {"files": ["essay1-page1.jpg", "essay1-page2.jpg"], "text": "essay1.txt", "kind": "handwritten", "written_by": "human"},
+  {"files": ["essay2.jpg"], "text": "essay2.txt", "kind": "handwritten", "written_by": "ai"},
+  {"files": ["essay3.pdf"], "text": "essay3.txt", "kind": "printed", "written_by": "mixed"}
 ]
