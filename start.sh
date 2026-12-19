@@ -32,13 +32,15 @@ for m in desklib paddleocr-vl bge-small; do
   [ -f "models/$m/model.safetensors" ] || echo "Note: the model '$m' is missing. Run: .venv/bin/python scripts/fetch_models.py $m"
 done
 
-mkdir -p var && chmod 700 var
+DATA="${INKDETECT_DATA:-$PWD/var}"
+mkdir -p "$DATA" && chmod 700 "$DATA" || { echo "The folder for stored work could not be created: $DATA"; exit 1; }
+export INKDETECT_DATA="$(cd "$DATA" && pwd)"
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1
 (
   for _ in $(seq 1 80); do
     curl -fs -m 1 "$URL/api/health" >/dev/null 2>&1 && { echo "InkDetect is ready at $URL (Control-C to stop)"; [ -z "$INKDETECT_NO_BROWSER" ] && open "$URL"; exit 0; }
     sleep 0.25
   done
-  echo "InkDetect did not start in time. See var/server.log"
+  echo "InkDetect did not start in time. See $INKDETECT_DATA/server.log"
 ) &
-cd backend && exec ../.venv/bin/python -m uvicorn inkdetect.server:app --host 127.0.0.1 --port "$PORT" --log-level warning --no-access-log 2>> ../var/server.log
+cd backend && exec ../.venv/bin/python -m uvicorn inkdetect.server:app --host 127.0.0.1 --port "$PORT" --log-level warning --no-access-log 2>> "$INKDETECT_DATA/server.log"

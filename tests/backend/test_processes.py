@@ -1,15 +1,18 @@
 """The real server and worker as separate processes, on a throwaway folder."""
+import io
 import json
 import os
 import signal
 import socket
 import subprocess
 import sys
+import textwrap
 import time
 from pathlib import Path
 
 import httpx
 import pytest
+from PIL import Image, ImageDraw, ImageFont
 from conftest import ESSAY, pdf_bytes, wait_for
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -104,3 +107,33 @@ def test_listens_on_this_mac_only_and_contacts_nobody(server):
         time.sleep(0.2)
     assert server.status(a) == "ready"
     assert seen and all(part.rsplit(":", 1)[0] == "127.0.0.1" for address in seen for part in address.split("->")), json.dumps(sorted(seen))
+
+
+def test_works_without_any_installed_model_and_says_so(tmp_path, monkeypatch):
+    """Apple Vision is part of macOS, so a page can still be read. Everything else must say what is missing."""
+    empty = tmp_path / "models"
+    empty.mkdir()
+    monkeypatch.setenv("INKDETECT_MODELS", str(empty))
+    page = Image.new("RGB", (1400, 900), "white")
+    draw, font = ImageDraw.Draw(page), ImageFont.truetype("/System/Library/Fonts/Supplemental/Times New Roman.ttf", 40)
+    for n, line in enumerate(textwrap.wrap(ESSAY, 64)):
+        draw.text((90, 80 + 58 * n), line, fill="black", font=font)
+    photo = io.BytesIO()
+    page.save(photo, "PNG")
+    s = Server(tmp_path)
+    try:
+        a = s.http.post("/api/assignments", files=[("files", ("page.png", photo.getvalue()))]).json()["id"]
+        assert wait_for(lambda: s.status(a) in ("review", "failed"), 60)
+        body = s.http.get(f"/api/assignments/{a}").json()
+        quality = body["page_list"][0]["reading"]["quality"]
+        assert (quality["readers"], quality["note"]) == ("one reader", "second_reader_missing")
+        assert "library open on Sundays" in body["page_list"][0]["text"]
+        s.http.post(f"/api/assignments/{a}/confirm", json={"version": body["transcript_version"]})
+        assert wait_for(lambda: s.status(a) == "ready", 60)
+        report = s.http.get(f"/api/assignments/{a}/report").json()
+        assert "only one of the two readers" in report["said"]["transcription"]
+        assert "not installed" in report["similarity"]["note"]
+        assert report["ai"]["state"] == "INSUFFICIENT_EVIDENCE" and report["ai"]["technical"] is None
+        assert not any(m["installed"] for m in s.http.get("/api/settings").json()["models"] if m["name"] != "Apple Vision")
+    finally:
+        s.stop()

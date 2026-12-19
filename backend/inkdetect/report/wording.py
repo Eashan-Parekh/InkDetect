@@ -65,6 +65,8 @@ def transcription_line(t: dict) -> str:
     line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
     if t.get("unchecked"):
         line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} never checked."
+    if t.get("one_reader"):
+        line += f" {count(t['one_reader'], 'page')} {'was' if t['one_reader'] == 1 else 'were'} read by only one of the two readers, which makes about twice as many mistakes."
     if t["failed_pages"]:
         line += f" {count(t['failed_pages'], 'page')} could not be read."
     return line

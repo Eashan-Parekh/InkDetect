@@ -54,6 +54,7 @@ def transcription_summary(assignment, pages) -> dict:
         "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _ in open_items),
         "expected_wrong_share": round(sum(risk for _, risk in open_items) / total, 4) if total else 0.0,
         "from_second": second, "failed_pages": sum(p["method"] in ("failed", "pending") for p in pages), "pages": per_page,
+        "one_reader": sum(p["method"] == "ocr" and r["quality"]["readers"] == "one reader" for p, r in readings),
         "edited": any(x["edited"] for x in per_page),
     }
 

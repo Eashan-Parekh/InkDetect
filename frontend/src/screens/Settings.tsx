@@ -37,6 +37,11 @@ export function SettingsScreen() {
             <p className="mt-3 text-note break-words text-graphite">Student work is stored in {s.folder}. To delete one assignment with everything in it, open it and choose Delete assignment.</p>
           </Group>
           <Group title="Installed models" note="They run on this Mac and never connect to the internet.">
+            {s.models.some((m) => !m.installed) && (
+              <div className="mb-3">
+                <Notice title="Something is not installed">InkDetect still works, but with less. To install what is missing, run scripts/setup.sh in the InkDetect folder, then start InkDetect again.</Notice>
+              </div>
+            )}
             <ul className="sheet divide-y divide-rule">
               {s.models.map((m) => (
                 <li key={m.name} className="flex items-start gap-3 px-5 py-3.5">

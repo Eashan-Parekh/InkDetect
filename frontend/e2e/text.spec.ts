@@ -74,3 +74,28 @@ test("confirming warns about words that were not checked", async ({ page }) => {
   await dialog.getByRole("button", { name: "Keep checking" }).click();
   await expect(dialog).toBeHidden();
 });
+
+test("a page read by only one reader says so", async ({ page }) => {
+  await page.route(/\/api\/assignments\/[0-9a-z]+$/, async (route) => {
+    const answer = await route.fetch();
+    const body = await answer.json();
+    Object.assign(body.page_list[0].reading.quality, { readers: "one reader", note: "second_reader_missing" });
+    await route.fulfill({ response: answer, json: body });
+  });
+  await page.reload();
+  const notice = page.getByRole("status").filter({ hasText: "read by only one of the two readers" });
+  await expect(notice).toContainText("not installed");
+  await expect(notice).toContainText("twice as many mistakes");
+});
+
+test("Settings explains how to install something that is missing", async ({ page }) => {
+  await page.route("**/api/settings", async (route) => {
+    const answer = await route.fetch();
+    const body = await answer.json();
+    Object.assign(body.models[1], { installed: false, bytes: 0 });
+    await route.fulfill({ response: answer, json: body });
+  });
+  await page.goto("/settings");
+  await expect(page.getByText("Not installed", { exact: true })).toBeVisible();
+  await expect(page.getByText("scripts/setup.sh")).toBeVisible();
+});

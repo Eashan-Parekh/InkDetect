@@ -15,6 +15,13 @@ import { useTranscript } from "../lib/transcript";
 import { matchWords, needsCheck, pieces, replaceWord, type TextWord } from "../lib/words";
 import { NotFound } from "./NotFound";
 
+const oneReader = (p: Page) => p.method === "ocr" && p.reading?.quality.readers === "one reader";
+const SINGLE: Record<string, string> = {
+  second_reader_missing: "The second one is not installed. Settings lists what is missing.",
+  second_reader_failed: "The second one stopped before it finished.",
+  second_reader_empty: "The second one found no words.",
+};
+
 export function TextCheck({ id }: { id: string }) {
   const { data, error, refresh } = useData(() => api.assignment(id), id);
   const [, go] = useLocation();
@@ -50,6 +57,7 @@ function Editor({ a, reload }: { a: AssignmentDetail; reload: () => void }) {
   const words = useMemo(() => a.page_list.map((p, i) => matchWords(t.drafts[i]!.text, p.reading?.words ?? [])), [a, t.drafts]);
   const stops = useMemo(() => a.page_list.flatMap((p, i) => stopsOn(p, i, t.drafts[i]!, words[i]!)), [a, t.drafts, words]);
   const left = stops.filter((s) => s.open).length;
+  const single = a.page_list.filter(oneReader).length;
   const unread = a.page_list.filter((p) => p.method === "pending" && !p.text).length;
   const failed = a.page_list.filter((p, i) => p.method === "failed" && !t.drafts[i]!.text.trim()).length;
 
@@ -174,6 +182,11 @@ function Editor({ a, reload }: { a: AssignmentDetail; reload: () => void }) {
           </Notice>
         )}
         {problem && <Notice tone="error" title={problem} />}
+        {single > 0 && (
+          <Notice title={single === a.page_list.length ? "This text was read by only one of the two readers" : `${plural(single, "page was", "pages were")} read by only one of the two readers`}>
+            {SINGLE[a.page_list.find(oneReader)?.reading?.quality.note ?? ""]} In testing, one reader alone made about twice as many mistakes, so more words are highlighted.
+          </Notice>
+        )}
         {unread > 0 && (
           <Notice title={`${plural(unread, "page has", "pages have")} not been read yet`} action={<Button busy={change.busy && "Starting"} onClick={() => void restructure(() => api.retry(a.id))}>Read remaining pages</Button>}>
             Reading was stopped before the end.
