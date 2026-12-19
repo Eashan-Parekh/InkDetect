@@ -109,6 +109,8 @@ def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
         out.append("AI text copied out by hand has not been tested on real examples.")
         if t["method"] == "ocr":
             out.append("Reading mistakes that were not corrected can change the AI-writing result.")
+    if any(m["type"] == "meaning" and not m["discounted"] for m in s["matches"]):
+        out.append("In testing, about 9 in 100 student essays had a similar-meaning match with an unrelated essay on the same question, so such a match alone means little.")
     out.append("Only documents stored on this Mac were compared. The internet was not searched, so similar text may exist elsewhere.")
     return out
 

@@ -9,6 +9,8 @@
 - **A third of correct handwritten words are highlighted too.** That is the price of catching 86% of the wrong ones.
 - Price lists, tables and notes in two columns are often read in the wrong order.
 - One planted 12-word copied passage in 80 was missed in testing.
+- About 9 in 100 unrelated student essays get a "similar meaning" match with another essay on the same question. Reports
+  say so whenever such a match appears.
 - Similarity precision (97.6%) was measured on a test set with many planted copies. With few real copies, the share of
   false matches would be higher.
 

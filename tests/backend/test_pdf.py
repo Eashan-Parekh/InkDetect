@@ -87,3 +87,10 @@ def test_finding_nothing_is_never_presented_as_proof_of_a_human_writer():
         assert "In a small test with essays by a newer AI model, 6 of 30 were found." in words(pdf.render(report(state)))
     nothing = words(pdf.render(report(AIState.INSUFFICIENT_EVIDENCE)))
     assert "were found" not in nothing
+
+
+def test_similar_meaning_matches_come_with_their_error_rate():
+    r = report()
+    assert "about 9 in 100 student essays" not in words(pdf.render(r))
+    r["similarity"]["matches"][0]["type"] = "meaning"
+    assert "about 9 in 100 student essays" in words(pdf.render(r))

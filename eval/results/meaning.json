@@ -1,0 +1,19 @@
+{
+ "rules": [
+  [
+   3,
+   0.82
+  ],
+  [
+   2,
+   0.88
+  ]
+ ],
+ "rewritten_essays": 36,
+ "found_by_meaning": 34,
+ "found_by_wording": 10,
+ "rewritten_essays_matching_unrelated_student_work": 0,
+ "student_essays": 152,
+ "student_essays_with_a_false_match": 13,
+ "compared_with_each": 19
+}

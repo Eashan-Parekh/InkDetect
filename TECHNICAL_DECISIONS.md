@@ -30,7 +30,8 @@
 15. **Text hidden behind a scanned picture is ignored** and the page is read again. Scanner apps add their own reading,
     which looks like exact text but is not. A page counts as a scan when one picture covers more than 60% of it.
 16. **Similar meaning needs several sentences in the same order.** One alike sentence at 0.90 similarity appeared in 54%
-    of unrelated essays on the same question. The rule in use (three sentences at 0.82, or two at 0.88) appeared in 5%.
+    of unrelated essays on the same question. The rule in use (three sentences at 0.82, or two at 0.88) appeared in 5%
+    when it was chosen, and in 8.6% of held-out essays.
 17. **MLX's memory cache is capped** (512 MB for the detector, 1 GB for the page reader). MLX keeps freed buffers for
     reuse; with texts of many lengths the detector grew to 12 GB. With the cap it stays near 2 GB at the same speed.
 18. **A test with a newer AI model is shown beside every AI result.** The held-out model in the main test is small and

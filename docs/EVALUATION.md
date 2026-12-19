@@ -145,3 +145,17 @@ depends on how many real copies there are: in a class with no copying, any match
 **Similar meaning** is weaker evidence and is labeled so. Essays on one question naturally say similar things: one alike
 sentence turned up in 54% of unrelated calibration essays. InkDetect therefore needs several sentences that follow a
 source in the same order, which happened in 5% (4 of 80 essays, each compared with 20 others).
+
+**Held-out test of similar meaning, run once.** Another AI model rewrote 60 AI essays completely in different words. 36 of them
+were on topics with at least 20 student essays to compare with.
+
+| Question | Result |
+|---|---|
+| Rewritten essay matched to its true source by meaning | 34 of 36 (94% [82, 98]) |
+| The same, by wording alone | 10 of 36 (28% [16, 44]) |
+| Rewritten essay matched to an unrelated student essay | 0 of 36 (0% [0, 10]) |
+| Student essay matched to an unrelated one among 19 on the same question | **13 of 152 (8.6% [5.1, 14.1])** |
+
+So it finds complete rewrites well, but about one unrelated student essay in twelve also gets such a match. That is more
+than the 5% seen when the rule was chosen. The rule was not changed afterwards. Reports state this number whenever a
+similar-meaning match appears.
