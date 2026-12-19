@@ -18,7 +18,8 @@ MB = 1024 * 1024
 @dataclass(frozen=True)
 class Limits:
     file_bytes: int = 60 * MB
-    files_per_upload: int = 40
+    files_per_assignment: int = 40
+    request_bytes: int = 400 * MB
     pages_per_assignment: int = 60
     image_pixels: int = 80_000_000
     min_image_side: int = 200

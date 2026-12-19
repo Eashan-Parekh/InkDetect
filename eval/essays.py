@@ -11,6 +11,11 @@ csv.field_size_limit(10**9)
 def unzip_text(path, password):
     with zipfile.ZipFile(path) as z: return z.read(z.namelist()[0], pwd=password)
 
+def groups(r):
+    """Broad groups, kept only for the fairness check. Empty when not recorded."""
+    low = {k.lower(): (v or "").strip() for k, v in r.items() if k}
+    return dict(gender=low.get("gender", ""), race=low.get("race_ethnicity", ""), disadvantaged=low.get("economically_disadvantaged", low.get("ses", "")))
+
 def persuade():
     seen = {}
     parts = [open(RAW / "persuade/train.bin", encoding="utf8", errors="replace", newline="")]
@@ -23,7 +28,7 @@ def persuade():
             k = r["essay_id_comp"]
             if k in seen: continue
             seen[k] = dict(id="P-" + k, source="persuade", text=r["full_text"], prompt=r["prompt_name"].strip(), assignment=r["assignment"].strip(),
-                           dependent=r["task"].startswith("Text"), ell={"Yes": "ell", "No": "non-ell"}.get(r["ell_status"].strip(), "unknown"), grade=r["grade_level"].strip())
+                           dependent=r["task"].startswith("Text"), ell={"Yes": "ell", "No": "non-ell"}.get(r["ell_status"].strip(), "unknown"), grade=r["grade_level"].strip(), **groups(r))
     return list(seen.values())
 
 def ellipse():
@@ -31,7 +36,7 @@ def ellipse():
     out = []
     for t in texts:
         for r in csv.DictReader(io.StringIO(t)):
-            if r.get("full_text") and r.get("prompt"): out.append(dict(id="E-" + r["text_id_kaggle"], source="ellipse", text=r["full_text"], prompt=r["prompt"].strip(), assignment="", dependent=False, ell="ell", grade=(r.get("grade") or "").strip()))
+            if r.get("full_text") and r.get("prompt"): out.append(dict(id="E-" + r["text_id_kaggle"], source="ellipse", text=r["full_text"], prompt=r["prompt"].strip(), assignment="", dependent=False, ell="ell", grade=(r.get("grade") or "").strip(), **groups(r)))
     return out
 
 def key(text):

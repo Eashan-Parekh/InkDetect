@@ -114,37 +114,13 @@ _VOCABULARY: frozenset[str] | None = None
 
 
 def best_rotation(image: Image.Image) -> int:
-    """Counter-clockwise rotation (0/90/180/270) that makes the page readable."""
-    from .vision import recognize
+    """Counter-clockwise rotation (0/90/180/270) that makes the page upright."""
+    from .vision import text_direction
 
-    small = image.copy()
+    small = image.convert("RGB")
     small.thumbnail((1400, 1400), Image.BILINEAR)
-    vocabulary = _vocabulary()
-
-    def score(angle: int) -> float:
-        view = small.rotate(angle, expand=True) if angle else small
-        lines = recognize(view)
-        width, height = view.size
-        total = 0.0
-        for line in lines:
-            w = (line.box[2] - line.box[0]) * width
-            h = (line.box[3] - line.box[1]) * height
-            if len(line.text) > 3 and w < h:
-                continue
-            for token in line.text.lower().split():
-                token = token.strip(".,;:!?\"'()")
-                if len(token) > 2 and (token in vocabulary or token.rstrip("s") in vocabulary):
-                    total += len(token)
-        return total
-
-    upright = score(0)
-    # Most uploads are upright. Only test the others when the page does not
-    # already read as a reasonable amount of English.
-    if upright >= 150:
-        return 0
-    scores = {0: upright, 90: score(90), 180: score(180), 270: score(270)}
-    best = max(scores, key=scores.get)
-    return best if scores[best] > 1.5 * upright + 10 else 0
+    direction, agreement = text_direction(small)
+    return (360 - direction) % 360 if agreement >= 0.7 else 0
 
 
 def _rotation_inverse(angle: int, w: int, h: int) -> np.ndarray:

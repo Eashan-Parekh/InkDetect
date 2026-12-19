@@ -1,22 +1,25 @@
-"""Confirm the detector is loaded correctly: run the model card's example text
-through the card's own reference code and through ours, and compare."""
-import pathlib, re, sys, time, json
+"""Confirm the detector is loaded correctly.
+
+Runs the model card's own example through the card's reference code, through a
+plain PyTorch loader and through the app's MLX port, then compares 24 essays.
+"""
+import pathlib, re, sys, json
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "backend"))
+sys.path[:0] = [str(ROOT / "backend"), str(ROOT / "eval")]
 import numpy as np, torch
+import desklib_torch
 from inkdetect.detection import model
 card = (ROOT / "models/desklib/README.md").read_text()
 ai = re.search(r'text_ai = "(.*?)"\n', card).group(1); human = re.search(r'text_human = "(.*?)"\n', card).group(1)
 code = re.search(r"```python\n(.*)", card, re.S).group(1).split("def main")[0]
-# transformers 5 needs post_init() where the card (written for 4.48) calls init_weights().
-code = code.replace("self.init_weights()", "self.post_init()")
-space = {}; exec(code, space)  # the model card's published reference code, read before use
+code = code.replace("self.init_weights()", "self.post_init()")  # the card predates transformers 5
+space = {}; exec(code, space)  # the card's published reference code, read before use
 tok = space["AutoTokenizer"].from_pretrained(str(ROOT / "models/desklib"))
 ref = space["DesklibAIDetectionModel"].from_pretrained(str(ROOT / "models/desklib")).eval()
-expected = [space["predict_single_text"](t, ref, tok, torch.device("cpu"))[0] for t in (ai, human)]
-del ref
-ours = 1 / (1 + np.exp(-model.logits([ai, human], raw=True)))
-print("reference", expected, "ours", ours.tolist(), "match", np.allclose(expected, ours, atol=2e-3))
-rows = [json.loads(l) for l in open(ROOT / "data/derived/human.jsonl")][::400][:64]
-t = time.time(); s = model.logits([r["text"] for r in rows]); dt = time.time() - t
-print("human sample: median logit", np.median(s), "share p>0.5", np.mean(s > 0), f"{len(rows)/dt:.1f} texts/s", f"mps {torch.mps.driver_allocated_memory()/1e9:.1f} GB")
+expected = [space["predict_single_text"](t, ref, tok, torch.device("cpu"))[0] for t in (ai, human)]; del ref
+prob = lambda z: 1 / (1 + np.exp(-z))
+ours = prob(model.logits([ai, human], raw=True))
+print("card", np.round(expected, 5), "app", np.round(ours, 5), "match", np.allclose(expected, ours, atol=2e-3))
+rows = [json.loads(l)["text"] for l in open(ROOT / "data/derived/human.jsonl")][::1300][:24]
+a = model.logits(rows); model.unload(); b = desklib_torch.logits(rows)
+print("largest logit difference over", len(rows), "essays:", float(np.abs(a - b).max()))

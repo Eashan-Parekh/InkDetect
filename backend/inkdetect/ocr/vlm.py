@@ -96,6 +96,21 @@ def _looping(tokens: list[int]) -> bool:
     return False
 
 
+_SYMBOLS = {"times": "x", "cdot": ".", "rightarrow": "->", "Rightarrow": "=>", "to": "->", "leftarrow": "<-", "div": "/", "pm": "+-", "leq": "<=", "geq": ">=", "neq": "!=", "approx": "~", "checkmark": "", "bullet": "-", "circ": "\u00b0", "ldots": "...", "dots": "...", "quad": "", "therefore": "", "degree": "\u00b0"}
+
+
+def tidy(word: str) -> str:
+    """Turn the typesetting marks this reader adds back into what is on the page."""
+    if not re.search(r"[\\^_{}]", word):
+        return word
+    word = re.sub(r"\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}", r"\1/\2", word)
+    word = re.sub(r"\\(?:text|mathrm|mathbf|underline|overline|textbf|textit|underset|boxed)\{([^{}]*)\}", r"\1", word)
+    word = re.sub(r"[\^_]\{([^{}]*)\}", r"\1", word)
+    word = re.sub(r"\\([A-Za-z]+)", lambda m: _SYMBOLS.get(m.group(1), m.group(1)), word)
+    word = re.sub(r"\\([%$&#_{}])", r"\1", word)
+    return re.sub(r"[{}]|(?<=\w)\^(?=\w)", "", word)
+
+
 def _words(pieces: list[tuple[str, float]]) -> list[VlmWord]:
     text = "".join(t for t, _ in pieces)
     probs: list[float] = []
@@ -107,12 +122,14 @@ def _words(pieces: list[tuple[str, float]]) -> list[VlmWord]:
         probs.extend([min(p, carry)] * len(t))
         carry = 1.0
     # Blank out markup without shifting positions.
-    for pattern in (r"<[^>\n]{1,40}>", r"^```\w*|```$", r"\\[()\[\]]", r"\$"):
+    for pattern in (r"<[^>\n]{1,40}>", r"^```\w*|```$", r"\\[()\[\]]", r"\$(?=[^$\n]*[\\^_][^$\n]*\$)|(?<=[\\^_}])\$"):
         text = re.sub(pattern, lambda m: " " * len(m.group()), text, flags=re.M)
     words, last = [], 0
     for m in re.finditer(r"\S+", text):
         breaks = text[last : m.start()].count("\n")
-        words.append(VlmWord(m.group(), min(probs[m.start() : m.end()]), breaks > 0 or not words, breaks > 1))
+        shown = tidy(m.group())
+        if shown:
+            words.append(VlmWord(shown, min(probs[m.start() : m.end()]), breaks > 0 or not words, breaks > 1))
         last = m.end()
     return words
 

@@ -252,9 +252,13 @@ def _merge_windows(items):
     return merged
 
 
+_QUOTED = re.compile(r"(?:(?<=^)|(?<=[\s(\[,:;-]))[\"\u201c](?=\S)((?:(?!\n\s*\n)[^\"\u201c\u201d]){12,1200})(?<=\S)[\"\u201d]", re.M)
+
+
 def quoted_spans(text: str) -> list[tuple[int, int]]:
-    spans = [m.span() for m in re.finditer(r"[\"\u201c][^\"\u201c\u201d]{12,1200}[\"\u201d]", text)]
-    return spans
+    """Passages in double quotation marks. An opening mark must look like one, so a
+    stray or unclosed mark does not turn ordinary text into a quotation."""
+    return [m.span() for m in _QUOTED.finditer(text)]
 
 
 def citation_near(text: str, start: int, end: int) -> bool:
@@ -270,12 +274,13 @@ def _prompt_share(words: list[str], prompt: list[str]) -> float:
     return sum(block.size for block in blocks if block.size >= 2) / len(words)
 
 
-def _discount(text, start, end, prompt_tokens, toks) -> str | None:
+def _discount(text, start, end, prompt_tokens, toks, kind="near") -> str | None:
     inside = [t.key for t in toks if t.start >= start and t.end <= end]
     for s, e in quoted_spans(text):
         if min(end, e) - max(start, s) > 0.8 * (end - start):
             return "quotation" if not citation_near(text, start, end) else "cited quotation"
-    if len(prompt_tokens) >= 4 and inside and _prompt_share(inside, prompt_tokens) > 0.4:
+    # Identical wording needs to be mostly the question itself before it is set aside.
+    if len(prompt_tokens) >= 4 and inside and _prompt_share(inside, prompt_tokens) > (0.7 if kind == "exact" else 0.4):
         return "assignment prompt"
     return None
 
@@ -300,7 +305,7 @@ def compare(text: str, sources: list[Source], prompt: str = "", embed=None) -> R
     def add(kind, sid, i0, i1, j0, j1, score):
         b, s = source_tokens[sid], by_id[sid]
         start, end, x, y = a[i0].start, a[i1 - 1].end, b[j0].start, b[j1 - 1].end
-        matches.append(Match(kind, start, end, sid, s.title, s.kind, x, y, text[start:end], s.text[x:y], i1 - i0, round(float(score), 3), _discount(text, start, end, prompt_tokens, a)))
+        matches.append(Match(kind, start, end, sid, s.title, s.kind, x, y, text[start:end], s.text[x:y], i1 - i0, round(float(score), 3), _discount(text, start, end, prompt_tokens, a, kind)))
 
     for s in sources:
         b = source_tokens[s.id]
@@ -310,6 +315,10 @@ def compare(text: str, sources: list[Source], prompt: str = "", embed=None) -> R
             longest = max((l for i, j, l in runs if i >= i0 and i + l <= i1 and j >= j0), default=0)
             if ratio >= 0.97 and i1 - i0 >= MIN_EXACT:
                 spans.append(("exact", i0, i1, j0, j1, 1.0 if ratio > 0.995 else ratio))
+            elif longest >= max(MIN_EXACT, 0.75 * (i1 - i0)):
+                # Mostly one identical passage: report that passage, not its edges.
+                i, j, l = max((r for r in runs if r[0] >= i0 and r[0] + r[2] <= i1), key=lambda r: r[2])
+                spans.append(("exact", i, i + l, j, j + l, 1.0))
             elif i1 - i0 >= MIN_NEAR and ratio >= (NEAR_RATIO if i1 - i0 >= 20 else 0.8):
                 spans.append(("near", i0, i1, j0, j1, ratio))
             elif longest >= MIN_EXACT:

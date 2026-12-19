@@ -38,17 +38,22 @@ def ocr_damage(words, rng, rate=.18):
     return out
 
 def main():
-    p = argparse.ArgumentParser(); p.add_argument("--split", default="dev"); p.add_argument("--cases", type=int, default=40); p.add_argument("--meaning", action="store_true"); p.add_argument("--library", type=int, default=25); a = p.parse_args()
-    rng = random.Random(5 if a.split == "test" else 4); pool = collections.defaultdict(list)
+    p = argparse.ArgumentParser(); p.add_argument("--split", default="dev"); p.add_argument("--cases", type=int, default=40); p.add_argument("--meaning", action="store_true"); p.add_argument("--kinds", default="exact12,exact30,light,ocr,none"); p.add_argument("--library", type=int, default=25); a = p.parse_args()
+    rng = random.Random((5 if a.split == "test" else 4) if len(a.kinds) > 20 else a.kinds); pool = collections.defaultdict(list)
     for r in splits.human():
         if r["split"] == ("test" if a.split == "test" else "cal") and r["source"] == "persuade" and not r["dependent"] and 250 < r["words"] < 600: pool[r["prompt"]].append(r)
     embed = None
     if a.meaning:
-        from inkdetect.similarity.embed import embed
+        from inkdetect.similarity.embed import embed as slow
+        cache = {}
+        def embed(texts):
+            new = [t for t in dict.fromkeys(texts) if t not in cache]
+            if new: cache.update(zip(new, slow(new)))
+            return np.stack([cache[t] for t in texts])
     paras = []
     for f in (ROOT / "data/derived/ai").glob("para-*.jsonl"): paras += [json.loads(l) for l in open(f)]
     tally = collections.defaultdict(lambda: [0, 0]); reported = collections.defaultdict(lambda: [0, 0]); wrong = []
-    for kind in ("exact12", "exact30", "light", "ocr", "none"):
+    for kind in a.kinds.split(","):
         for c in range(a.cases):
             prompt = rng.choice(sorted(pool)); docs = rng.sample(pool[prompt], min(a.library + 1, len(pool[prompt]))); host, library = docs[0], docs[1:]
             src = library[0]; words = src["text"].split(); n = {"exact12": 12, "exact30": 30, "light": 40, "ocr": 40, "none": 0}[kind]
@@ -64,7 +69,7 @@ def main():
                 for m in live:
                     if m.source_id == src["id"] and m.type != "meaning": got[m.start:m.end] = True
                 hit = got[lo:hi].mean() > .5; tally[kind][0] += hit; tally[kind][1] += 1
-                if not hit: print("  missed", kind, " ".join(planted)[:200], "||", " ".join(passage)[:160])
+                if not hit: print("  missed", kind, " ".join(planted)[:200], "||", " ".join(passage)[:160], [(m.type, m.words, m.discounted, m.excerpt[:80]) for m in res.matches if m.source_id == src["id"] and m.end > lo and m.start < hi])
             for m in live:
                 ok = bool(n) and m.source_id == src["id"] and min(m.end, hi) - max(m.start, lo) > .5 * (m.end - m.start)
                 real = m.type == "exact" and m.score > .99 and m.words >= engine.MIN_EXACT  # a genuinely identical run is a true similarity even if unplanned

@@ -55,7 +55,7 @@ def open_image(data: bytes, label: str = "This file") -> Image.Image:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            image = Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "TIFF", "WEBP", "HEIF", "MPO"])
+            image = Image.open(io.BytesIO(data), formats=["JPEG", "PNG", "TIFF", "WEBP", "HEIF"])
             width, height = image.size
             if width * height > LIMITS.image_pixels:
                 raise UploadError(f"{label} is {width} by {height} pixels, which is too large. Resize it and try again.")

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS pages (
   id TEXT PRIMARY KEY, assignment_id TEXT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE,
   position INTEGER NOT NULL, file_id TEXT, file_page INTEGER NOT NULL DEFAULT 0, method TEXT NOT NULL DEFAULT 'pending',
   image_name TEXT, width INTEGER, height INTEGER, text TEXT NOT NULL DEFAULT '', read_text TEXT NOT NULL DEFAULT '',
-  reading TEXT, error TEXT
+  reading TEXT, error TEXT, checked TEXT NOT NULL DEFAULT '[]'
 );
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY, assignment_id TEXT NOT NULL REFERENCES assignments(id) ON DELETE CASCADE, kind TEXT NOT NULL,

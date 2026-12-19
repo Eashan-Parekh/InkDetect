@@ -12,10 +12,11 @@ def split_of(prompt):
     return "dev" if h < 8 else "cal" if h < 45 else "test"
 
 def human():
-    """Fixed sample: PERSUADE (every identified English learner, plus others) and all ELLIPSE."""
+    """Fixed sample: PERSUADE (every identified English learner, plus others) and ELLIPSE. Sizes were cut
+    on 2026-12-18 to save computing time, before any held-out score had been looked at."""
     rows = [json.loads(l) for l in open(ROOT / "data/derived/human.jsonl")]
     rng = random.Random(7); rng.shuffle(rows); out = []
-    want = {"dev": 150, "cal": 2600, "test": 3000}; ell_cap = {"dev": 50, "cal": 500, "test": 900}; have = dict.fromkeys(want, 0); ell = dict.fromkeys(want, 0); ecap = {"dev": 120, "cal": 900, "test": 10**9}; e = dict.fromkeys(want, 0)
+    want = {"dev": 150, "cal": 1800, "test": 2100}; ell_cap = {"dev": 50, "cal": 500, "test": 900}; have = dict.fromkeys(want, 0); ell = dict.fromkeys(want, 0); ecap = {"dev": 120, "cal": 700, "test": 1200}; e = dict.fromkeys(want, 0)
     for r in rows:
         s = split_of(r["prompt"]); r["split"] = s
         if r["words"] < 50: continue

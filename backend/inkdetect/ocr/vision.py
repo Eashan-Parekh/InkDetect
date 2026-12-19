@@ -98,12 +98,30 @@ def _words(candidate, text: str) -> list[Word]:
     return words
 
 
-def detect_orientation_score(image: Image.Image) -> tuple[int, float]:
-    """Characters recognised and mean horizontal extent, used to pick a rotation."""
-    lines = recognize(image)
-    characters = sum(len(line.text) for line in lines)
-    if not lines:
-        return 0, 0.0
+def text_direction(image: Image.Image) -> tuple[int, float]:
+    """Which way the writing runs: 0, 90, 180 or 270 degrees counter-clockwise from
+    upright, and the share of characters that agree. Vision reads turned text, and
+    the corners of each line show how far it was turned."""
+    import math
+
+    import objc
+    import Vision
+
     width, height = image.size
-    horizontal = np.mean([(l.box[2] - l.box[0]) * width >= (l.box[3] - l.box[1]) * height for l in lines if len(l.text) > 3] or [0])
-    return characters, float(horizontal)
+    votes = {0: 0, 90: 0, 180: 0, 270: 0}
+    with objc.autorelease_pool():
+        request = Vision.VNRecognizeTextRequest.alloc().init()
+        request.setRecognitionLevel_(Vision.VNRequestTextRecognitionLevelAccurate)
+        request.setUsesLanguageCorrection_(False)
+        handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(_to_cgimage(image), None)
+        if not handler.performRequests_error_([request], None)[0]:
+            return 0, 0.0
+        for observation in request.results() or []:
+            start, end = observation.topLeft(), observation.topRight()
+            degrees = math.degrees(math.atan2((end.y - start.y) * height, (end.x - start.x) * width))
+            votes[int(round(degrees / 90) * 90) % 360] += len(str(observation.topCandidates_(1)[0].string()))
+    total = sum(votes.values())
+    if not total:
+        return 0, 0.0
+    best = max(votes, key=votes.get)
+    return best, votes[best] / total

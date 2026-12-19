@@ -1,0 +1,75 @@
+{
+ "version": "uncertainty-1",
+ "weights": {
+  "two": {
+   "bias": -4.6741,
+   "disagree": 1.4075,
+   "distance": 0.7448,
+   "only_second": 2.1018,
+   "only_first": 0.0,
+   "low_prob": 0.1299,
+   "unknown": 1.3353,
+   "raw_differs": -0.0378,
+   "short": 0.7462,
+   "blurry": 0.0372,
+   "page_disagreement": 0.5338,
+   "near_miss": -0.5218,
+   "edge": 0.0176,
+   "slightly_low": 0.473,
+   "near_low": 0.7968,
+   "near_disagree": -0.255,
+   "length": 1.2473,
+   "digit": 1.2048,
+   "symbol": -3.0904,
+   "unknown_and_differs": 0.2188,
+   "capital": 0.2258,
+   "page_low": 1.7597
+  },
+  "one": {
+   "bias": -1.5667,
+   "disagree": 0.0,
+   "distance": 0.0,
+   "only_second": 0.0,
+   "only_first": 0.0,
+   "low_prob": 0.0,
+   "unknown": 3.2137,
+   "raw_differs": 1.2162,
+   "short": 0.2615,
+   "blurry": -0.533,
+   "page_disagreement": 0.0,
+   "near_miss": 0.0,
+   "edge": 0.0,
+   "slightly_low": 0.0,
+   "near_low": 0.0,
+   "near_disagree": 0.0,
+   "length": -0.8089,
+   "digit": 1.2591,
+   "symbol": -3.455,
+   "unknown_and_differs": 0.0,
+   "capital": -0.0014,
+   "page_low": 0.0
+  }
+ },
+ "threshold": {
+  "two": 0.0857,
+  "one": 0.1453
+ },
+ "fitted_on": {
+  "two": {
+   "pages": 80,
+   "words": 5612,
+   "errors": 745,
+   "cv_auc": 0.859,
+   "cv_errors_marked": 0.85,
+   "cv_correct_marked": 0.313
+  },
+  "one": {
+   "pages": 100,
+   "words": 7051,
+   "errors": 2107,
+   "cv_auc": 0.815,
+   "cv_errors_marked": 0.857,
+   "cv_correct_marked": 0.519
+  }
+ }
+}
