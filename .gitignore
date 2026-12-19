@@ -17,3 +17,4 @@ samples/user/*
 !samples/user/manifest.example.json
 test-results/
 playwright-report/
+docs/license-evidence/*.html

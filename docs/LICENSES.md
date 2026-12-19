@@ -1,7 +1,7 @@
 # Licenses and provenance
 
 Checked 2026-12-18 against each publisher's own page. Dated copies of the dataset statements are in
-[license-evidence](license-evidence). Model file checksums are in [model-checksums.txt](model-checksums.txt).
+[license-evidence](license-evidence). The archived GNHK page is kept on the development Mac only. Model file checksums are in [model-checksums.txt](model-checksums.txt).
 
 InkDetect is for private use on one Mac. Nothing below is redistributed: models, datasets and essays stay out of Git.
 

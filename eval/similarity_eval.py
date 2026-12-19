@@ -69,7 +69,7 @@ def main():
                 for m in live:
                     if m.source_id == src["id"] and m.type != "meaning": got[m.start:m.end] = True
                 hit = got[lo:hi].mean() > .5; tally[kind][0] += hit; tally[kind][1] += 1
-                if not hit: print("  missed", kind, " ".join(planted)[:200], "||", " ".join(passage)[:160], [(m.type, m.words, m.discounted, m.excerpt[:80]) for m in res.matches if m.source_id == src["id"] and m.end > lo and m.start < hi])
+                if not hit: print("  missed", kind, " ".join(planted)[:200], "||", " ".join(passage)[:160], [(m.type, m.words, m.discounted, m.excerpt[:80]) for m in res.matches if m.source_id == src["id"] and m.end > lo and m.start < hi], file=sys.stderr)
             for m in live:
                 ok = bool(n) and m.source_id == src["id"] and min(m.end, hi) - max(m.start, lo) > .5 * (m.end - m.start)
                 real = m.type == "exact" and m.score > .99 and m.words >= engine.MIN_EXACT  # a genuinely identical run is a true similarity even if unplanned
@@ -79,7 +79,8 @@ def main():
     for k, (h, n) in tally.items(): print(f"found {k:8s} {h}/{n} = {h/n:.1%}")
     for k, (h, n) in reported.items(): print(f"precision {k:8s} {h}/{n}" + (f" = {h/n:.1%}" if n and 'unpl' not in k else ""))
     rng.shuffle(wrong)
-    for w in wrong[:8]: print("  wrong:", w)
+    # Excerpts are student writing: to the screen only, never into the saved results, which are in Git.
+    for w in wrong[:8]: print("  wrong:", w, file=sys.stderr)
     return tally, reported
 
 if __name__ == "__main__": main()
