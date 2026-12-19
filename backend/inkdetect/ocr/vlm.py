@@ -27,6 +27,7 @@ PROMPTS = {
 MAX_SIDE = {"paddleocr-vl": 1800, "qwen3-vl": 1600}
 
 _lock = threading.Lock()
+CACHE_BYTES = 1024 * 1024 * 1024
 _loaded: dict = {}
 
 
@@ -57,6 +58,7 @@ def transcribe(image: Image.Image, name: str = "paddleocr-vl", max_tokens: int =
     from mlx_vlm.prompt_utils import apply_chat_template
 
     with _lock:
+        mx.set_cache_limit(CACHE_BYTES)
         if name not in _loaded:
             _loaded.clear()
             gc.collect()

@@ -18,6 +18,7 @@ from ..config import MODELS
 
 NAME = "desklib/ai-text-detector-v1.01"
 MAX_TOKENS = 768
+CACHE_BYTES = 512 * 1024 * 1024
 _lock = threading.Lock()
 _state: dict = {}
 _TYPOGRAPHY = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"', "\u2013": "-", "\u2014": "-"})
@@ -60,6 +61,8 @@ def logits(texts: list[str], batch_tokens: int = 4096, raw: bool = False) -> np.
     import mlx.core as mx
 
     with _lock:
+        # Without a limit, MLX keeps every freed buffer: 12 GB after a few thousand texts.
+        mx.set_cache_limit(CACHE_BYTES)
         if not _state:
             _state["m"] = _load()
         tokenizer, model = _state["m"]

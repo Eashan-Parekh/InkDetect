@@ -64,7 +64,7 @@ def batches(model):
     import mlx.core as mx
     from mlx_lm import batch_generate, load
     from mlx_lm.sample_utils import make_sampler
-    m, tok = load(str(ROOT / "models" / model)); mx.random.seed(11); sampler = make_sampler(0.9, top_p=0.95)
+    m, tok = load(str(ROOT / "models" / model)); mx.set_cache_limit(10**9); mx.random.seed(11); sampler = make_sampler(0.9, top_p=0.95)
     def run(js):
         p = [tok.apply_chat_template([{"role": "user", "content": j["message"]}], add_generation_prompt=True) for j in js]
         return batch_generate(m, tok, p, max_tokens=max(j["max_tokens"] for j in js), sampler=sampler).texts

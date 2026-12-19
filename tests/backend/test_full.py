@@ -105,3 +105,14 @@ def test_blank_page_is_never_scored(server):
     assert wait_for(lambda: server.status(a) in ("review", "failed"), 120)
     body = server.http.get(f"/api/assignments/{a}").json()
     assert text_of(body).strip() == "" and server.http.post(f"/api/assignments/{a}/confirm", json={"version": body["transcript_version"]}).status_code == 409
+
+
+def test_a_long_session_does_not_hoard_memory():
+    import mlx.core as mx
+
+    from inkdetect.detection import model
+
+    for n in range(6):  # different lengths, so that buffers cannot simply be reused
+        model.logits([" ".join([ESSAY] * 3)[: 400 + 350 * n + 10 * k] for k in range(8)])
+    assert mx.get_cache_memory() <= model.CACHE_BYTES * 1.2 and mx.get_peak_memory() < 4e9
+    model.unload()

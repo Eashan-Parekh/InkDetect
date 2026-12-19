@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { find, ready, SIZES } from "./helpers";
+import { ready, SIZES } from "./helpers";
 
 test("the first screen puts the teacher's next task first", async ({ page }) => {
   await page.goto("/");
