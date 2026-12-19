@@ -44,9 +44,16 @@ def _style(name: str, **changes) -> ParagraphStyle:
 BODY = _style("body")
 NOTE = _style("note", fontSize=8.8, leading=12.5, textColor=GRAPHITE)
 TITLE = _style("title", fontName="Ink-Bold", fontSize=20, leading=25)
-HEAD = _style("head", fontName="Ink-Bold", fontSize=13.5, leading=18, spaceBefore=16, spaceAfter=5)
+HEAD = _style("head", fontName="Ink-Bold", fontSize=13.5, leading=18, spaceBefore=16, spaceAfter=5, keepWithNext=1)
 LEAD = _style("lead", fontSize=11, leading=15.5)
 QUOTE = _style("quote", leftIndent=9, fontSize=9.6, leading=14)
+
+
+SOURCE = _style("source", leftIndent=9, fontSize=8.8, leading=12.5, textColor=GRAPHITE)
+
+
+def loose(value: str) -> str:
+    return " ".join(re.findall(r"\w+", value.lower()))
 
 
 def text(value: str) -> str:
@@ -163,14 +170,18 @@ def render(report: dict) -> bytes:
         story += [Spacer(1, 5), _technical(ai["technical"])]
 
     story.append(P("Similarity", HEAD))
-    story += [P(escape(similarity_line(s)), LEAD), P(escape(searched_line(s)), NOTE)]
+    story += [P(escape(similarity_line(s)), LEAD), P(escape(searched_line(s)), NOTE), Spacer(1, 6)]
     if s.get("note"):
         story.append(P(escape(s["note"]), NOTE))
     if s.get("removed_sources"):
         story.append(P("A compared document has since been deleted, so its passages were removed from this report.", NOTE))
     live = [m for m in s["matches"] if not m["discounted"]]
     for m in live[:25]:
-        block = Table([[P(f"<b>{KIND[m['type']]}</b>, {m['words']} words<br/><font color='#566070'>{text(m['source_title'])}</font>", _style("m", fontSize=9, leading=12.5)), [P(text(_clip(m["excerpt"])), QUOTE), Spacer(1, 3), P("Source: " + text(_clip(m["source_excerpt"])), _style("q2", parent=QUOTE, leftIndent=9, fontSize=8.8, leading=12.5, textColor=GRAPHITE))]]], colWidths=[46 * mm, WIDTH - 46 * mm])
+        mine, source = _clip(m["excerpt"]), _clip(m["source_excerpt"])
+        same = loose(m["excerpt"]) == loose(m["source_excerpt"])
+        right = [P(text(mine), QUOTE), Spacer(1, 3), P("The source has the same words." if same else "Source: " + text(source), SOURCE)]
+        left = P(f"<b>{KIND[m['type']]}</b>, {m['words']} words<br/><font color='#566070'>{text(m['source_title'])}</font>", _style("m", fontSize=9, leading=12.5))
+        block = Table([[left, right]], colWidths=[46 * mm, WIDTH - 46 * mm])
         block.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (0, 0), 0), ("TOPPADDING", (0, 0), (-1, -1), 7), ("BOTTOMPADDING", (0, 0), (-1, -1), 7), ("LINEABOVE", (0, 0), (-1, 0), 0.5, LINE)]))
         story.append(block)
     if len(live) > 25:
@@ -189,14 +200,14 @@ def render(report: dict) -> bytes:
     story += [P("Transcription", HEAD), P(escape(transcription_line(t)))]
     cer = report.get("accuracy", {}).get("handwriting_cer")
     if t["method"] == "ocr" and cer:
-        story.append(P(f"In testing on real handwriting the reader got about {cer:.0f} in 100 characters wrong before correction.", NOTE))
+        story.append(P(f"In testing on real handwriting the reader got {cer:g} in 100 characters wrong before correction.", NOTE))
 
     story += [CondPageBreak(60 * mm), P("Text that was analyzed", HEAD)]
     for paragraph in re.split(r"\n\s*\n", report["text"]):
         if paragraph.strip():
             story += [P(text(re.sub(r"\s*\n\s*", " ", paragraph.strip()))), Spacer(1, 6)]
     v = report["versions"]
-    story += [Spacer(1, 8), HRFlowable(width="100%", color=LINE, thickness=0.5), Spacer(1, 4), P(escape(f"InkDetect {v['app']}, pipeline {v['pipeline']}, {v['calibration'] or 'no calibration'}, {v['similarity']}, {v['writing']}. Made on this Mac; nothing was sent anywhere."), NOTE)]
+    story += [Spacer(1, 8), HRFlowable(width="100%", color=LINE, thickness=0.5), Spacer(1, 4), P(escape(f"InkDetect {v['app']}, pipeline {v['pipeline']}, {v['calibration'] if v['calibration'] not in (None, 'none') else 'detector off'}, {v['similarity']}, {v['writing']}. Made on this Mac; nothing was sent anywhere."), NOTE)]
 
     out = io.BytesIO()
     doc = BaseDocTemplate(out, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=20 * mm, title="InkDetect report", author="InkDetect", subject="Indicators for human review", lang="en")
@@ -205,7 +216,7 @@ def render(report: dict) -> bytes:
     return out.getvalue()
 
 
-def _clip(value: str, limit: int = 700) -> str:
+def _clip(value: str, limit: int = 420) -> str:
     value = re.sub(r"\s+", " ", value).strip()
     return value if len(value) <= limit else value[:limit].rsplit(" ", 1)[0] + "\u2026"
 
