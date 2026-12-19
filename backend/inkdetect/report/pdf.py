@@ -130,6 +130,8 @@ def transcription_line(t: dict) -> str:
         return "The text came directly from the file, so nothing had to be read from an image."
     confirmed = "A person checked and confirmed this text." if t["confirmed"] else "Nobody has confirmed this text yet."
     line = f"{t['words_read']} words were read from images, and {t['uncertain']} were marked for checking. {confirmed}"
+    if t.get("unchecked"):
+        line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} neither changed nor ticked off."
     if t["failed_pages"]:
         line += f" {t['failed_pages']} {'page' if t['failed_pages'] == 1 else 'pages'} could not be read."
     return line

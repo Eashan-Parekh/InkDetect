@@ -2,7 +2,7 @@
 
 The detector's score never leaves this module as a headline. Thresholds and the
 conditions in which they hold come from `calibration.json`, written by
-eval/detector_calibrate.py from held-out human essays. If a condition did not
+eval/detector_report.py from held-out human essays. If a condition did not
 pass the accuracy gate there, the answer here is INSUFFICIENT_EVIDENCE.
 """
 
@@ -26,9 +26,8 @@ class Transcription:
 
     method: str                 # "embedded" | "ocr" | "typed"
     confirmed: bool
-    uncertain_share: float = 0.0
+    expected_wrong: float = 0.0  # estimated share of words still wrong after review
     failed_pages: int = 0
-    handwritten: bool = False   # second reading needed for most words
 
 
 @dataclass
@@ -92,7 +91,7 @@ def assess(text: str, transcription: Transcription, score=None, cal: dict | None
         rule = cal["transcription"]
         if not transcription.confirmed:
             reasons.append(Reason.UNCONFIRMED)
-        elif transcription.uncertain_share > rule["max_uncertain_share"]:
+        elif transcription.expected_wrong > rule["max_expected_wrong"]:
             reasons.append(Reason.POOR_TRANSCRIPTION)
     if reasons:
         return insufficient(*reasons)

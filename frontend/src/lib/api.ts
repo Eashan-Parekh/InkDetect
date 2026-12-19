@@ -135,6 +135,9 @@ export interface Report {
     confirmed: boolean;
     words_read: number;
     uncertain: number;
+    /** Marked words that were neither changed nor ticked off. */
+    unchecked: number;
+    expected_wrong_share: number;
     failed_pages: number;
     edited: boolean;
     pages: { position: number; method: Page["method"]; error: string | null; edited: boolean; quality: Quality | null }[];
@@ -144,8 +147,13 @@ export interface Report {
 
 export interface Accuracy {
   handwriting_cer?: number;
+  handwriting_target?: number;
+  handwriting_target_met?: boolean;
+  handwriting_wrong_words?: number;
   handwriting_note?: string;
   errors_marked?: number;
+  correct_marked?: number;
+  pages_tested?: number;
 }
 
 export interface Source {

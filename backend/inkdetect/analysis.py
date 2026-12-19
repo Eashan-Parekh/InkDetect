@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+from difflib import SequenceMatcher
 
 import numpy as np
 
@@ -22,11 +23,21 @@ def transcript(pages) -> str:
     return "\n\n".join(p["text"].strip() for p in pages if p["text"].strip())
 
 
+def unresolved(text: str, reading: dict, checked: set[int]) -> tuple[int, float]:
+    """What is still open after the teacher's review: marked words that were neither
+    changed nor checked, and the number of words expected to be wrong."""
+    words = reading["words"]
+    same = SequenceMatcher(None, [w["t"] for w in words], text.split(), autojunk=False).get_matching_blocks()
+    left = [k for block in same for k in range(block.a, block.a + block.size) if k not in checked]
+    return sum(words[k]["u"] for k in left), sum(words[k]["risk"] for k in left)
+
+
 def transcription_summary(assignment, pages) -> dict:
     readings = [(p, json.loads(p["reading"])) for p in pages if p["reading"]]
     total = sum(len(r["words"]) for _, r in readings)
     uncertain = sum(r["quality"]["uncertain"] for _, r in readings)
     second = sum(r["quality"]["from_second"] for _, r in readings)
+    open_items = [unresolved(p["text"], r, set(json.loads(p["checked"]))) for p, r in readings]
     scanned = any(p["method"] == "ocr" for p in pages)
     per_page = []
     for p in pages:
@@ -35,7 +46,8 @@ def transcription_summary(assignment, pages) -> dict:
     return {
         "method": "ocr" if scanned else "embedded",
         "confirmed": assignment["confirmed_version"] == assignment["transcript_version"],
-        "words_read": total, "uncertain": uncertain, "uncertain_share": round(uncertain / total, 4) if total else 0.0,
+        "words_read": total, "uncertain": uncertain, "unchecked": sum(n for n, _ in open_items),
+        "expected_wrong_share": round(sum(risk for _, risk in open_items) / total, 4) if total else 0.0,
         "from_second": second, "failed_pages": sum(p["method"] == "failed" for p in pages), "pages": per_page,
         "edited": any(x["edited"] for x in per_page),
     }
@@ -108,7 +120,7 @@ def build_report(db, assignment_id: str, progress=lambda value, stage: None) -> 
     embedding.unload()
 
     progress(0.6, "Checking for AI-writing indicators")
-    result = detection.assess(text, detection.Transcription(summary["method"], summary["confirmed"], summary["uncertain_share"], summary["failed_pages"]))
+    result = detection.assess(text, detection.Transcription(summary["method"], summary["confirmed"], summary["expected_wrong_share"], summary["failed_pages"]))
     ai = result.as_dict()
 
     versions = {

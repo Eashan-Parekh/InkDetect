@@ -10,7 +10,7 @@ from inkdetect.detection import assess
 from inkdetect.states import HEADLINE, LABEL, REASON_TEXT, AIState, Reason
 
 CAL = {
-    "enabled": True, "version": "test", "detector": "stub", "window_words": 400, "limited_below_words": 250, "transcription": {"max_uncertain_share": 0.25},
+    "enabled": True, "version": "test", "detector": "stub", "window_words": 400, "limited_below_words": 250, "transcription": {"max_expected_wrong": 0.15},
     "lengths": [
         {"words": 50, "passed": False, "low": 0, "high": 9, "fpr": 0.05, "fpr_ci": [0.04, 0.06], "tpr": 0.1, "tpr_ci": [0, 0.2]},
         {"words": 100, "passed": True, "low": 1.0, "high": 3.0, "fpr": 0.008, "fpr_ci": [0.005, 0.012], "tpr": 0.6, "tpr_ci": [0.5, 0.7]},
@@ -42,7 +42,7 @@ def test_longer_text_uses_its_own_limits():
         ("", CLEAN, CAL, Reason.TOO_SHORT),
         ("La biblioteca de nuestro pueblo debería abrir los domingos porque muchas familias trabajan. " * 12, CLEAN, CAL, Reason.NOT_ENGLISH),
         (ESSAY, assess.Transcription("ocr", False), CAL, Reason.UNCONFIRMED),
-        (ESSAY, assess.Transcription("ocr", True, 0.4), CAL, Reason.POOR_TRANSCRIPTION),
+        (ESSAY, assess.Transcription("ocr", True, 0.16), CAL, Reason.POOR_TRANSCRIPTION),
         (ESSAY, assess.Transcription("ocr", True, 0.1, failed_pages=1), CAL, Reason.MISSING_PAGES),
         (ESSAY, CLEAN, {**CAL, "enabled": False}, Reason.SWITCHED_OFF),
         (ESSAY, CLEAN, {**CAL, "lengths": CAL["lengths"][:1]}, Reason.SWITCHED_OFF),
@@ -52,6 +52,19 @@ def test_anything_that_cannot_be_assessed_fairly_is_not_scored(text, how, cal, r
     result = run(99, text, how, cal)
     assert result.state is AIState.INSUFFICIENT_EVIDENCE and reason in result.reasons and result.technical is None
     assert result.as_dict()["reasons"][0]["text"]
+
+
+def test_checking_or_correcting_words_resolves_them():
+    from inkdetect.analysis import unresolved
+
+    reading = {"words": [{"t": t, "u": u, "risk": r} for t, u, r in (("the", False, 0.02), ("hoarse", True, 0.5), ("ran", True, 0.3), ("home", False, 0.02))]}
+    n, wrong = unresolved("the hoarse ran home", reading, set())
+    assert n == 2 and wrong == pytest.approx(0.84)
+    n, wrong = unresolved("the horse ran home", reading, set())   # corrected
+    assert n == 1 and wrong == pytest.approx(0.34)
+    n, wrong = unresolved("the horse ran home", reading, {2})     # and the other one checked
+    assert n == 0 and wrong == pytest.approx(0.04)
+    assert unresolved("", reading, set()) == (0, 0)
 
 
 def test_length_that_failed_its_gate_is_not_scored():
