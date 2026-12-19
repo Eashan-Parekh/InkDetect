@@ -98,7 +98,7 @@ export interface Technical {
   threshold: number;
   mixed_from: number;
   sections: number;
-  tested_length: number;
+  tested_length: number; tested_wrong_words: number;
   false_positive_rate: number;
   false_positive_interval: [number, number];
   catch_rate: number | null;

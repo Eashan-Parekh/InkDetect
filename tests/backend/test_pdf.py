@@ -94,3 +94,18 @@ def test_similar_meaning_matches_come_with_their_error_rate():
     assert "about 9 in 100 student essays" not in words(pdf.render(r))
     r["similarity"]["matches"][0]["type"] = "meaning"
     assert "about 9 in 100 student essays" in words(pdf.render(r))
+
+
+def test_an_indicator_comes_with_how_often_it_would_be_wrong():
+    # 6 in 1,000 students marked, 6 of 30 newer AI essays found, 1 in 50 using AI: 0.0059 / (0.0059 + 0.004) is about 6 in 10.
+    said = "about 6 in 10 essays marked this way would still be a student's own work"
+    assert said in words(pdf.render(report(AIState.INDICATORS_PRESENT)))
+    assert said not in words(pdf.render(report(AIState.INCONCLUSIVE)))
+
+
+def test_unreadable_pages_are_mentioned_for_every_kind_of_text():
+    from inkdetect.report import wording
+
+    for method in ("embedded", "typed"):
+        t = {"method": method, "confirmed": False, "words_read": 0, "uncertain": 0, "failed_pages": 1}
+        assert wording.transcription_line(t).endswith("1 page could not be read.")

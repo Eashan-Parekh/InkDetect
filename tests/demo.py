@@ -180,12 +180,14 @@ def seed() -> dict:
                 db.execute("INSERT INTO pages (id, assignment_id, position, file_id, method, image_name, width, height, text, read_text, reading) VALUES (?,?,?,?,'ocr',?,1125,1500,?,?,?)", (p, a, n, f, f"{p}.jpg", data["text"], data["text"], json.dumps(data["reading"])))
         return a
 
-    technical = {"score": 2.31, "threshold": 2.0, "mixed_from": 1.0, "sections": 1, "tested_length": 150, "false_positive_rate": 0.006, "false_positive_interval": [0.004, 0.009], "catch_rate": 0.71, "catch_interval": [0.64, 0.77], "newer_ai": {"n": 30, "found": 6, "ci": [0.1, 0.37]}, "detector": "demo", "calibration": "demo"}
+    # The measured figures for this length, so the demo shows what a teacher would really see.
+    cal = assess.calibration(); band = cal["lengths"][0]["levels"][0]
+    technical = {"score": band["high"] + 0.6, "threshold": band["high"], "mixed_from": band["low"], "sections": 1, "tested_length": cal["lengths"][0]["words"], "tested_wrong_words": band["max_wrong"], "false_positive_rate": band["fpr"], "false_positive_interval": band["fpr_ci"], "catch_rate": band["tpr"], "catch_interval": band["tpr_ci"], "newer_ai": cal["newer_ai"], "detector": cal["detector"], "calibration": cal["version"]}
     results = {
         "present": assess.Assessment(AIState.INDICATORS_PRESENT, limited=True, technical=technical),
-        "mixed": assess.Assessment(AIState.INCONCLUSIVE, limited=True, technical={**technical, "score": 1.42}),
+        "mixed": assess.Assessment(AIState.INCONCLUSIVE, limited=True, technical={**technical, "score": band["low"] + 1.2}),
         "none": assess.Assessment(AIState.NO_STRONG_INDICATORS, limited=True, technical={**technical, "score": -3.1}),
-        "short": assess.insufficient(Reason.TOO_SHORT),
+        "short": assess.insufficient(Reason.TOO_SHORT, Reason.MISSING_PAGES),
     }
     with store.session() as db:
         store.set_setting(db, "retention_days", 7)
@@ -201,8 +203,8 @@ def seed() -> dict:
         db.execute("INSERT INTO jobs (id, assignment_id, kind, status, error, created_at, updated_at) VALUES (?,?,'read','failed','None of the pages could be read. Check that the photos are clear and the right way up.',?,?)", (store.new_id(), ids["failed"], at - 18000, at - 18000))
         add(db, "present", "Library letter", "Student 9", ["letter-1"], "ready", 26, question, True)
         add(db, "mixed", "Phones in class", "Student 21", ["phones-1"], "ready", 30, "", True)
-        add(db, "none", "Phones in class, second draft", "Student 5 with a much longer name than usual", ["phones-1", "failed"], "ready", 52, "", True)
-        add(db, "short", "Exit ticket", "Student 17", ["text:Today I learned that volcanoes form where plates meet. I still want to know why some of them stay quiet for so long."], "ready", 200, "", True)
+        add(db, "none", "Phones in class, second draft", "Student 5 with a much longer name than usual", ["phones-1"], "ready", 52, "", True)
+        add(db, "short", "Exit ticket", "Student 17", ["text:Today I learned that volcanoes form where plates meet. I still want to know why some of them stay quiet for so long.", "failed"], "ready", 200, "", True)
         db.execute("UPDATE assignments SET originals_deleted_at = ? WHERE id = ?", (at - 30 * 3600, ids["short"]))
         for name in results:
             analysis.build_report(db, ids[name])

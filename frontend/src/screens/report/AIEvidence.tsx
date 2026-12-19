@@ -22,7 +22,7 @@ export function AIEvidence({ r }: { r: Report }) {
           <section>
             <h2 className="text-head">How often this is wrong</h2>
             <p className="mt-2 max-w-[65ch]">
-              InkDetect's limit was set on one group of student essays and tested on essays it had never seen, written by students before AI writing tools were common. These are the results for texts of about {x.tested_length} words.
+              InkDetect's limit was set on one group of student essays and tested on essays it had never seen, written by students before AI writing tools were common. These are the results for texts cut to {x.tested_length} words, with up to {percent(x.tested_wrong_words, 0)} of the words misread. That is the nearest tested length that is not longer than this text.
             </p>
             <dl className="sheet mt-4 divide-y divide-rule">
               <Rate name="Student essays wrongly marked as having indicators" value={percent(x.false_positive_rate)} range={range(x.false_positive_interval)} />
@@ -69,16 +69,17 @@ export function AIEvidence({ r }: { r: Report }) {
         <section>
           <h2 className="text-head">What can look like AI writing</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-edge">
-            <li>A plain, careful style, including from students still learning English.</li>
+            <li>A plain, careful style.</li>
             <li>A structure the class was taught, such as a five-paragraph essay.</li>
             <li>Heavy use of a grammar checker or translation tool.</li>
-            <li>Reading mistakes that were not corrected.</li>
           </ul>
+          <p className="mt-2 text-graphite">These are known concerns, not results of our own tests. In testing, essays by English learners were not marked more often than others.</p>
         </section>
         <section>
           <h2 className="text-head">What it cannot see</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5 marker:text-edge">
-            <li>AI text that was reworded or edited by hand.</li>
+            <li>Some AI text that was edited or reworded, above all in short pieces.</li>
+            <li>Some AI text with reading mistakes left in it, because they hide it.</li>
             <li>Much of the writing by AI models newer than the detector. Finding nothing does not show that a person wrote it.</li>
             <li>Which sentences came from where. InkDetect only looks at the whole text, so it marks no passages.</li>
             <li>Whether any help was allowed.</li>

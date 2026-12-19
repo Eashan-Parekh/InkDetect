@@ -73,19 +73,18 @@ def searched_line(s: dict) -> str:
 
 
 def transcription_line(t: dict) -> str:
+    failed = f" {count(t['failed_pages'], 'page')} could not be read." if t["failed_pages"] else ""
     if t["method"] == "embedded":
-        return "The text came directly from the file, so nothing had to be read from an image."
+        return "The text came directly from the file, so nothing had to be read from an image." + failed
     if t["method"] == "typed":
-        return "This text was typed in by hand, because its page could not be read."
+        return "This text was typed in by hand, because its page could not be read." + failed
     line = f"{count(t['words_read'], 'word')} {'was' if t['words_read'] == 1 else 'were'} read from images, and {t['uncertain']} {'was' if t['uncertain'] == 1 else 'were'} marked for checking."
     line += " A person checked and confirmed this text." if t["confirmed"] else " Nobody has confirmed this text yet."
     if t.get("unchecked"):
         line += f" {t['unchecked']} of the marked words {'was' if t['unchecked'] == 1 else 'were'} never checked."
     if t.get("one_reader"):
         line += f" {count(t['one_reader'], 'page')} {'was' if t['one_reader'] == 1 else 'were'} read by only one of the two readers, which makes about twice as many mistakes."
-    if t["failed_pages"]:
-        line += f" {count(t['failed_pages'], 'page')} could not be read."
-    return line
+    return line + failed
 
 
 def writing_line(w: dict) -> str:
@@ -103,13 +102,16 @@ def limitations(ai: dict, s: dict, t: dict, accuracy: dict) -> list[str]:
         line = f"In testing, {per_thousand(x['false_positive_rate'])} student essays of this length were wrongly marked as having indicators."
         if x["catch_rate"] is not None:
             found = round(100 * x["catch_rate"])
-            line += f" {'Nearly all' if found >= 98 else f'About {found} in 100'} unedited essays from an AI model kept out of the setup were found. AI text that was edited or reworded is found less often."
+            line += f" {'Nearly all' if found >= 98 else f'About {found} in 100'} unedited essays from an AI model kept out of the setup were found. Short AI text that was edited or reworded is found less often."
         out.append(line)
         if newer_ai_line(x):
             out.append(f"{newer_ai_line(x)} Detectors fall behind as AI models change.")
+        if ai["state"] == "INDICATORS_PRESENT" and x.get("newer_ai"):
+            own, used = 0.98 * x["false_positive_rate"], 0.02 * x["newer_ai"]["found"] / x["newer_ai"]["n"]
+            out.append(f"If 1 in 50 students used a newer AI model, about {round(10 * own / (own + used))} in 10 essays marked this way would still be a student's own work.")
         out.append("AI text copied out by hand has not been tested on real examples.")
         if t["method"] == "ocr":
-            out.append("Reading mistakes that were not corrected can change the AI-writing result.")
+            out.append("Reading mistakes that were not corrected can change the AI-writing result. In testing they mostly hid AI text.")
     if any(m["type"] == "meaning" and not m["discounted"] for m in s["matches"]):
         out.append("In testing, about 9 in 100 student essays had a similar-meaning match with an unrelated essay on the same question, so such a match alone means little.")
     out.append("Only documents stored on this Mac were compared. The internet was not searched, so similar text may exist elsewhere.")
