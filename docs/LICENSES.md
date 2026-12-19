@@ -3,7 +3,10 @@
 Checked 2026-12-18 against each publisher's own page. Dated copies of the dataset statements are in
 [license-evidence](license-evidence). The archived GNHK page is kept on the development Mac only. Model file checksums are in [model-checksums.txt](model-checksums.txt).
 
-InkDetect is for private use on one Mac. Nothing below is redistributed: models, datasets and essays stay out of Git.
+InkDetect runs on one Mac. Its source code is in a public repository, which has no license of its own yet. Models, datasets
+and student essays are not in it: setup downloads the models from their publishers. The repository does include the Atkinson
+Hyperlegible Next typeface and the design skills in `.claude/skills`, each with its license file, and the dataset authors' short
+README files as evidence.
 
 ## Models
 
