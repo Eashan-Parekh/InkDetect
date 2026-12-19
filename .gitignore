@@ -18,3 +18,4 @@ samples/user/*
 test-results/
 playwright-report/
 docs/license-evidence/*.html
+eval/results/similarity_test_*.txt

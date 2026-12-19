@@ -5,8 +5,7 @@ Checked 2026-12-18 against each publisher's own page. Dated copies of the datase
 
 InkDetect runs on one Mac. Its source code is in a public repository, which has no license of its own yet. Models, datasets
 and student essays are not in it: setup downloads the models from their publishers. The repository does include the Atkinson
-Hyperlegible Next typeface and the design skills in `.claude/skills`, each with its license file, and the dataset authors' short
-README files as evidence.
+Hyperlegible Next typeface with its license file, and the dataset authors' short README files as evidence.
 
 ## Models
 
@@ -81,7 +80,7 @@ Zlib, CC0, BlueOak, Unlicense, CNRI or OFL, except four under MPL-2.0: certifi, 
 
 PyMuPDF is not used, because of its AGPL license. Exact versions are in `requirements.lock`.
 
-## Design skills (development only, in `.claude/skills`)
+## Design skills (used during development, not included)
 
 | Skill | Source and commit | License | Left out |
 |---|---|---|---|
