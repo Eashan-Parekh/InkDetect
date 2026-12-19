@@ -14,6 +14,9 @@ switched off.
 Deletion is checked when the app starts and every few minutes while it runs. If the app is closed on the due date, the
 files are removed the next time it starts.
 
+You can also remove single pages, which deletes their image and text. Files are never kept in temporary folders after an
+upload finishes.
+
 Deleting an assignment removes its files, text, report and jobs, and removes excerpts of it from other assignments'
 similarity results. The database overwrites deleted text (`secure_delete`) and its log is emptied straight away.
 
