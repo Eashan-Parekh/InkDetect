@@ -1,0 +1,72 @@
+{
+ "undamaged": {
+  "pages": 8,
+  "cer": [
+   8.3,
+   5.8,
+   11.5
+  ],
+  "errors_marked": 73.9,
+  "correct_marked": 25.8
+ },
+ "sideways": {
+  "pages": 8,
+  "cer": [
+   8.3,
+   5.8,
+   11.5
+  ],
+  "errors_marked": 73.9,
+  "correct_marked": 25.8
+ },
+ "rotate": {
+  "pages": 8,
+  "cer": [
+   8.7,
+   5.8,
+   12.4
+  ],
+  "errors_marked": 76.5,
+  "correct_marked": 25.5
+ },
+ "perspective": {
+  "pages": 8,
+  "cer": [
+   9.4,
+   6.0,
+   15.1
+  ],
+  "errors_marked": 69.4,
+  "correct_marked": 23.2
+ },
+ "shadow": {
+  "pages": 8,
+  "cer": [
+   9.1,
+   6.5,
+   12.2
+  ],
+  "errors_marked": 76.6,
+  "correct_marked": 25.9
+ },
+ "blur": {
+  "pages": 8,
+  "cer": [
+   8.7,
+   6.3,
+   11.8
+  ],
+  "errors_marked": 74.0,
+  "correct_marked": 26.1
+ },
+ "noise": {
+  "pages": 8,
+  "cer": [
+   8.4,
+   6.0,
+   11.5
+  ],
+  "errors_marked": 68.8,
+  "correct_marked": 27.0
+ }
+}

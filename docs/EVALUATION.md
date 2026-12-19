@@ -58,6 +58,22 @@ highlighted. So on messy handwriting, about one unusual word in ten is changed w
 differ but the word is not doubtful enough to highlight, it now gets a dotted line and offers the other reading. On
 development pages 146 of 5,612 words were in that group; 11 of them were wrong, and in 4 of those the other reading was right.
 
+**Poor photos.** Eight legible development pages were damaged by computer in six ways and read again. The sample is small, so
+the ranges are wide. These figures can be compared with each other, but not with the main table.
+
+| Damage | Characters wrong | Wrong words marked |
+|---|---|---|
+| None | 8.3% [5.8, 11.5] | 74% |
+| Turned sideways | 8.3% [5.8, 11.5] | 74% |
+| Tilted | 8.7% [5.8, 12.4] | 77% |
+| Photographed at an angle | 9.4% [6.0, 15.1] | 69% |
+| Shadow | 9.1% [6.5, 12.2] | 77% |
+| Blurred | 8.7% [6.3, 11.8] | 74% |
+| Grainy | 8.4% [6.0, 11.5] | 69% |
+
+Moderate damage costs about one more character in a hundred at most. On these eight pages fewer wrong words were marked than in
+the held-out test, with or without damage.
+
 **If the second reader is missing or fails**, the page is read by Apple Vision alone, which is the last row of the table:
 about twice as many mistakes. The text screen, the report and the PDF all say so.
 
