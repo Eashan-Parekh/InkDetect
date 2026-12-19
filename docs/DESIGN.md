@@ -70,6 +70,32 @@ They are four different shapes on purpose, so they do not read as steps on a sca
 - Focus: a 3 px royal blue ring with a white gap, on every control.
 - Touch targets are at least 40 px, and 44 px on small screens.
 
+## Screens
+
+| Address | Screen | The one thing it is for |
+|---|---|---|
+| `/` | Assignments | What needs me next? Grouped as text to check, could not be read, being read, reports |
+| `/new` | Add an assignment | Put pages in order, name the work, paste the question |
+| `/a/:id` | Reading | Which page is being read, how long is left, stop |
+| `/a/:id/text` | Check the text | Compare each doubtful word with the page |
+| `/a/:id/report` | Report | Four findings in sentences, limits, fair next steps, with the marked page beside them |
+| `/a/:id/ai`, `/similarity`, `/writing` | One finding in depth | Evidence, how it was tested, ordinary explanations |
+| `/history` | History | Find old work; see what is stored and until when |
+| `/references` | References | What new work is compared with |
+| `/settings` | Settings | How long images stay, what is installed, how accurate it is |
+
+### The loupe
+
+The one memorable element. When a doubtful word is selected, the strip of the page it came from is magnified directly
+above the box where its text is typed, with the word outlined. The teacher compares ink with type in one glance instead
+of searching the photo. Everything else on the screen stays quiet so that this works. Keys: Return keeps the word and
+moves on, typing replaces it, and the arrow keys move between words.
+
+### The margin
+
+On a report, each finding sits in the margin at the height of the passage it refers to, like a teacher's note, joined by
+the same number. Findings about the whole text come first, at the top.
+
 ## Words
 
 Plain verbs, sentence case. Buttons say what happens. Errors say what went wrong and what to do next. Required result
