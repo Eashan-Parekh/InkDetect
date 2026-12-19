@@ -25,6 +25,7 @@
   --color-plum: #8a2c5c;
   --color-plum-wash: #f8e9f0;
   --color-brick: #a3281e;
+  --color-brick-deep: #84201a;
   --color-brick-wash: #fbebe9;
 
   --text-*: initial;
@@ -169,14 +170,24 @@
   }
 }
 
+/* Nothing moves or pulses, but changes are still shown: colors fade as usual, dialogs fade in without sliding, and
+   progress bars step to their new length. */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    animation-name: none !important;
+    transition-property: color, background-color, border-color, opacity !important;
+  }
+  dialog[open] {
+    animation: appear 180ms linear !important;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 
@@ -184,14 +195,5 @@
   from {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-
-@keyframes reading-line {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
   }
 }

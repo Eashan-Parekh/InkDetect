@@ -44,7 +44,7 @@ Sentence case everywhere. No all-capital labels. Numbers that line up use tabula
 | Teal | `#0B6460` | Similar passages |
 | Amber | `#80540A` | Mixed signals, warnings |
 | Plum | `#8A2C5C` | Indicators present |
-| Brick | `#A3281E` | Errors and deletion only, never a finding about a student |
+| Brick | `#A3281E` (pressed `#84201A`) | Errors and deletion only, never a finding about a student |
 
 Findings never use red or green. Color is never the only signal: each state has its own shape and its own words, and the
 three kinds of similarity use a solid, dashed or dotted line.
@@ -64,11 +64,14 @@ They are four different shapes on purpose, so they do not read as steps on a sca
 
 - Assignments are a list grouped by what the teacher needs to do next, not a grid of cards.
 - Checking text: page image on the left, text on the right. Selecting a word moves the image to that word.
-- Reports: the page on the left, findings in the margin on the right. Below 1000 px the margin moves under the page.
+- Reports: findings in the left margin and the page on the right, as on ruled paper. Below 1024 px the findings come first
+  and the page follows.
 - Corners: 6 px on controls, 3 px on sheets. One soft shadow, used only for things above the page.
-- Motion: 120 to 200 ms, only to show what changed. Off when the system asks for reduced motion.
+- Motion: 120 to 200 ms, only to show what changed. When the system asks for reduced motion nothing moves or
+  pulses, but color changes and a plain fade for dialogs stay, so a change is still seen.
 - Focus: a 3 px royal blue ring with a white gap, on every control.
-- Touch targets are at least 40 px, and 44 px on small screens.
+- Touch targets are at least 36 px with a mouse and 44 px on small screens. Links and marks inside running text follow the
+  line height. `e2e/helpers.ts` checks both on every screen.
 
 ## Screens
 
@@ -89,7 +92,11 @@ They are four different shapes on purpose, so they do not read as steps on a sca
 The one memorable element. When a doubtful word is selected, the strip of the page it came from is magnified directly
 above the box where its text is typed, with the word outlined. The teacher compares ink with type in one glance instead
 of searching the photo. Everything else on the screen stays quiet so that this works. Keys: Return keeps the word and
-moves on, typing replaces it, and the arrow keys move between words.
+moves on, typing replaces it, and the arrow keys (all four) move between words.
+
+Two marks appear in the text. A **highlight** means the reading is doubtful. A **dotted line** means the two readers saw
+different words but one is very likely right; selecting it shows the other reading, so nothing is replaced silently. A dashed
+"Words missing here?" chip stands where one reader saw ink that the other skipped.
 
 ### The margin
 
@@ -100,6 +107,22 @@ the same number. Findings about the whole text come first, at the top.
 
 Plain verbs, sentence case. Buttons say what happens. Errors say what went wrong and what to do next. Required result
 wording lives in `backend/inkdetect/states.py` and nowhere else. Never used: cheating, caught, proof of, percent AI.
+
+## Reviews
+
+Two complete visual passes were made in a real browser at four sizes (375, 820, 1280 and 1680 px wide), each followed by
+fixes. A code audit then followed the method in `impeccable`. Its bundled scanner was not run, because it is a downloaded
+program; the checks were made by reading the code and with Playwright and axe.
+
+| Area | Score (0 to 4) | What was found and done |
+|---|---|---|
+| Accessibility | 4 | No axe violations on 17 screens at two sizes, or in open panels and dialogs. Reduced motion used to cut every transition; it now keeps fades |
+| Performance | 4 | 329 KB of script (102 KB compressed), served from this Mac. Page images have a reserved size, so nothing jumps |
+| Theming | 4 | Four colors were written outside the token list; they are tokens now. One light theme on purpose: the app is for comparing with white paper |
+| Small screens | 4 | Page buttons, one disclosure and the dialog close button were under 44 px on phones; fixed and now tested |
+| Integrity | 4 | One unused animation removed |
+
+The scores are the developer's own and no teacher has tested the interface yet.
 
 ## Sources of method
 

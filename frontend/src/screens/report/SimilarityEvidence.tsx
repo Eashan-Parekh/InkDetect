@@ -45,7 +45,7 @@ export function SimilarityEvidence({ r }: { r: Report }) {
           </ol>
           {set.length > 0 && (
             <details className="text-note">
-              <summary className="min-h-8 rounded-control py-1 font-semibold text-pen marker:text-pen">{plural(set.length, "passage")} not counted</summary>
+              <summary className="min-h-8 rounded-control py-1 max-md:min-h-11 max-md:py-2.5 font-semibold text-pen marker:text-pen">{plural(set.length, "passage")} not counted</summary>
               <ul className="mt-1 space-y-3">
                 {set.map((m, i) => (
                   <li key={i}>

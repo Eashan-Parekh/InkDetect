@@ -61,7 +61,9 @@ export async function fits(page: Page, where: string) {
     for (const e of document.querySelectorAll<HTMLElement>("button, a[href], input:not([type=file]), select, textarea, summary")) {
       const r = e.getBoundingClientRect();
       const inline = getComputedStyle(e).display === "inline" || e.closest("[data-inline]");
-      if (r.width && r.height && !inline && (r.height < 24 || r.width < 24)) out.push(`small target: ${e.textContent?.trim().slice(0, 30) || e.getAttribute("aria-label")} ${Math.round(r.width)}x${Math.round(r.height)}`);
+      // Links and marks inside running text follow the line height; every other control on a small screen is at least 44 px tall.
+      const least = innerWidth < 768 && e.matches("button, select, summary, input:not([type=checkbox]):not([type=radio])") ? 44 : 24;
+      if (r.width && r.height && !inline && (r.height < least || r.width < 24)) out.push(`small target: ${e.textContent?.trim().slice(0, 30) || e.getAttribute("aria-label")} ${Math.round(r.width)}x${Math.round(r.height)}`);
     }
     return out;
   });

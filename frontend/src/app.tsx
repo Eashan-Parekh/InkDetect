@@ -92,9 +92,9 @@ function Wordmark() {
   return (
     <>
       <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden>
-        <rect x="4" y="2" width="18" height="22" rx="1.5" fill="#fff" />
-        <rect x="7.5" y="10.200" width="8" height="4.600" rx="1" fill="#ffe985" />
-        <path d="M7.500 7h11M7.500 12.500h7M7.500 18c1.300-1.600 2.500-1.600 3.500 0s2.200 1.600 3.500 0 2.500-1.600 4 0" stroke="#16233b" strokeWidth="1.700" strokeLinecap="round" fill="none" />
+        <rect x="4" y="2" width="18" height="22" rx="1.5" className="fill-sheet" />
+        <rect x="7.5" y="10.200" width="8" height="4.600" rx="1" className="fill-highlighter" />
+        <path d="M7.500 7h11M7.500 12.500h7M7.500 18c1.300-1.600 2.500-1.600 3.500 0s2.200 1.600 3.500 0 2.500-1.600 4 0" className="stroke-ink" strokeWidth="1.700" strokeLinecap="round" fill="none" />
       </svg>
       InkDetect
     </>

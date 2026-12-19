@@ -56,7 +56,7 @@ export function PageImage({ assignment, pages, current, onPage, marks, selected,
                 type="button"
                 aria-pressed={i === current}
                 onClick={() => onPage(i)}
-                className={`h-9 shrink-0 rounded-control px-3 tabular-nums transition-colors ${i === current ? "bg-ink text-white" : "text-ink hover:bg-desk-deep"}`}
+                className={`h-9 max-md:h-11 shrink-0 rounded-control px-3 tabular-nums transition-colors ${i === current ? "bg-ink text-white" : "text-ink hover:bg-desk-deep"}`}
               >
                 Page {i + 1}
               </button>

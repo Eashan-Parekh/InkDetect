@@ -9,7 +9,7 @@ const LOOK: Record<Look, string> = {
   primary: "bg-pen text-white hover:bg-pen-deep active:bg-ink disabled:bg-edge",
   plain: "bg-sheet text-ink border border-edge hover:border-ink hover:bg-desk/40 active:bg-desk disabled:text-graphite disabled:border-rule",
   quiet: "text-pen hover:bg-pen/10 active:bg-pen/15 disabled:text-graphite",
-  danger: "bg-brick text-white hover:bg-[#84201a] active:bg-ink disabled:bg-edge",
+  danger: "bg-brick text-white hover:bg-brick-deep active:bg-ink disabled:bg-edge",
 };
 
 export const buttonClass = (look: Look = "plain", small = false) =>
@@ -105,7 +105,7 @@ export function Dialog({ open, title, onClose, children, actions }: { open: bool
             <h2 id={id} className="text-head">
               {title}
             </h2>
-            <button type="button" onClick={onClose} aria-label="Close" className="-mt-2 -mr-2 grid size-10 place-items-center rounded-control text-graphite hover:bg-desk hover:text-ink">
+            <button type="button" onClick={onClose} aria-label="Close" className="-mt-2 -mr-2 grid size-10 max-md:size-11 place-items-center rounded-control text-graphite hover:bg-desk hover:text-ink">
               <X size={20} aria-hidden />
             </button>
           </div>
