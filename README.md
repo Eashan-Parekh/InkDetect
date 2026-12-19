@@ -40,7 +40,16 @@ Original images are deleted after 7 days unless you change that in Settings. See
 
 ## How accurate is it?
 
-Measured results, including the poor ones, are in [docs/EVALUATION.md](docs/EVALUATION.md). To measure it on your own
+In short, on pages and essays kept apart for testing:
+
+- **Printed pages** are read almost perfectly. On real handwriting, 11.5% of characters were wrong before checking, which misses
+  the 10% target. 86% of the wrong words were highlighted.
+- **AI-writing indicators** wrongly marked about 4 in 1,000 student essays. They found nearly all unedited essays by a small AI
+  model, but only 10 of 30 by a newer one. Finding nothing does not show that a person wrote it.
+- **Texts under 100 words** are never assessed for AI writing, and neither are badly read pages.
+- **AI essays copied out by hand** have not been tested on real examples.
+
+All measured results, including the poor ones, are in [docs/EVALUATION.md](docs/EVALUATION.md). To measure it on your own
 pages, follow [samples/user/README.md](samples/user/README.md).
 
 ## Develop

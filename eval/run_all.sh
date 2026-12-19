@@ -36,8 +36,9 @@ $PY eval/detector_score.py human --condition spell,read5,read15 --lengths 250,10
 step "Scoring AI essays" $PY eval/detector_score.py ai --lengths 100,250,400,150,50
 $PY eval/detector_score.py ai --condition light,mixed,spell,read5,read15 --lengths 250,100 --model qwen3-vl
 $PY eval/detector_score.py extra --lengths 100,150,0
-step "Limits and held-out results" $PY eval/detector_report.py
+step "Limits and held-out results" $PY eval/detector_report.py   # add --write to change the limits in the app
 $PY eval/detector_baseline.py
+$PY eval/detection_tables.py > eval/results/detection_tables.md
 $PY eval/ocr_essays.py read
 $PY eval/ocr_essays.py compare
 

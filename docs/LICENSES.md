@@ -73,13 +73,16 @@ set (16.7 GB). Desklib's developers trained on RAID.
 | axe-core (tests only) | MPL-2.0 |
 | Atkinson Hyperlegible Next typeface | SIL Open Font License 1.1, included in `backend/inkdetect/report/fonts/OFL.txt` |
 
+Every other installed package was listed with its own license metadata on 2026-12-18. All are MIT, BSD, Apache-2.0, ISC, PSF,
+Zlib, CC0, BlueOak, Unlicense, CNRI or OFL, except four under MPL-2.0: certifi, tqdm, axe-core and Lightning CSS (build only).
+
 PyMuPDF is not used, because of its AGPL license. Exact versions are in `requirements.lock`.
 
 ## Design skills (development only, in `.claude/skills`)
 
 | Skill | Source and commit | License | Left out |
 |---|---|---|---|
-| frontend-design | anthropics/skills `c82f95bc` | see its LICENSE.txt | Nothing |
+| frontend-design | anthropics/skills `c82f95bc` | Apache-2.0 | Nothing |
 | ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill `babcba75` | MIT | Nothing; scripts use only the Python standard library |
 | impeccable | pbakaus/impeccable `e27f603e` | Apache-2.0 | A launcher that downloads a compiled program, and hooks that run on every edit |
 | design-taste-frontend | Leonxlnx/taste-skill `bada7b70` | MIT | A Stop hook, Node scripts and 117 MB of images |
