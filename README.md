@@ -46,14 +46,18 @@ pages, follow [samples/user/README.md](samples/user/README.md).
 ## Develop
 
 ```bash
-.venv/bin/python -m pytest                      # backend tests
+./scripts/test.sh
 ```
+
+That is the fast suite: backend, interface logic and types, in about half a minute. The full suite adds the browser tests
+with accessibility checks, and the complete path with the real models for every kind of file:
+
 ```bash
-cd frontend && npm test                         # interface logic tests
+./scripts/test.sh full
 ```
-```bash
-cd frontend && npm run e2e                      # browser tests, with accessibility checks
-```
+
+Browser tests need their own browser once: `cd frontend && PLAYWRIGHT_BROWSERS_PATH=../.browsers npx playwright install chromium`.
+To repeat the accuracy evaluation (several hours): `./eval/run_all.sh`.
 
 | Folder | Contents |
 |---|---|
