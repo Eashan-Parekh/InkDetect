@@ -2,6 +2,7 @@
 
   python tests/demo.py fixtures         # read the demo pages with the real models (slow, run rarely)
   python tests/demo.py serve [port]     # start InkDetect on a throwaway folder filled with demo data
+  python tests/demo.py live [port]      # the same with an empty folder and the real worker
 """
 import json
 import os
@@ -143,7 +144,7 @@ def seed() -> dict:
     return ids
 
 
-def serve(port: int) -> None:
+def serve(port: int, live: bool = False) -> None:
     folder = tempfile.mkdtemp(prefix="inkdetect-demo-")
     os.environ["INKDETECT_DATA"] = folder
     import uvicorn
@@ -152,8 +153,9 @@ def serve(port: int) -> None:
 
     # uvicorn repeats the signal after shutting down; turn that into a normal exit so the folder is removed.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    (pathlib.Path(folder) / "ids.json").write_text(json.dumps(seed()))
-    app = create_app(run_worker=os.environ.get("DEMO_WORKER") == "1")
+    if not live:
+        (pathlib.Path(folder) / "ids.json").write_text(json.dumps(seed()))
+    app = create_app(run_worker=live)
     try:
         uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning")
     finally:
@@ -164,4 +166,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "fixtures":
         fixtures(second="--first-only" not in sys.argv)
     else:
-        serve(int(sys.argv[2]) if len(sys.argv) > 2 else 8799)
+        serve(int(sys.argv[2]) if len(sys.argv) > 2 else 8799, live=sys.argv[1] == "live")

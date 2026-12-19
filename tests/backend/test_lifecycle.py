@@ -240,3 +240,12 @@ def test_checked_words_are_remembered(client, work, fake_reader):
     assert page["checked"] == [] and any(w["u"] for w in page["reading"]["words"])
     assert client.put(f"/api/assignments/{a}/pages/{page['id']}/checked", json={"words": [3, 23, 3]}).json() == {"checked": 2}
     assert client.get(f"/api/assignments/{a}").json()["page_list"][0]["checked"] == [3, 23]
+
+
+def test_settings_list_the_models_in_use(client, monkeypatch, tmp_path):
+    from inkdetect import config
+
+    monkeypatch.setattr(config, "MODELS", tmp_path)
+    body = client.get("/api/settings").json()
+    assert [m["installed"] for m in body["models"]] == [True, False, False, False]
+    assert all(m["license"] and m["purpose"] for m in body["models"]) and body["storage"]["models"] == 0

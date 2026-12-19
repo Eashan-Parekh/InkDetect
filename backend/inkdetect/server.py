@@ -455,7 +455,7 @@ def _routes(app: FastAPI) -> None:
 
         with store.session() as db:
             cal = assess.calibration()
-            return {"retention_days": store.retention_days(db), "storage": retention.storage_used(db), "folder": str(data_dir()), "version": APP_VERSION, "accuracy": _accuracy(), "detector": {"enabled": bool(cal.get("enabled")), "name": cal.get("detector"), "lengths": cal.get("lengths", [])}}
+            return {"retention_days": store.retention_days(db), "storage": retention.storage_used(db), "folder": str(data_dir()), "version": APP_VERSION, "accuracy": _accuracy(), "detector": {"enabled": bool(cal.get("enabled")), "name": cal.get("detector"), "lengths": cal.get("lengths", [])}, "models": retention.installed_models()}
 
     @app.put("/api/settings")
     def save_settings(body: Settings):

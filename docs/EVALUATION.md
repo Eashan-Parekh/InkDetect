@@ -76,3 +76,29 @@ mismatched pages. No setting changed, and the figures for shown text were the sa
 - Rotation: 120 of 120 upright pages left alone, and 80 of 80 turned pages corrected.
 - Vision reports near-certainty even when wrong. The marks come from 22 signals, mainly disagreement between readers,
   the second reader's own probabilities, and whether the word is in a dictionary.
+
+## 3. AI-writing detection
+
+### What was claimed, and why it could mislead
+
+The claims come from one public benchmark, `monperrus/comparison-llm-detectors`. Reading its code and method showed:
+
+- Each group had about 120 human essays, so a false-positive rate near 1% to 2.5% rests on one to three essays.
+- Its decision limits were set on the same human texts they were then tested on (by cross-fitting), so they suit those
+  texts better than new ones.
+- AI essays came straight from a prompt. None had been edited, reworded or copied out by hand.
+- Its own results drop sharply for short texts and for some newer models, which the headline figures do not show.
+- Desklib was trained partly on public collections (RAID, and sources such as Wikipedia and arXiv). Overlap with the
+  benchmark's essays cannot be ruled out. Nor can it be ruled out for ours: PERSUADE and ELLIPSE are public.
+
+### Our test
+
+- **Student essays:** 7,114 essays from PERSUADE 2.0 and ELLIPSE, all written before ChatGPT, with duplicates removed.
+  2,914 essays on 18 topics set the limits. 4,200 essays on 28 other topics measure them, and 2,100 of those are by
+  English learners.
+- **AI essays:** written on the same assignments by three local models. One of them, Qwen3-VL, was held out completely.
+- **Nothing shared:** no topic, essay or rewritten version appears on both sides.
+- **The limits use student essays only.** They are set so that at most 0.5% of calibration essays exceed them in the
+  strictest writer group and reading condition.
+- **Loading was checked** against the publisher's example (0.9974 and 0.4245, both matched) and against a PyTorch
+  reference on 24 essays (largest difference 0.011).

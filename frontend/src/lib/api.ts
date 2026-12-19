@@ -166,13 +166,25 @@ export interface Source {
   preview: string;
 }
 
+/** How the detector did for one text length and reading quality. */
+export interface DetectorLevel {
+  max_wrong: number;
+  passed: boolean;
+  limited: boolean;
+  fpr: number;
+  fpr_ci: [number, number];
+  tpr: number | null;
+  tpr_ci: [number, number] | null;
+}
+
 export interface Settings {
   retention_days: number;
   storage: { originals: number; database: number; models: number };
   folder: string;
   version: string;
   accuracy: Accuracy;
-  detector: { enabled: boolean; name: string; lengths: { words: number; passed: boolean; fpr: number; tpr: number | null }[] };
+  detector: { enabled: boolean; name: string; lengths: { words: number; levels: DetectorLevel[] }[] };
+  models: { name: string; purpose: string; license: string; installed: boolean; bytes: number }[];
 }
 
 export class ApiError extends Error {

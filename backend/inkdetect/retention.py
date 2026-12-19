@@ -119,4 +119,21 @@ def storage_used(db) -> dict:
     from .config import MODELS, data_dir
 
     database = sum(p.stat().st_size for p in data_dir().glob("inkdetect.db*"))
-    return {"originals": size(store.files_dir()), "database": database, "models": size(MODELS)}
+    return {"originals": size(store.files_dir()), "database": database, "models": sum(size(MODELS / m[0]) for m in APP_MODELS)}
+
+
+APP_MODELS = (
+    ("paddleocr-vl", "PaddleOCR-VL 1.8", "Reads the page a second time and supplies the words", "Apache-2.0"),
+    ("desklib", "Desklib AI text detector 1.01", "Looks for AI-writing indicators", "MIT"),
+    ("bge-small", "BGE small 1.5", "Finds passages with a similar meaning", "MIT"),
+)
+
+
+def installed_models() -> list[dict]:
+    from .config import MODELS
+
+    out = [{"name": "Apple Vision", "purpose": "Finds the words on the page and reads them once", "license": "Part of macOS", "installed": True, "bytes": 0}]
+    for folder, name, purpose, license_name in APP_MODELS:
+        weights = list((MODELS / folder).glob("*.safetensors"))
+        out.append({"name": name, "purpose": purpose, "license": license_name, "installed": bool(weights), "bytes": sum(p.stat().st_size for p in weights)})
+    return out
