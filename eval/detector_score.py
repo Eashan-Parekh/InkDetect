@@ -21,7 +21,8 @@ def cut(text, n):
 
 def essays(kind):
     if kind == "human": return splits.human()
-    return [json.loads(l) for f in sorted((ROOT / "data/derived/ai").glob("*.jsonl")) for l in open(f)]
+    folder = "extra" if kind == "extra" else "ai"  # extra: ten essays by a frontier model, reported apart
+    return [json.loads(l) for f in sorted((ROOT / "data/derived" / folder).glob("*.jsonl")) for l in open(f)]
 
 def score(texts):
     parts = [assess.windows(t, WINDOW) for t in texts]; flat = [p for ps in parts for p in ps]

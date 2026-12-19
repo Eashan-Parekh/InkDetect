@@ -35,4 +35,4 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 DO_NOT
   done
   echo "InkDetect did not start in time. See var/server.log"
 ) &
-cd backend && exec ../.venv/bin/python -m uvicorn inkdetect.server:app --host 127.0.0.1 --port "$PORT" --log-level warning --no-access-log
+cd backend && exec ../.venv/bin/python -m uvicorn inkdetect.server:app --host 127.0.0.1 --port "$PORT" --log-level warning --no-access-log 2>> ../var/server.log

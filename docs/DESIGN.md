@@ -1,0 +1,82 @@
+# InkDetect design system
+
+## Idea: page and margin
+
+A teacher reads a page and writes in its margin. InkDetect does the same. The student's page is always the main object
+on screen, and findings sit beside the passage they refer to. Nothing floats free of its evidence.
+
+- **The page is white, the desk is not.** Student work sits on a white sheet. Everything else rests on a cool
+  grey-green desk, like a blotter. That single change of surface replaces stacks of cards.
+- **Marks belong to the page.** Uncertain words get highlighter. Similar passages get a line under the words. Both are
+  drawn the way a teacher would draw them.
+- **Four findings, never one score.** They are written as sentences, each with its own heading. There is no gauge, dial,
+  ring or total.
+
+Considered and rejected: a three-card dashboard, a dark "AI console", cream paper with a serif headline, red and green
+verdict colors. Each is either a default look or suggests a verdict.
+
+## Type
+
+**Atkinson Hyperlegible Next** (Braille Institute, OFL), self-hosted, one family for everything. Its letters were drawn
+so that I, l and 1, or O and 0, cannot be confused, which is what checking a transcription needs.
+
+| Role | Size and weight |
+|---|---|
+| Screen title | 28 / 600 |
+| Section heading | 20 / 600 |
+| Student text | 17, line height 1.75, at most 68 characters |
+| Interface text | 15 |
+| Notes | 13.5 |
+
+Sentence case everywhere. No all-capital labels. Numbers that line up use tabular figures.
+
+## Color
+
+| Name | Hex | Use |
+|---|---|---|
+| Ink | `#16233B` | Text |
+| Graphite | `#566070` | Notes and secondary text (5.9:1 on the sheet, 5.1:1 on the desk) |
+| Royal blue | `#2346A0` | Actions, links, focus and selection only |
+| Desk | `#E9EEEB` | App background |
+| Sheet | `#FFFFFF` | Student work and forms |
+| Rule | `#CBD2DA` | Hairlines |
+| Highlighter | `#FFE985` | Words to check |
+| Teal | `#0B6460` | Similar passages |
+| Amber | `#80540A` | Mixed signals, warnings |
+| Plum | `#8A2C5C` | Indicators present |
+| Brick | `#A3281E` | Errors and deletion only, never a finding about a student |
+
+Findings never use red or green. Color is never the only signal: each state has its own shape and its own words, and the
+three kinds of similarity use a solid, dashed or dotted line.
+
+## State marks
+
+| State | Mark |
+|---|---|
+| Not enough evidence | Dashed square, and the whole finding sits in a dashed outline with no score |
+| No strong indicators | Open circle |
+| Mixed signals | Two overlapping circles |
+| Indicators present | Solid diamond |
+
+They are four different shapes on purpose, so they do not read as steps on a scale.
+
+## Layout and behavior
+
+- Assignments are a list grouped by what the teacher needs to do next, not a grid of cards.
+- Checking text: page image on the left, text on the right. Selecting a word moves the image to that word.
+- Reports: the page on the left, findings in the margin on the right. Below 1000 px the margin moves under the page.
+- Corners: 6 px on controls, 3 px on sheets. One soft shadow, used only for things above the page.
+- Motion: 120 to 200 ms, only to show what changed. Off when the system asks for reduced motion.
+- Focus: a 3 px royal blue ring with a white gap, on every control.
+- Touch targets are at least 40 px, and 44 px on small screens.
+
+## Words
+
+Plain verbs, sentence case. Buttons say what happens. Errors say what went wrong and what to do next. Required result
+wording lives in `backend/inkdetect/states.py` and nowhere else. Never used: cheating, caught, proof of, percent AI.
+
+## Sources of method
+
+`frontend-design` (ground the look in the subject, spend boldness once), `impeccable` (operate mode and craft floor),
+`design-taste-frontend` (start inside the task, pair answers with evidence), `ui-ux-pro-max` (accessibility and focus
+rules). Its suggested navy palette with Garamond was not used: it is a default for legal services.
