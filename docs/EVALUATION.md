@@ -5,10 +5,10 @@ confidence intervals from resampling pages or essays.
 
 | Gate | Target | Result | Met |
 |---|---|---|---|
-| Printed text, characters wrong | 2% or less | see below | pending |
+| Printed text, characters wrong | 2% or less | 0.01% [0.00, 0.02], on rendered pages | Yes |
 | Legible handwriting, characters wrong | 10% or less | **11.5% [9.0, 14.1]** | **No** |
 | Wrong words marked for checking | 80% or more | 85.6% [80.3, 89.1] | Yes |
-| Planted misspellings kept | 95% or more | see below | pending |
+| Planted misspellings kept | 95% or more | 99.8% (441 of 442), on rendered pages | Yes |
 | Copied passages of 12 words or more found | 95% or more | 98.8% (79 of 80) | Yes |
 | Lightly edited passages found | 85% or more | 96.2% (77 of 80) | Yes |
 | Similarity reports that were right | 90% or more | 97.6% (327 of 335) | Yes |
@@ -40,6 +40,24 @@ words may be missing are pointed out, and the app states this number.
 **The reader can correct spelling silently.** Of 162 words in held-out pages that are not in the dictionary (real
 misspellings, names and slang), 73 were copied exactly and 69 were changed to a dictionary word. 51 of those 69 were
 highlighted. So on messy handwriting, about one unusual word in ten is changed without a mark.
+
+## 2. Printed pages and misspellings
+
+**Data.** 48 held-out pages drawn from real student text in four printed and four handwriting-style fonts, with slight
+rotation, blur, uneven light and noise. 442 common misspellings were planted on purpose.
+
+| Pages | n | Characters wrong | Misspellings kept | Words marked |
+|---|---|---|---|---|
+| Printed fonts | 24 | 0.01% [0.00, 0.02] | 190 of 191 | 1.5% |
+| Handwriting-style fonts | 24 | 0.08% [0.02, 0.15] | 251 of 251 | 1.7% |
+| Apple Vision alone, printed | 24 | 0.20% | 177 of 191 | |
+
+These pages are clean and regular. They show that the reader can keep misspellings when the writing is clear, not that it
+does so on real handwriting, where section 1 shows it sometimes does not.
+
+*Correction made while testing:* the first scoring run paired the new readings with Apple Vision results cached from an
+older set of pages, which showed Vision at 77% wrong. The stale results were redone and the script now refuses
+mismatched pages. No setting changed, and the figures for shown text were the same both times.
 
 ### Choices made on development pages
 

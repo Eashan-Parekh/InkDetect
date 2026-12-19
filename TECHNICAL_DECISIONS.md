@@ -13,3 +13,17 @@
 6. **SQLite from the standard library**, write-ahead logging, secure delete. No ORM: there are seven tables.
 7. **Own MinHash and winnowing.** The library version was too slow; the replacement is about 100 lines of NumPy.
 8. **Assignment wording is discounted** from similarity, because students repeat the question on purpose.
+9. **The second reader's word is always the one shown.** On development pages no rule for choosing between the readers
+   beat it, and adding words only Vision saw made results worse (12.6% against 9.7%). Those words are reported as
+   places where something may be missing.
+10. **Qwen3-VL was dropped as a reader**, for speed and memory: about 22 seconds a page. It was compared on only eight
+    pages, which is too few to call it less accurate.
+11. **Page rotation comes from the direction of the text Vision finds**, which left 120 of 120 upright pages alone and
+    corrected 80 of 80 turned ones. The earlier method, comparing confidence across rotations, missed upside-down pages.
+12. **Transcription quality is judged by the errors expected to remain after review**, not by how many words were
+    marked. The reader marks a third of correct handwritten words, so counting marks would have refused nearly every
+    handwritten page however carefully it had been checked. A word the teacher changes or ticks off no longer counts.
+13. **Sentence vectors are stored per document** and deleted with it. Making them for 30 documents takes about nine
+    seconds; reading them back takes almost none.
+14. **The worker is told its parent's process id** instead of asking for it, because the server may already have died by
+    the time the worker starts.

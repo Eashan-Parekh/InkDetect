@@ -102,3 +102,20 @@ def test_writing_measures_need_enough_text():
 
 def test_empty_text_everywhere():
     assert analyse("")["words"] == 0 and compare("", []).matches == [] and loose("...") == ""
+
+
+def test_meaning_matches_need_several_sentences_in_order():
+    import numpy as np
+
+    from inkdetect.similarity.engine import meaning_chains
+
+    base = np.full((6, 6), 0.6)
+    assert meaning_chains(base) == []
+    one = base.copy(); one[2, 3] = 0.97
+    assert meaning_chains(one) == []                     # one alike sentence is not enough
+    ordered = base.copy(); ordered[[1, 2, 4], [0, 1, 3]] = 0.84
+    assert meaning_chains(ordered)[0][0] == [(1, 0), (2, 1), (4, 3)]
+    backwards = base.copy(); backwards[[1, 2, 3], [4, 3, 2]] = 0.84
+    assert meaning_chains(backwards) == []
+    pair = base.copy(); pair[[1, 2], [1, 2]] = 0.9
+    assert meaning_chains(pair)[0][0] == [(1, 1), (2, 2)]

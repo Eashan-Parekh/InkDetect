@@ -30,8 +30,11 @@ NEAR_RATIO = 0.70
 SHINGLE_WORDS, SHINGLE_STEP = 24, 8
 MINHASH_PERM, JACCARD_THRESHOLD = 64, 0.35
 WINDOW_RATIO = 74.0
-MEANING_THRESHOLD = 0.90  # set by eval/similarity_eval.py
-VERSION = "sim-1"
+# Students answering one question say similar things, so one alike sentence means little: at 0.90 it happened in 54%
+# of unrelated essays. Several sentences following the same source in the same order is rare. Set by eval/meaning_eval.py.
+MEANING_RULES = ((3, 0.82), (2, 0.88))  # (sentences in order, similarity each must reach)
+MEANING_GAP = 2
+VERSION = "sim-2"
 
 
 @dataclass
@@ -359,24 +362,43 @@ def sentence_vectors(text: str, embed) -> tuple[list[tuple[int, int]], np.ndarra
     return spans, embed([text[s:e] for s, e in spans]) if spans else np.zeros((0, 1), np.float32)
 
 
+def meaning_chains(scores: np.ndarray) -> list[tuple[list[tuple[int, int]], float]]:
+    """Runs of sentences that follow a source in the same order, strongest first."""
+    found = []
+    for length, threshold in MEANING_RULES:
+        best: dict[tuple[int, int], tuple[int, tuple[int, int] | None]] = {}
+        for i, j in map(tuple, np.argwhere(scores >= threshold).tolist()):
+            before = [(best[(a, b)][0], (a, b)) for a in range(i - MEANING_GAP, i) for b in range(j - MEANING_GAP, j) if (a, b) in best]
+            size, previous = max(before, default=(0, None), key=lambda x: x[0])
+            best[(i, j)] = (size + 1, previous)
+        for end, (size, _) in best.items():
+            if size >= length:
+                chain, at = [], end
+                while at:
+                    chain.append(at)
+                    at = best[at][1]
+                found.append((chain[::-1], float(np.mean([scores[p] for p in chain]))))
+    return sorted(found, key=lambda x: (-len(x[0]), -x[1]))
+
+
 def _meaning(text, sources, embed, vectors, matches, prompt_tokens, a):
-    """Best semantic counterpart for each sentence, if it is close enough."""
+    """Passages that say the same things as a source, in the same order, in other words."""
     mine, left = sentence_vectors(text, embed)
     if not mine:
         return
     taken = [(m.start, m.end) for m in matches if m.type != "meaning"]
-    best: dict[int, tuple[float, Source, tuple[int, int]]] = {}
+    open_ = np.array([not any(min(e, q) - max(s, p) > 0.4 * (e - s) for p, q in taken) for s, e in mine])
+    chains = []
     for s in sources:
         theirs, right = vectors(s)
-        if not theirs:
+        if theirs:
+            chains += [(chain, score, s, theirs) for chain, score in meaning_chains(np.where(open_[:, None], left @ right.T, 0))]
+    used: set[int] = set()
+    for chain, score, s, theirs in sorted(chains, key=lambda x: (-len(x[0]), -x[1])):
+        rows = range(chain[0][0], chain[-1][0] + 1)
+        if used & set(rows) or not all(open_[i] for i in rows):
             continue
-        scores = left @ right.T
-        for i in range(len(mine)):
-            j = int(scores[i].argmax())
-            if scores[i, j] >= MEANING_THRESHOLD and scores[i, j] > best.get(i, (0,))[0]:
-                best[i] = (float(scores[i, j]), s, theirs[j])
-    for i, (score, s, (x, y)) in best.items():
-        start, end = mine[i]
-        if any(min(end, q) - max(start, p) > 0.4 * (end - start) for p, q in taken):
-            continue
+        used |= set(rows)
+        start, end = mine[chain[0][0]][0], mine[chain[-1][0]][1]
+        x, y = theirs[chain[0][1]][0], theirs[chain[-1][1]][1]
         matches.append(Match("meaning", start, end, s.id, s.title, s.kind, x, y, text[start:end], s.text[x:y], len(tokens(text[start:end])), round(score, 3), _discount(text, start, end, prompt_tokens, a)))

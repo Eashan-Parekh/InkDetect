@@ -45,7 +45,7 @@ def run(split, engine):
     out = ROOT / "eval/work/render" / split; out.mkdir(parents=True, exist_ok=True)
     for p in pages(split):
         f = out / f"{p['id']}.{engine}.json"
-        if f.exists(): continue
+        if f.exists() and json.loads(f.read_text())["truth"] == p["truth"]: continue  # otherwise the reading belongs to an older page
         prep = preprocess.prepare(preprocess.load_upright(p["image"]), ("perspective", "deskew")); t = time.time(); rec = dict(id=p["id"], group=p["group"], truth=p["truth"], planted=p["planted"], sharpness=prep.sharpness)
         if engine.startswith("vision"): rec["lines"] = [[l.text, l.box, l.confidence, [[w.text, w.box] for w in l.words]] for l in vision.recognize(prep.image, language_correction=engine.endswith("lc"))]
         else: rec["vlm"] = [[w.text, w.prob, w.line_start, w.gap_before] for w in vlm.transcribe(prep.image, engine)]
@@ -59,6 +59,7 @@ def combined(split):
     L = lambda rec: [vision.Line(t, tuple(b), c, [vision.Word(w, tuple(x)) for w, x in ws]) for t, b, c, ws in rec["lines"]]
     for f in sorted(folder.glob("*.paddleocr-vl.json")):
         s = json.loads(f.read_text()); a, b = (json.loads((folder / f"{s['id']}.{e}.json").read_text()) for e in ("vision-lc", "vision"))
+        if not s["truth"] == a["truth"] == b["truth"]: raise SystemExit(f"{s['id']}: the readers saw different pages; run them again")
         first = pipeline.primary_words(L(a), L(b)); second = [VlmWord(*w) for w in s["vlm"]]
         yield s, first, second, merge
 

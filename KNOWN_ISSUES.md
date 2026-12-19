@@ -1,5 +1,17 @@
 # Known issues
 
-- Handwriting reading makes mistakes. See docs/EVALUATION.md for measured rates.
-- The second reader can quietly correct a misspelling. Where the two readers differ, the other reading is kept.
-- One planted 12-word copied passage was missed in tuning; not yet explained.
+## Accuracy
+- **Handwriting misses its target.** 11.5% of characters are wrong on held-out legible pages, against a target of 10%.
+  The text has to be confirmed before AI-writing indicators are assessed.
+- **The reader can quietly correct a misspelling.** On held-out handwriting, about one in ten words that are not in the
+  dictionary was changed to a dictionary word without being highlighted. Where the two readers differ, the other
+  reading is offered.
+- **A third of correct handwritten words are highlighted too.** That is the price of catching 86% of the wrong ones.
+- Price lists, tables and notes in two columns are often read in the wrong order.
+- One planted 12-word copied passage in 80 was missed in testing.
+- Similarity precision (97.6%) was measured on a test set with many planted copies. With few real copies, the share of
+  false matches would be higher.
+
+## Not tested
+- Handwriting by young children, languages other than English, and pages with heavy crossing out.
+- Macs other than this one.
