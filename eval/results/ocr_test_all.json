@@ -1,0 +1,40 @@
+{
+ "pages": 172,
+ "words": 8830,
+ "cer": [
+  14.0,
+  11.2,
+  17.0
+ ],
+ "wer": [
+  31.5,
+  27.1,
+  36.1
+ ],
+ "median_page_cer": 6.3,
+ "pages_within_10": 61.0,
+ "errors_marked": [
+  87.3,
+  83.6,
+  90.2
+ ],
+ "correct_marked": [
+  33.8,
+  29.7,
+  38.1
+ ],
+ "words_missing": 6.1,
+ "wrong_words": [
+  16.3,
+  13.5,
+  19.3
+ ],
+ "expected_wrong": 16.6,
+ "misspellings": {
+  "unknown": 198,
+  "exact": 90,
+  "silent": 84,
+  "silent_marked": 60,
+  "silent_other_kept": 14
+ }
+}

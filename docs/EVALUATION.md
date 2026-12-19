@@ -1,0 +1,60 @@
+# Evaluation
+
+Measured on 2026-12-18 on this Mac. Settings were chosen on development data only. Ranges in brackets are 95%
+confidence intervals from resampling pages or essays.
+
+| Gate | Target | Result | Met |
+|---|---|---|---|
+| Printed text, characters wrong | 2% or less | see below | pending |
+| Legible handwriting, characters wrong | 10% or less | **11.5% [9.0, 14.1]** | **No** |
+| Wrong words marked for checking | 80% or more | 85.6% [80.3, 89.1] | Yes |
+| Planted misspellings kept | 95% or more | see below | pending |
+| Copied passages of 12 words or more found | 95% or more | 98.8% (79 of 80) | Yes |
+| Lightly edited passages found | 85% or more | 96.2% (77 of 80) | Yes |
+| Similarity reports that were right | 90% or more | 97.6% (327 of 335) | Yes |
+
+## 1. Reading handwriting
+
+**Data.** GNHK: photos of real handwritten notes by many writers. The original training folder was used for development
+(515 pages) and the original test folder was held out (172 pages, 123 of them legible). "Legible" was defined from the
+dataset's own annotations before any reader ran: at least 20 handwritten words, under 5% marked unreadable, under 10%
+math, and a median word height of at least 22 pixels.
+
+**Held-out result, run once with frozen settings:**
+
+| Pages | n | Characters wrong | Words wrong or extra | Words missing | Wrong words marked | Correct words also marked |
+|---|---|---|---|---|---|---|
+| Legible | 123 | **11.5% [9.0, 14.1]** | 14.6% | 5.6% | 85.6% [80.3, 89.1] | 33.5% |
+| Legible, continuous prose | 24 | 10.8% [7.4, 14.7] | 12.9% | 4.9% | 86.4% [79.6, 91.1] | 38.2% |
+| All pages | 172 | 14.0% [11.2, 17.0] | 16.3% | 6.1% | 87.3% [83.6, 90.2] | 33.8% |
+| Apple Vision alone, legible | 123 | 24.5% [19.4, 29.8] | 32.3% | 15.6% | 87.7% | 51.7% |
+
+**The 10% target was missed.** The typical page is better than the average: the median legible page has 5.8% of
+characters wrong, and 65% of pages are within 10%. Price lists, tables and two-column notes cost the most, partly
+because their reading order is ambiguous. On development pages the same settings scored 9.7%, so the held-out result is
+also a reminder that tuning flatters.
+
+What changed because of it: the transcript must be confirmed before AI-writing indicators are assessed, places where
+words may be missing are pointed out, and the app states this number.
+
+**The reader can correct spelling silently.** Of 162 words in held-out pages that are not in the dictionary (real
+misspellings, names and slang), 73 were copied exactly and 69 were changed to a dictionary word. 51 of those 69 were
+highlighted. So on messy handwriting, about one unusual word in ten is changed without a mark.
+
+### Choices made on development pages
+
+| Reader or setting | Characters wrong |
+|---|---|
+| Apple Vision, no language correction (515 pages) | 23.9% |
+| Apple Vision with language correction | 22.4% |
+| with straightening | 22.1% |
+| with page-edge correction | 22.0% |
+| with contrast boosting | 24.0%, not used |
+| PaddleOCR-VL with Vision for positions (80 legible pages) | **9.7%** |
+| Qwen3-VL-4B | 10.4% on 8 pages, against 8.3% for PaddleOCR-VL on the same pages. Four times slower, so stopped early |
+
+- Mixing the two readers' words never beat showing the second reader's word. Adding words that only Vision saw made
+  results worse (12.6%).
+- Rotation: 120 of 120 upright pages left alone, and 80 of 80 turned pages corrected.
+- Vision reports near-certainty even when wrong. The marks come from 22 signals, mainly disagreement between readers,
+  the second reader's own probabilities, and whether the word is in a dictionary.

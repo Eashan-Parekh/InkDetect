@@ -1,0 +1,11 @@
+{
+ "handwriting_cer": 11.5,
+ "handwriting_interval": [9.0, 14.1],
+ "handwriting_target": 10,
+ "handwriting_target_met": false,
+ "handwriting_wrong_words": 14.6,
+ "errors_marked": 85.6,
+ "correct_marked": 33.5,
+ "pages_tested": 123,
+ "handwriting_note": "In testing on 123 legible handwritten pages, about 11 or 12 in 100 characters were read wrongly, which missed our target of 10. About 86% of the wrong words were highlighted for checking."
+}
