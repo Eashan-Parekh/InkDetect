@@ -102,3 +102,35 @@ The claims come from one public benchmark, `monperrus/comparison-llm-detectors`.
   strictest writer group and reading condition.
 - **Loading was checked** against the publisher's example (0.9974 and 0.4245, both matched) and against a PyTorch
   reference on 24 essays (largest difference 0.011).
+
+### Result at 250 words
+
+| | n | Result |
+|---|---|---|
+| Student essays wrongly flagged at InkDetect's limit | 3,356 | **0.39% [0.23, 0.66]** |
+| The same essays at the publisher's own threshold | 3,356 | **9.2% [8.3, 10.2]** |
+| Unedited essays from the held-out AI model found | 164 | 100% [97.7, 100] |
+| AI essays "in the style of a student", held-out model | 76 | 100% [95.2, 100] |
+
+The gate is met at this length for clean text. Other lengths and conditions follow.
+
+## 4. Similarity
+
+**Data.** Passages from held-out student essays were planted in other essays on the same topic. Each was compared with
+its true source and 24 unrelated essays answering the same question, which are the hardest ones to tell apart. 80 cases
+of each kind, run once. Only topics without a shared reading passage were used, because on the others students
+really do copy from the same article.
+
+| Planted passage | Found | Target |
+|---|---|---|
+| Word for word, 12 words | 79 of 80 (98.8%) | 95% |
+| Word for word, 30 words | 80 of 80 | 95% |
+| Lightly edited, 40 words | 77 of 80 (96.2%) | 85% |
+| With reading mistakes in 18% of words | 79 of 80 (98.8%) | none |
+
+Of 335 passages reported, 327 were right (97.6%, target 90%). All 175 labeled "same wording" were right. The share
+depends on how many real copies there are: in a class with no copying, any match that appears is more likely to be chance.
+
+**Similar meaning** is weaker evidence and is labeled so. Essays on one question naturally say similar things: one alike
+sentence turned up in 54% of unrelated calibration essays. InkDetect therefore needs several sentences that follow a
+source in the same order, which happened in 5% (4 of 80 essays, each compared with 20 others).

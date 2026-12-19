@@ -86,9 +86,9 @@ def main():
             groups = {c: by_group(v, H, high) for c, v in test.items()}; ai = ai_groups(A, n); suffix = f" + {own}" if f"held-out model (Qwen3-VL) / plain + {own}" in ai else ""
             caught = {k: rate(v, high) for k, v in sorted(ai.items())}; held = caught.get("held-out model (Qwen3-VL) / plain" + suffix)
             worst = max(((c, g, v) for c, gs in groups.items() for g, v in gs.items() if not g.startswith("topic")), key=lambda x: x[2]["ci"][0], default=None)
-            checks = {"false positives at most 1%, upper bound at most 2%, in every condition": all(f["rate"] <= .01 and f["ci"][1] <= .02 for f in fpr.values()),
+            checks = {k: bool(v) for k, v in {"false positives at most 1%, upper bound at most 2%, in every condition": all(f["rate"] <= .01 and f["ci"][1] <= .02 for f in fpr.values()),
                       "no writer group clearly above 2%": worst is None or worst[2]["ci"][0] <= .02,
-                      "catches at least half of unedited essays from the held-out model": bool(held and held["n"] >= 100 and held["rate"] >= .5)}
+                      "catches at least half of unedited essays from the held-out model": bool(held and held["n"] >= 100 and held["rate"] >= .5)}.items()}
             row = dict(max_wrong=wrong, high=round(high, 3), low=round(low, 3), set_by=why, conditions=conditions, passed=all(checks.values()), checks=checks, fpr=fpr, mixed_or_higher={c: rate(list(v.values()), low) for c, v in test.items()},
                        caught=caught, caught_mixed_or_higher={k: rate(v, low) for k, v in sorted(ai.items())}, held_out=held, groups=groups["clean"], worst_group=worst)
             if wrong == LEVELS[0][0]: row["published_threshold"] = dict(fpr=rate(list(test["clean"].values()), 0.0), caught={k: rate(v, 0.0) for k, v in sorted(ai.items())})

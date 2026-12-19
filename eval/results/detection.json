@@ -1,0 +1,483 @@
+{
+ "lengths": {
+  "250": [
+   {
+    "max_wrong": 0.05,
+    "high": 3.967,
+    "low": 0.847,
+    "set_by": [
+     "clean",
+     "Other"
+    ],
+    "conditions": [
+     "clean"
+    ],
+    "passed": true,
+    "checks": {
+     "false positives at most 1%, upper bound at most 2%, in every condition": true,
+     "no writer group clearly above 2%": true,
+     "catches at least half of unedited essays from the held-out model": true
+    },
+    "fpr": {
+     "clean": {
+      "n": 3356,
+      "k": 13,
+      "rate": 0.0039,
+      "ci": [
+       0.0023,
+       0.0066
+      ]
+     }
+    },
+    "mixed_or_higher": {
+     "clean": {
+      "n": 3356,
+      "k": 164,
+      "rate": 0.0489,
+      "ci": [
+       0.0421,
+       0.0567
+      ]
+     }
+    },
+    "caught": {
+     "all models / plain": {
+      "n": 205,
+      "k": 204,
+      "rate": 0.9951,
+      "ci": [
+       0.9729,
+       0.9991
+      ]
+     },
+     "all models / student": {
+      "n": 99,
+      "k": 96,
+      "rate": 0.9697,
+      "ci": [
+       0.9147,
+       0.9896
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 76,
+      "k": 76,
+      "rate": 1.0,
+      "ci": [
+       0.9519,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 41,
+      "k": 40,
+      "rate": 0.9756,
+      "ci": [
+       0.874,
+       0.9957
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 23,
+      "k": 20,
+      "rate": 0.8696,
+      "ci": [
+       0.6787,
+       0.9546
+      ]
+     }
+    },
+    "caught_mixed_or_higher": {
+     "all models / plain": {
+      "n": 205,
+      "k": 205,
+      "rate": 1.0,
+      "ci": [
+       0.9816,
+       1.0
+      ]
+     },
+     "all models / student": {
+      "n": 99,
+      "k": 98,
+      "rate": 0.9899,
+      "ci": [
+       0.945,
+       0.9982
+      ]
+     },
+     "held-out model (Qwen3-VL) / plain": {
+      "n": 164,
+      "k": 164,
+      "rate": 1.0,
+      "ci": [
+       0.9771,
+       1.0
+      ]
+     },
+     "held-out model (Qwen3-VL) / student": {
+      "n": 76,
+      "k": 76,
+      "rate": 1.0,
+      "ci": [
+       0.9519,
+       1.0
+      ]
+     },
+     "phi4-mini / plain": {
+      "n": 41,
+      "k": 41,
+      "rate": 1.0,
+      "ci": [
+       0.9143,
+       1.0
+      ]
+     },
+     "phi4-mini / student": {
+      "n": 23,
+      "k": 22,
+      "rate": 0.9565,
+      "ci": [
+       0.7901,
+       0.9923
+      ]
+     }
+    },
+    "held_out": {
+     "n": 164,
+     "k": 164,
+     "rate": 1.0,
+     "ci": [
+      0.9771,
+      1.0
+     ]
+    },
+    "groups": {
+     "English learners (ELLIPSE)": {
+      "n": 1032,
+      "k": 5,
+      "rate": 0.0048,
+      "ci": [
+       0.0021,
+       0.0113
+      ]
+     },
+     "English learners (PERSUADE)": {
+      "n": 660,
+      "k": 1,
+      "rate": 0.0015,
+      "ci": [
+       0.0003,
+       0.0085
+      ]
+     },
+     "Other writers (PERSUADE)": {
+      "n": 1664,
+      "k": 7,
+      "rate": 0.0042,
+      "ci": [
+       0.002,
+       0.0087
+      ]
+     },
+     "disadvantaged: Economically disadvantaged": {
+      "n": 1726,
+      "k": 8,
+      "rate": 0.0046,
+      "ci": [
+       0.0024,
+       0.0091
+      ]
+     },
+     "disadvantaged: Not economically disadvantaged": {
+      "n": 1297,
+      "k": 4,
+      "rate": 0.0031,
+      "ci": [
+       0.0012,
+       0.0079
+      ]
+     },
+     "gender: F": {
+      "n": 1684,
+      "k": 8,
+      "rate": 0.0048,
+      "ci": [
+       0.0024,
+       0.0093
+      ]
+     },
+     "gender: M": {
+      "n": 1672,
+      "k": 5,
+      "rate": 0.003,
+      "ci": [
+       0.0013,
+       0.007
+      ]
+     },
+     "grade: 10": {
+      "n": 828,
+      "k": 5,
+      "rate": 0.006,
+      "ci": [
+       0.0026,
+       0.0141
+      ]
+     },
+     "grade: 11": {
+      "n": 761,
+      "k": 3,
+      "rate": 0.0039,
+      "ci": [
+       0.0013,
+       0.0115
+      ]
+     },
+     "grade: 12": {
+      "n": 503,
+      "k": 1,
+      "rate": 0.002,
+      "ci": [
+       0.0004,
+       0.0112
+      ]
+     },
+     "grade: 8": {
+      "n": 929,
+      "k": 3,
+      "rate": 0.0032,
+      "ci": [
+       0.0011,
+       0.0095
+      ]
+     },
+     "grade: 9": {
+      "n": 335,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0167
+      ]
+     },
+     "race: Asian/Pacific Islander": {
+      "n": 331,
+      "k": 3,
+      "rate": 0.0091,
+      "ci": [
+       0.0031,
+       0.0263
+      ]
+     },
+     "race: Black/African American": {
+      "n": 437,
+      "k": 1,
+      "rate": 0.0023,
+      "ci": [
+       0.0004,
+       0.0128
+      ]
+     },
+     "race: Hispanic/Latino": {
+      "n": 1505,
+      "k": 5,
+      "rate": 0.0033,
+      "ci": [
+       0.0014,
+       0.0078
+      ]
+     },
+     "race: White": {
+      "n": 966,
+      "k": 4,
+      "rate": 0.0041,
+      "ci": [
+       0.0016,
+       0.0106
+      ]
+     },
+     "topic: Career commitment": {
+      "n": 127,
+      "k": 1,
+      "rate": 0.0079,
+      "ci": [
+       0.0014,
+       0.0433
+      ]
+     },
+     "topic: Distance learning": {
+      "n": 590,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0065
+      ]
+     },
+     "topic: Does the electoral college work?": {
+      "n": 332,
+      "k": 1,
+      "rate": 0.003,
+      "ci": [
+       0.0005,
+       0.0169
+      ]
+     },
+     "topic: Exploring Venus": {
+      "n": 338,
+      "k": 2,
+      "rate": 0.0059,
+      "ci": [
+       0.0016,
+       0.0213
+      ]
+     },
+     "topic: Facial action coding system": {
+      "n": 378,
+      "k": 3,
+      "rate": 0.0079,
+      "ci": [
+       0.0027,
+       0.0231
+      ]
+     },
+     "topic: Grades for extracurricular activities": {
+      "n": 169,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0222
+      ]
+     },
+     "topic: Individuality": {
+      "n": 102,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0363
+      ]
+     },
+     "topic: Mandatory extracurricular activities": {
+      "n": 299,
+      "k": 2,
+      "rate": 0.0067,
+      "ci": [
+       0.0018,
+       0.0241
+      ]
+     },
+     "topic: Success and failure": {
+      "n": 131,
+      "k": 1,
+      "rate": 0.0076,
+      "ci": [
+       0.0013,
+       0.042
+      ]
+     },
+     "topic: The Face on Mars": {
+      "n": 231,
+      "k": 0,
+      "rate": 0.0,
+      "ci": [
+       0.0,
+       0.0164
+      ]
+     }
+    },
+    "worst_group": [
+     "clean",
+     "race: Asian/Pacific Islander",
+     {
+      "n": 331,
+      "k": 3,
+      "rate": 0.0091,
+      "ci": [
+       0.0031,
+       0.0263
+      ]
+     }
+    ],
+    "published_threshold": {
+     "fpr": {
+      "n": 3356,
+      "k": 308,
+      "rate": 0.0918,
+      "ci": [
+       0.0825,
+       0.102
+      ]
+     },
+     "caught": {
+      "all models / plain": {
+       "n": 205,
+       "k": 205,
+       "rate": 1.0,
+       "ci": [
+        0.9816,
+        1.0
+       ]
+      },
+      "all models / student": {
+       "n": 99,
+       "k": 98,
+       "rate": 0.9899,
+       "ci": [
+        0.945,
+        0.9982
+       ]
+      },
+      "held-out model (Qwen3-VL) / plain": {
+       "n": 164,
+       "k": 164,
+       "rate": 1.0,
+       "ci": [
+        0.9771,
+        1.0
+       ]
+      },
+      "held-out model (Qwen3-VL) / student": {
+       "n": 76,
+       "k": 76,
+       "rate": 1.0,
+       "ci": [
+        0.9519,
+        1.0
+       ]
+      },
+      "phi4-mini / plain": {
+       "n": 41,
+       "k": 41,
+       "rate": 1.0,
+       "ci": [
+        0.9143,
+        1.0
+       ]
+      },
+      "phi4-mini / student": {
+       "n": 23,
+       "k": 22,
+       "rate": 0.9565,
+       "ci": [
+        0.7901,
+        0.9923
+       ]
+      }
+     }
+    }
+   }
+  ]
+ }
+}
