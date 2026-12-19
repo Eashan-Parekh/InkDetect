@@ -48,6 +48,16 @@ def test_disagreement_is_marked_and_the_other_reading_is_kept():
     assert words[1].u and words[1].alt == "horse" and not words[0].u and words[0].alt is None
 
 
+def test_words_only_the_first_reader_saw_are_reported_as_possibly_missing():
+    from inkdetect.ocr.pipeline import possibly_missing
+
+    words, page = merge.combine(_first("the", "horse", "ran", "over", "the", "hill", "today"), _second("the", "horse", "today"), 500)
+    assert [w.t for w in words] == ["the", "horse", "today"]
+    (gap,) = possibly_missing(page["first_only"])
+    assert gap["t"] == "ran over the hill" and gap["after"] == 1
+    assert possibly_missing([{"t": "xq", "b": [0, 0, 1, 1], "after": 0}, {"t": "zzv", "b": [0, 0, 1, 1], "after": 0}]) == []
+
+
 def test_merging_survives_empty_readings():
     assert merge.combine([], [], 500)[0] == [] and merge.combine(_first("only"), None, 500)[0][0].t == "only"
 

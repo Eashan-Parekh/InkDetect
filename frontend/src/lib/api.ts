@@ -64,7 +64,7 @@ export interface Page {
   width: number | null;
   height: number | null;
   has_image: boolean;
-  reading: { words: ReadWord[]; ignored?: { t: string; b: Box }[]; quality: Quality } | null;
+  reading: { words: ReadWord[]; missing?: { t: string; b: Box; after: number }[]; quality: Quality } | null;
   checked: number[];
 }
 

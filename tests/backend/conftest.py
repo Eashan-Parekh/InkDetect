@@ -53,7 +53,7 @@ def fake_reader(monkeypatch):
 
     def read_page(image, use_second=True, should_stop=None):
         words = [merge.ReadWord(w, [0.1, 0.1, 0.2, 0.12], 0, line=i == 0, u=i % 20 == 3, risk=0.4 if i % 20 == 3 else 0.02, alt="other" if i % 20 == 3 else None) for i, w in enumerate(ESSAY.split())]
-        return pipeline.PageReading(merge.to_text(words), {"words": [w.as_dict() for w in words], "ignored": [], "quality": pipeline.quality(words, None, 0.1, None, "two readers")}, "ocr"), image.convert("RGB")
+        return pipeline.PageReading(merge.to_text(words), {"words": [w.as_dict() for w in words], "missing": [], "quality": pipeline.quality(words, None, 0.1, None, "two readers")}, "ocr"), image.convert("RGB")
 
     monkeypatch.setattr(pipeline, "read_page", read_page)
 

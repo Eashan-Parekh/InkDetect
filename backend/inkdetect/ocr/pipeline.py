@@ -74,13 +74,32 @@ def read_page(image: Image.Image, use_second: bool = True, should_stop=None) -> 
         if w.b:
             w.b = [round(v, 4) for v in geometry.map_box(w.b, prepared.to_original, prepared.image.size, prepared.original_size)]
     _fill_boxes(words)
-    ignored = [{"t": d["t"], "b": [round(v, 4) for v in geometry.map_box(d["b"], prepared.to_original, prepared.image.size, prepared.original_size)]} for d in page.get("first_only", [])]
+    place = lambda box: [round(v, 4) for v in geometry.map_box(box, prepared.to_original, prepared.image.size, prepared.original_size)]
+    missing = [{**m, "b": place(m["b"])} for m in possibly_missing(page.get("first_only", []))]
     data = {
         "words": [w.as_dict() for w in words],
-        "ignored": ignored,
+        "missing": missing,
         "quality": quality(words, prepared, page["disagreement"], note, "two readers" if second is not None else "one reader"),
     }
     return PageReading(merge.to_text(words), data, "ocr"), original
+
+
+def possibly_missing(dropped: list[dict]) -> list[dict]:
+    """Stretches that only Vision saw. Adding them made the text worse in testing, so
+    they are shown to the teacher as places to look at instead."""
+    runs: list[list[dict]] = []
+    for d in dropped:
+        if runs and runs[-1][-1]["after"] == d["after"]:
+            runs[-1].append(d)
+        else:
+            runs.append([d])
+    out = []
+    for run in runs:
+        real = [d for d in run if len(loose(d["t"])) > 1 and merge.known(d["t"])]
+        if len(run) >= 2 and len(real) >= 0.6 * len(run):
+            boxes = [d["b"] for d in run]
+            out.append({"t": " ".join(d["t"] for d in run), "after": run[0]["after"], "b": [min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes)]})
+    return out
 
 
 def primary_words(fixed, raw) -> list[merge.PrimaryWord]:
