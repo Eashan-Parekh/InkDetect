@@ -1,1 +1,7 @@
-{"enabled": false, "version": "none", "detector": "desklib/ai-text-detector-v1.01", "window_words": 400, "limited_below_words": 250, "transcription": {"max_expected_wrong": 0.0}, "lengths": []}
+{
+ "enabled": false,
+ "version": "none",
+ "detector": "desklib/ai-text-detector-v1.01",
+ "window_words": 400,
+ "lengths": []
+}

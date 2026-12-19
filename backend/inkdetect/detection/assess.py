@@ -66,38 +66,44 @@ def windows(text: str, size: int) -> list[str]:
     return [text[toks[a].start : toks[b - 1].end] for a, b in zip(edges, edges[1:])]
 
 
-def bucket(words: int, cal: dict) -> dict | None:
-    """The longest tested length that this text reaches."""
-    passed = [b for b in cal["lengths"] if words >= b["words"]]
-    return passed[-1] if passed else None
+def limits_for(words: int, expected_wrong: float, cal: dict) -> tuple[dict | None, Reason | None]:
+    """The decision limits measured for this length and reading quality, or why there are none.
+
+    `cal["lengths"]` holds one entry per tested length. Each has `levels`, ordered by the
+    share of wrongly read words they were tested with.
+    """
+    usable = [b for b in cal["lengths"] if any(v["passed"] for v in b["levels"])]
+    if not cal.get("enabled") or not usable:
+        return None, Reason.SWITCHED_OFF
+    if words < usable[0]["words"]:
+        return None, Reason.TOO_SHORT
+    band = [b for b in cal["lengths"] if words >= b["words"]][-1]
+    level = next((v for v in band["levels"] if expected_wrong <= v["max_wrong"]), None)
+    if level is not None and level["passed"]:
+        return {**level, "words": band["words"]}, None
+    if any(v["passed"] for v in band["levels"]):
+        return None, Reason.POOR_TRANSCRIPTION  # a cleaner transcript of this length could be assessed
+    return None, Reason.OUTSIDE_TESTED
 
 
 def assess(text: str, transcription: Transcription, score=None, cal: dict | None = None) -> Assessment:
     cal = cal or calibration()
     words = len(tokens(text))
-    if not cal.get("enabled"):
-        return insufficient(Reason.SWITCHED_OFF)
-    reasons = []
-    usable = [b for b in cal["lengths"] if b["passed"]]
-    if not usable:
-        return insufficient(Reason.SWITCHED_OFF)
-    if words < usable[0]["words"]:
-        reasons.append(Reason.TOO_SHORT)
-    elif not looks_english(text):
+    wrong = transcription.expected_wrong if transcription.method == "ocr" else 0.0
+    band, problem = limits_for(words, wrong, cal)
+    if problem is Reason.SWITCHED_OFF:
+        return insufficient(problem)
+    reasons = [problem] if problem is Reason.TOO_SHORT else []
+    if not reasons and not looks_english(text):
         reasons.append(Reason.NOT_ENGLISH)
     if transcription.failed_pages:
         reasons.append(Reason.MISSING_PAGES)
-    if transcription.method == "ocr":
-        rule = cal["transcription"]
-        if not transcription.confirmed:
-            reasons.append(Reason.UNCONFIRMED)
-        elif transcription.expected_wrong > rule["max_expected_wrong"]:
-            reasons.append(Reason.POOR_TRANSCRIPTION)
+    if transcription.method == "ocr" and not transcription.confirmed:
+        reasons.append(Reason.UNCONFIRMED)
+    elif problem in (Reason.POOR_TRANSCRIPTION, Reason.OUTSIDE_TESTED):
+        reasons.append(problem)
     if reasons:
         return insufficient(*reasons)
-    band = bucket(words, cal)
-    if band is None or not band["passed"]:
-        return insufficient(Reason.OUTSIDE_TESTED)
 
     try:
         if score is None:
@@ -119,7 +125,7 @@ def assess(text: str, transcription: Transcription, score=None, cal: dict | None
         state = AIState.NO_STRONG_INDICATORS
     technical = {
         "score": round(value, 3), "threshold": band["high"], "mixed_from": band["low"], "sections": len(values),
-        "tested_length": band["words"], "false_positive_rate": band["fpr"], "false_positive_interval": band["fpr_ci"],
+        "tested_length": band["words"], "tested_wrong_words": band["max_wrong"], "false_positive_rate": band["fpr"], "false_positive_interval": band["fpr_ci"],
         "catch_rate": band["tpr"], "catch_interval": band["tpr_ci"], "detector": cal["detector"], "calibration": cal["version"],
     }
-    return Assessment(state, limited=words < cal["limited_below_words"], technical=technical)
+    return Assessment(state, limited=band["limited"], technical=technical)

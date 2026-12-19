@@ -9,12 +9,18 @@ from conftest import ESSAY
 from inkdetect.detection import assess
 from inkdetect.states import HEADLINE, LABEL, REASON_TEXT, AIState, Reason
 
+
+
+def level(wrong, passed, low=0.0, high=9.0, limited=True):
+    return {"max_wrong": wrong, "passed": passed, "low": low, "high": high, "limited": limited, "fpr": 0.008, "fpr_ci": [0.005, 0.012], "tpr": 0.6, "tpr_ci": [0.5, 0.7]}
+
+
 CAL = {
-    "enabled": True, "version": "test", "detector": "stub", "window_words": 400, "limited_below_words": 250, "transcription": {"max_expected_wrong": 0.15},
+    "enabled": True, "version": "test", "detector": "stub", "window_words": 400,
     "lengths": [
-        {"words": 50, "passed": False, "low": 0, "high": 9, "fpr": 0.05, "fpr_ci": [0.04, 0.06], "tpr": 0.1, "tpr_ci": [0, 0.2]},
-        {"words": 100, "passed": True, "low": 1.0, "high": 3.0, "fpr": 0.008, "fpr_ci": [0.005, 0.012], "tpr": 0.6, "tpr_ci": [0.5, 0.7]},
-        {"words": 250, "passed": True, "low": 0.5, "high": 2.0, "fpr": 0.006, "fpr_ci": [0.004, 0.01], "tpr": 0.8, "tpr_ci": [0.7, 0.9]},
+        {"words": 50, "levels": [level(0.05, False), level(0.15, False)]},
+        {"words": 100, "levels": [level(0.05, True, 1.0, 3.0), level(0.15, True, 1.5, 4.0)]},
+        {"words": 250, "levels": [level(0.05, True, 0.5, 2.0, limited=False), level(0.15, False)]},
     ],
 }
 CLEAN = assess.Transcription("embedded", True)
@@ -68,8 +74,16 @@ def test_checking_or_correcting_words_resolves_them():
 
 
 def test_length_that_failed_its_gate_is_not_scored():
-    cal = {**CAL, "lengths": [CAL["lengths"][1], {**CAL["lengths"][2], "passed": False}]}
+    cal = {**CAL, "lengths": [CAL["lengths"][1], {"words": 250, "levels": [level(0.05, False), level(0.15, False)]}]}
     assert run(99, " ".join([ESSAY] * 2), cal=cal).reasons == [Reason.OUTSIDE_TESTED]
+
+
+def test_reading_quality_chooses_the_limits():
+    scan = lambda wrong: assess.Transcription("ocr", True, wrong)
+    assert run(3.5, how=scan(0.04)).state is AIState.INDICATORS_PRESENT     # judged by the limits for well-read text
+    assert run(3.5, how=scan(0.10)).state is AIState.INCONCLUSIVE           # judged by the stricter ones
+    assert run(3.5, " ".join([ESSAY] * 2), scan(0.04)).state is AIState.INDICATORS_PRESENT
+    assert run(3.5, " ".join([ESSAY] * 2), scan(0.10)).reasons == [Reason.POOR_TRANSCRIPTION]  # failed its gate at this length
 
 
 def test_detector_failure_is_not_a_result():

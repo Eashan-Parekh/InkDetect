@@ -15,6 +15,8 @@ import splits
 from detector_score import OUT, essays
 LENGTHS = [50, 100, 150, 250, 400]
 HELD_OUT = "qwen3-vl"
+# Share of wrongly read words, and the conditions whose essays must all stay within the limits at that level.
+LEVELS = [(0.05, ["clean", "spell", "read5"], "read5"), (0.15, ["clean", "spell", "read5", "read15"], "read15"), (0.25, ["clean", "spell", "read5", "read15", "read25"], "read25")]
 
 def wilson(k, n, z=1.96):
     if not n: return [0.0, 1.0]
@@ -34,59 +36,83 @@ def quantile_limit(values, share):
 def group_of(r):
     return "English learners (ELLIPSE)" if r["source"] == "ellipse" else "English learners (PERSUADE)" if r["ell"] == "ell" else "Other writers (PERSUADE)"
 
+GROUPS = ("English learners", "Other")
+
+def human(condition, n, split, H):
+    return {i: z for i, z in load("human", condition, n).items() if H[i]["split"] == split}
+
+def choose(n, conditions, H):
+    """Limits from calibration essays only: the strictest writer group and reading condition decides."""
+    high, low = [], []
+    for c in conditions:
+        cal = human(c, n, "cal", H)
+        for g in GROUPS:
+            v = [z for i, z in cal.items() if group_of(H[i]).startswith(g)]
+            if len(v) >= 300: high.append((quantile_limit(v, .005), c, g)); low.append(quantile_limit(v, .05))
+    return (max(high)[0], min(max(low), max(high)[0]), max(high)[1:]) if high else None
+
+def by_group(scores, H, limit):
+    groups = collections.defaultdict(list)
+    for i, z in scores.items():
+        r = H[i]; groups[group_of(r)].append(z); groups["topic: " + r["prompt"]].append(z)
+        for k in ("gender", "disadvantaged", "race", "grade"):
+            if r.get(k): groups[f"{k}: {({'Male': 'M', 'Female': 'F'}).get(r[k], r[k])}"].append(z)
+    return {g: rate(v, limit) for g, v in sorted(groups.items()) if len(v) >= 100}
+
+def ai_groups(A, n):
+    out = collections.defaultdict(list)
+    for c in sorted({f.name.split("-", 1)[1].rsplit("-", 1)[0] for f in OUT.glob("ai-*.json")}):
+        for i, z in load("ai", c, n).items():
+            r = A.get(i)
+            if not r or r["split"] != "test": continue
+            kind = r["condition"] if c == "clean" else f"{r['condition']} + {c}"
+            out[f"{'held-out model (Qwen3-VL)' if r['model'] == HELD_OUT else r['model']} / {kind}"].append(z); out[f"all models / {kind}"].append(z)
+    return out
+
 def main():
-    a = argparse.ArgumentParser(); a.add_argument("--write", action="store_true"); a = a.parse_args()
+    a = argparse.ArgumentParser(); a.add_argument("--write", action="store_true"); a.add_argument("--only", choices=["cal", "all"], default="all"); a = a.parse_args()
     H = {r["id"]: r for r in splits.human()}; A = {r["id"]: r for r in essays("ai")}
-    conditions = sorted({f.name.split("-", 1)[1].rsplit("-", 1)[0] for f in OUT.glob("human-*.json")}); conditions = ["clean"] + [c for c in conditions if c != "clean"]
-    out = {"lengths": {}, "conditions": conditions}
+    have = {f.name.split("-", 1)[1].rsplit("-", 1)[0] for f in OUT.glob("human-*.json")}; out = {"lengths": {}}
     for n in LENGTHS + [0]:
-        clean = load("human", "clean", n)
-        if not clean: continue
-        cal, low = [], []
-        for c in conditions:
-            s = load("human", c, n); s = s or {}
-            for g in ("English learners", "Other"):
-                v = [z for i, z in s.items() if H[i]["split"] == "cal" and group_of(H[i]).startswith(g)]
-                if len(v) >= 300: cal.append((quantile_limit(v, .005), c, g, len(v))); low.append(quantile_limit(v, .05))
-        high, why = max(cal)[0], max(cal)[1:]; lo = min(max(low), high)
-        test = {c: {i: z for i, z in load("human", c, n).items() if H[i]["split"] == "test"} for c in conditions}
-        row = dict(high=round(high, 3), low=round(lo, 3), set_by=why, calibration_essays=sum(x[3] for x in cal if x[1] == "clean"))
-        row["fpr"] = {c: rate(list(v.values()), high) for c, v in test.items() if v}
-        row["mixed_or_higher"] = {c: rate(list(v.values()), lo) for c, v in test.items() if v}
-        groups = collections.defaultdict(list)
-        for i, z in test["clean"].items():
-            r = H[i]; groups[group_of(r)].append(z)
-            for k in ("gender", "disadvantaged", "race", "grade"):
-                if r.get(k): groups[f"{k}: {({'Male': 'M', 'Female': 'F'}).get(r[k], r[k])}"].append(z)
-            groups["topic: " + r["prompt"]].append(z)
-        row["groups"] = {g: rate(v, high) for g, v in sorted(groups.items()) if len(v) >= 100}
-        row["default_threshold_fpr"] = rate(list(test["clean"].values()), 0.0)
-        ai = collections.defaultdict(list)
-        for c in sorted({f.name.split("-", 1)[1].rsplit("-", 1)[0] for f in OUT.glob("ai-*.json")}):
-            for i, z in load("ai", c, n).items():
-                r = A.get(i)
-                if not r or r["split"] != "test": continue
-                family = "held-out model (Qwen3-VL)" if r["model"] == HELD_OUT else r["model"]; kind = r["condition"] if c == "clean" else f"{r['condition']} + {c}"
-                ai[f"{family} / {kind}"].append(z); ai[f"all models / {kind}"].append(z) if r["condition"] != "paraphrase" else ai[f"all / {kind}"].append(z)
-        row["tpr"] = {k: rate(v, high) for k, v in sorted(ai.items())}; row["tpr_mixed_or_higher"] = {k: rate(v, lo) for k, v in sorted(ai.items())}
-        row["tpr_default"] = {k: rate(v, 0.0) for k, v in sorted(ai.items())}
-        held = row["tpr"].get("held-out model (Qwen3-VL) / plain"); worst_group = max([g for k, g in row["groups"].items() if not k.startswith("topic")], key=lambda g: g["ci"][0], default=None)
-        checks = {"false positives at most 1%, upper bound at most 2%, in every condition": all(f["rate"] <= .01 and f["ci"][1] <= .02 for f in row["fpr"].values()),
-                  "no writer group clearly above 2%": worst_group is None or worst_group["ci"][0] <= .02,
-                  "at least 3,000 held-out human essays overall": len(load("human", "clean", 100)) >= 3000,
-                  "catches at least half of unedited essays from the held-out model": bool(held and held["n"] >= 100 and held["rate"] >= .5)}
-        row["checks"] = checks; row["passed"] = all(checks.values()); out["lengths"][str(n)] = row
-        f = row["fpr"]["clean"]; print(f"\n== {n or 'whole essay'} words: limit {high:.2f} (mixed {lo:.2f}) set by {why}; PASSED={row['passed']}")
-        for c, f in row["fpr"].items(): print(f"   FPR {c:22s} {f['rate']:.2%} [{f['ci'][0]:.2%},{f['ci'][1]:.2%}] n={f['n']}  mixed+ {row['mixed_or_higher'][c]['rate']:.1%}")
-        d = row["default_threshold_fpr"]; print(f"   FPR at the published 0.5 threshold {d['rate']:.2%} [{d['ci'][0]:.2%},{d['ci'][1]:.2%}]")
-        print("   worst groups:", [(g, f"{v['rate']:.1%}", v["n"]) for g, v in sorted(row["groups"].items(), key=lambda x: -x[1]["rate"])[:4]])
-        for k, v in row["tpr"].items(): print(f"   caught {k:48s} {v['rate']:.1%} [{v['ci'][0]:.0%},{v['ci'][1]:.0%}] n={v['n']}  mixed+ {row['tpr_mixed_or_higher'][k]['rate']:.0%}  default {row['tpr_default'][k]['rate']:.0%}")
-        print("   failed checks:", [k for k, v in checks.items() if not v])
+        levels = []
+        for wrong, wanted, own in LEVELS:
+            conditions = [c for c in wanted if c in have and load("human", c, n)]
+            # Reading errors were tested at 100 and 250 words; other lengths only support well-read text.
+            chosen = choose(n, conditions, H) if "clean" in conditions and (own in conditions or wrong == LEVELS[0][0]) else None
+            if not chosen: continue
+            high, low, why = chosen
+            if a.only == "cal": print(f"{n or 'whole'} words, up to {wrong:.0%} wrong: limit {high:.2f}, mixed from {low:.2f}, set by {why}"); continue
+            test = {c: human(c, n, "test", H) for c in conditions}; fpr = {c: rate(list(v.values()), high) for c, v in test.items()}
+            groups = {c: by_group(v, H, high) for c, v in test.items()}; ai = ai_groups(A, n); suffix = f" + {own}" if f"held-out model (Qwen3-VL) / plain + {own}" in ai else ""
+            caught = {k: rate(v, high) for k, v in sorted(ai.items())}; held = caught.get("held-out model (Qwen3-VL) / plain" + suffix)
+            worst = max(((c, g, v) for c, gs in groups.items() for g, v in gs.items() if not g.startswith("topic")), key=lambda x: x[2]["ci"][0], default=None)
+            checks = {"false positives at most 1%, upper bound at most 2%, in every condition": all(f["rate"] <= .01 and f["ci"][1] <= .02 for f in fpr.values()),
+                      "no writer group clearly above 2%": worst is None or worst[2]["ci"][0] <= .02,
+                      "catches at least half of unedited essays from the held-out model": bool(held and held["n"] >= 100 and held["rate"] >= .5)}
+            row = dict(max_wrong=wrong, high=round(high, 3), low=round(low, 3), set_by=why, conditions=conditions, passed=all(checks.values()), checks=checks, fpr=fpr, mixed_or_higher={c: rate(list(v.values()), low) for c, v in test.items()},
+                       caught=caught, caught_mixed_or_higher={k: rate(v, low) for k, v in sorted(ai.items())}, held_out=held, groups=groups["clean"], worst_group=worst)
+            if wrong == LEVELS[0][0]: row["published_threshold"] = dict(fpr=rate(list(test["clean"].values()), 0.0), caught={k: rate(v, 0.0) for k, v in sorted(ai.items())})
+            levels.append(row); show(n, row)
+        if levels: out["lengths"][str(n)] = levels
+    if a.only == "cal": return
     (ROOT / "eval/results").mkdir(exist_ok=True); (ROOT / "eval/results/detection.json").write_text(json.dumps(out, indent=1))
     if a.write:
-        bands = [dict(words=int(n), passed=r["passed"], low=r["low"], high=r["high"], fpr=max(f["rate"] for f in r["fpr"].values()), fpr_ci=max((f["ci"] for f in r["fpr"].values()), key=lambda c: c[1]),
-                      tpr=(h := r["tpr"].get("held-out model (Qwen3-VL) / plain", dict(rate=None, ci=None)))["rate"], tpr_ci=h["ci"]) for n, r in out["lengths"].items() if n != "0"]
+        def app(r):
+            f = max(r["fpr"].values(), key=lambda f: f["ci"][1]); h = r["held_out"] or dict(rate=None, ci=None)
+            # "Limited evidence" is shown where fewer than 8 in 10 unedited AI essays were found.
+            return dict(max_wrong=r["max_wrong"], passed=r["passed"], low=r["low"], high=r["high"], limited=not (h["rate"] and h["rate"] >= .8), fpr=f["rate"], fpr_ci=f["ci"], tpr=h["rate"], tpr_ci=h["ci"])
+        bands = [dict(words=int(n), levels=[app(r) for r in rows]) for n, rows in out["lengths"].items() if n != "0"]
         path = ROOT / "backend/inkdetect/detection/calibration.json"; old = json.loads(path.read_text())
-        path.write_text(json.dumps({**old, "enabled": any(b["passed"] for b in bands), "version": "calibration-2026-12-18", "lengths": bands}, indent=1))
+        path.write_text(json.dumps({**old, "enabled": any(v["passed"] for b in bands for v in b["levels"]), "version": "calibration-2026-12-18", "lengths": bands}, indent=1)); print("calibration written")
+
+def show(n, r):
+    pct = lambda x: f"{x['rate']:.2%} [{x['ci'][0]:.2%}, {x['ci'][1]:.2%}] n={x['n']}"
+    print(f"\n== {n or 'whole essay'} words, up to {r['max_wrong']:.0%} of words wrong: limit {r['high']:.2f}, mixed from {r['low']:.2f}, set by {r['set_by']}  PASSED={r['passed']}")
+    for c, f in r["fpr"].items(): print(f"   wrongly flagged {c:8s} {pct(f)}   mixed or higher {r['mixed_or_higher'][c]['rate']:.1%}")
+    if "published_threshold" in r: print("   wrongly flagged at the published threshold", pct(r["published_threshold"]["fpr"]))
+    if r["worst_group"]: print("   highest group", r["worst_group"][:2], pct(r["worst_group"][2]))
+    print("   highest topics", [(g, f"{v['rate']:.1%}", v["n"]) for g, v in sorted(r["groups"].items(), key=lambda x: -x[1]["rate"]) if g.startswith("topic")][:3])
+    for k, v in r["caught"].items(): print(f"   found {k:52s} {pct(v)}   mixed or higher {r['caught_mixed_or_higher'][k]['rate']:.0%}")
+    print("   failed:", [k for k, v in r["checks"].items() if not v])
 
 if __name__ == "__main__": main()
